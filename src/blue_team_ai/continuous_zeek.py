@@ -1,0 +1,165 @@
+"""Transactional per-session evidence and cursor for the fixed Zeek sensor."""
+import base64
+import hashlib
+import json
+import re
+import sqlite3
+import time
+from contextlib import closing, contextmanager
+
+from .features import extract_zeek_features
+from .flow_identity import flow_identity
+from .lab_scope import inspect_zeek_lab_scope
+from .model_artifact import score_zeek_research_rows
+from .telemetry_quality import inspect_zeek_declared_types
+from .zeek import parse_zeek_conn_log
+
+
+def digest(data):
+    return hashlib.sha256(data).hexdigest()
+
+
+def encode(value):
+    return json.dumps(value, sort_keys=True, separators=(",", ":"), allow_nan=False)
+
+
+class Journal:
+    def __init__(self, path):
+        self.path = path
+        with self.db() as db:
+            db.executescript("""
+                CREATE TABLE IF NOT EXISTS state (
+                    id INTEGER PRIMARY KEY CHECK(id=1), cursor TEXT, lineage TEXT,
+                    changes INTEGER DEFAULT 0, duplicates INTEGER DEFAULT 0, closed INTEGER DEFAULT 0
+                );
+                INSERT OR IGNORE INTO state(id) VALUES(1);
+                CREATE TABLE IF NOT EXISTS records (
+                    id INTEGER PRIMARY KEY, uid TEXT UNIQUE NOT NULL, raw BLOB NOT NULL,
+                    evidence TEXT NOT NULL, sha TEXT NOT NULL, candidate INTEGER NOT NULL
+                );
+                CREATE INDEX IF NOT EXISTS candidates ON records(candidate, id);
+                CREATE TABLE IF NOT EXISTS review (
+                    id INTEGER PRIMARY KEY REFERENCES records(id), reviewed_ns INTEGER NOT NULL
+                );
+            """)
+
+    @contextmanager
+    def db(self):
+        with closing(sqlite3.connect(self.path, timeout=5)) as db, db:
+            db.execute("PRAGMA max_page_count=65536")
+            yield db
+
+    def cursor(self):
+        with self.db() as db:
+            stored = db.execute("SELECT cursor FROM state").fetchone()[0]
+        return json.loads(stored) if stored else None
+
+    def append(self, previous, packet, profile, prepared):
+        model, _, _, public = prepared
+        lineage = {"model_sha256": profile["expected_model_sha256"], "manifest_sha256": model["input_manifest_sha256"],
+                   "feature_version": model["feature_schema_version"], "threshold": model["selected_threshold"],
+                   "origin": "public_corpus_research_domain_shift" if public else "pinned_lab_manifest",
+                   "cidr": profile["cidr"]}
+        header = base64.b64decode(packet["header"], validate=True)
+        raw = base64.b64decode(packet["data"], validate=True)
+        after = packet["cursor"]
+        if (len(header) > 16384 or len(raw) > 65536 or not header.endswith(b"\n")
+                or (raw and not raw.endswith(b"\n")) or packet["start"] < 0
+                or after["offset"] != packet["start"] + len(raw)
+                or not after["generation"].endswith(":" + digest(header))):
+            raise ValueError("Invalid sensor frame")
+        inspect_zeek_declared_types(header)
+        with self.db() as db:
+            db.execute("BEGIN IMMEDIATE")
+            cursor, pinned, closed = db.execute("SELECT cursor,lineage,closed FROM state").fetchone()
+            if (json.loads(cursor) if cursor else None) != previous:
+                raise ValueError("Stale cursor")
+            if pinned and pinned != encode(lineage):
+                raise ValueError("Model lineage changed within session")
+            if packet["generation_changed"]:
+                closed = False
+            duplicates = 0
+            offset = packet["start"]
+            for physical in raw.split(b"\n")[:-1]:
+                line = physical + b"\n"
+                if closed:
+                    raise ValueError("Content following Zeek close")
+                if re.fullmatch(rb"#close\t\d{4}(?:-\d{2}){5}\n", line):
+                    closed = True
+                    continue
+                if not physical or physical.startswith(b"#") or any(c in physical for c in (b"\r", b"\x0b", b"\x0c")):
+                    raise ValueError("Invalid record boundary")
+                source = header + line
+                flow, = parse_zeek_conn_log(source, max_records=1)
+                inspect_zeek_lab_scope(source, [profile["cidr"]])
+                if flow_identity(flow)[1:] in self.excluded:
+                    raise ValueError("Partition reuse")
+                features = extract_zeek_features(flow)
+                existing = db.execute("SELECT raw FROM records WHERE uid=?", (flow["uid"],)).fetchone()
+                if existing:
+                    if existing[0] != source:
+                        prior = parse_zeek_conn_log(existing[0])[0]
+                        if (existing[0].rsplit(b"\n", 2)[-2] != physical or
+                                any(prior[key] != flow[key] for key in flow if key != "source_sha256")):
+                            raise ValueError("Conflicting UID")
+                    duplicates += 1
+                else:
+                    received = time.time_ns()
+                    started = time.perf_counter_ns()
+                    result, = score_zeek_research_rows(model, [features])
+                    elapsed = time.perf_counter_ns() - started
+                    evidence = encode({**lineage, "uid": flow["uid"], "event_start": flow["event_time_utc"],
+                                       "source_sha256": digest(source), "offset": offset,
+                                       "generation": after["generation"], "observed_ns": str(packet["observed_ns"]),
+                                       "processing_ns": str(received), "inference_duration_ns": elapsed,
+                                       "issued_ns": str(time.time_ns()), "score": result["attack_probability"],
+                                       "correlation_group": digest(encode([flow["src_ip"], flow["dst_ip"],
+                                           packet["observed_ns"] // 60_000_000_000]).encode()),
+                                       "candidate": result["predicted_attack"]})
+                    db.execute("INSERT INTO records(uid,raw,evidence,sha,candidate) VALUES(?,?,?,?,?)",
+                               (flow["uid"], source, evidence, digest(evidence.encode()), result["predicted_attack"]))
+                offset += len(line)
+            db.execute("UPDATE state SET cursor=?,lineage=?,changes=changes+?,duplicates=duplicates+?,closed=?",
+                       (encode(after), encode(lineage), packet["generation_changed"], duplicates, closed))
+
+    def bind(self, prepared):
+        model, dataset, captures, _ = prepared
+        for split in ("train", "validation"):
+            expected = {r["source_sha256"] for r in dataset.provenance[split]}
+            if expected != set(model[split + "_source_sha256"]):
+                raise ValueError("Declared model sources differ")
+        self.excluded = {flow_identity(f)[1:] for c in captures for f in parse_zeek_conn_log(c["log_bytes"])}
+
+    @staticmethod
+    def verify(row):
+        index, uid, raw, evidence, sha, candidate, reviewed = row
+        value = json.loads(evidence)
+        if (digest(evidence.encode()) != sha or digest(raw) != value["source_sha256"]
+                or uid != value["uid"] or candidate != value["candidate"]):
+            raise ValueError("Evidence integrity check failed")
+        return {**value, "id": index, "sha256": sha, "reviewed_ns": str(reviewed) if reviewed else None,
+                "verdict": "Unclassified" if reviewed is not None else None}
+
+    def view(self, *, after_id=0, candidates=False, limit=50, latest=False, uid=""):
+        with self.db() as db:
+            db.execute("BEGIN")
+            cursor, lineage, changes, duplicates = db.execute(
+                "SELECT cursor,lineage,changes,duplicates FROM state").fetchone()
+            total, alerts = db.execute("SELECT COUNT(*),COALESCE(SUM(candidate),0) FROM records").fetchone()
+            order = "DESC" if latest else "ASC"
+            rows = db.execute(f"""SELECT r.*, v.reviewed_ns FROM records r LEFT JOIN review v USING(id)
+                WHERE r.id>? AND r.candidate>=? AND (?='' OR r.uid=?) ORDER BY r.id {order} LIMIT ?""",
+                (after_id, int(candidates), uid, uid, limit))
+            return {"cursor": json.loads(cursor) if cursor else None, "model": json.loads(lineage) if lineage else None,
+                    "scored": total if lineage else None, "candidates": alerts if lineage else None,
+                    "generation_changes_possible_loss": changes, "duplicates": duplicates,
+                    "records": [self.verify(row) for row in rows]}
+
+    def review(self, index):
+        with self.db() as db:
+            db.execute("BEGIN IMMEDIATE")
+            row = db.execute("SELECT r.*,v.reviewed_ns FROM records r LEFT JOIN review v USING(id) WHERE r.id=?",
+                             (index,)).fetchone()
+            if not row or not self.verify(row)["candidate"]:
+                raise ValueError("Candidate required")
+            db.execute("INSERT OR IGNORE INTO review VALUES(?,?)", (index, time.time_ns()))

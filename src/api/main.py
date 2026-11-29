@@ -1353,8 +1353,10 @@ def create_app() -> FastAPI:
     # Bounded offline-only replay sessions; no VMware access or model inference.
     from .live_sessions import create_live_router
     from .vmware_sessions import create_vmware_router
+    from .vmware_monitor import create_monitor_router
     app.include_router(create_live_router(_SYNTHETIC_ZEEK_SAMPLE))
     app.include_router(create_vmware_router())
+    app.include_router(create_monitor_router())
 
     return app
 

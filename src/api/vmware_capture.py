@@ -37,7 +37,16 @@ def configuration():
     return profile
 
 
-def network_preflight(profile):
+def guest_ssh(profile):
+    """Pinned SSH transport for the single authorized VMware sensor."""
+    return ["ssh", "-F", "none", "-T", "-b", profile["source_ip"],
+            "-i", profile["ssh_identity_file"], "-o", "BatchMode=yes", "-o", "IdentitiesOnly=yes",
+            "-o", "StrictHostKeyChecking=yes", "-o", "GlobalKnownHostsFile=none",
+            "-o", "UserKnownHostsFile=" + profile["known_hosts"], "-o", "ClearAllForwardings=yes",
+            "-o", "ForwardAgent=no", "da005@192.168.77.20"]
+
+
+def network_preflight(profile, *, snapshot_export=True):
     query = """$ErrorActionPreference = 'Stop'
 $name = 'VMware Network Adapter VMnet2'
 $config = 'HKLM:\\SOFTWARE\\WOW6432Node\\VMware, Inc.\\VMnetLib\\VMnetConfig\\vmnet2'
@@ -70,15 +79,14 @@ ip -4 route get 192.168.77.1 | grep -q 'dev ens33 src 192.168.77.20'
 test -z "$(ip -6 route show default)"
 test "$(cat /proc/sys/net/ipv4/ip_forward /proc/sys/net/ipv6/conf/all/forwarding | xargs)" = '0 0'
 pgrep -x zeek >/dev/null
-sudo -n -l /usr/local/sbin/da005-export-zeek-snapshot >/dev/null
+"""
+    if snapshot_export:
+        guest_check += "sudo -n -l /usr/local/sbin/da005-export-zeek-snapshot >/dev/null\n"
+    guest_check += """
 /opt/zeek/bin/zeek --version
 date -u +%s
 """
-    command = ["ssh", "-F", "none", "-T", "-b", profile["source_ip"],
-               "-i", profile["ssh_identity_file"], "-o", "BatchMode=yes", "-o", "IdentitiesOnly=yes",
-               "-o", "StrictHostKeyChecking=yes", "-o", "GlobalKnownHostsFile=none",
-               "-o", "UserKnownHostsFile=" + profile["known_hosts"], "-o", "ClearAllForwardings=yes",
-               "-o", "ForwardAgent=no", "da005@192.168.77.20", "sh -s"]
+    command = [*guest_ssh(profile), "sh -s"]
     try:
         reply = subprocess.run(command, input=guest_check.encode(), capture_output=True,
                                check=True, timeout=12).stdout.decode().splitlines()

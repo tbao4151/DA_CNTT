@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { AppShell } from "@/components/AppShell";
 import { VMwareTriage } from "@/components/VMwareTriage";
+import { VMwareMonitor } from "@/components/VMwareMonitor";
 import {
   ACTIVE, BASE, MODEL_STATUS, request, sessionFrom, STAGE, STATUS, type Session,
 } from "@/lib/vmwareSession";
@@ -146,6 +147,7 @@ export default function VMwareSessionPage() {
 
   return <AppShell title="Phiên thu thập Zeek" breadcrumb="Sentinel Lab / VMware" provenanceTag={evidence ? "VMWARE · GUEST SNAPSHOT" : "VMWARE · HOST-ONLY"}>
     <div className="space-y-4">
+      <VMwareMonitor />
       <section className={card}>
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div>
@@ -205,7 +207,7 @@ export default function VMwareSessionPage() {
               {(evidence.zeek_flush_wait_s !== undefined || evidence.research.inference_ms !== undefined || evidence.session_duration_ms !== undefined) && (
                 <p className="text-xs text-slate-300">
                   {evidence.zeek_flush_wait_s !== undefined ? `Chờ Zeek flush chuẩn: ${evidence.zeek_flush_wait_s} s` : ""}
-                  {evidence.research.inference_ms !== undefined ? ` · Suy luận AI ngoại tuyến: ${evidence.research.inference_ms} ms` : ""}
+                  {evidence.research.inference_ms !== undefined ? ` · Kiểm tra phân hoạch, chấm điểm và xác minh bundle: ${evidence.research.inference_ms} ms` : ""}
                   {evidence.session_duration_ms !== undefined ? ` · Tổng thời gian phiên: ${(evidence.session_duration_ms / 1000).toFixed(1)} s` : ""}
                   {" (không phải độ trễ phát hiện gói tin thời gian thực)"}
                 </p>

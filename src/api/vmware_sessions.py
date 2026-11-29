@@ -67,7 +67,7 @@ class Sessions:
         now = utc()
         s["status"] = status
         s["events"].append({"seq": len(s["events"]) + 1, "session_id": s["session_id"],
-                            "source": SOURCE, "utc": now, "stage": stage, "details": details or {}})
+                            "source": s.get("source", SOURCE), "utc": now, "stage": stage, "details": details or {}})
         if status not in ACTIVE and not s.get("finished_at"):
             s["finished_at"] = now
         db.execute("INSERT INTO sessions VALUES (?,?) ON CONFLICT(id) DO UPDATE SET snapshot=excluded.snapshot",

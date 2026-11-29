@@ -150,3 +150,19 @@ The original private IoT-23 profile had a misplaced STOP path. A separate privat
 ## V4 · G1/G2 offline transfer comparison
 
 Base `b1b6c31c82c01b9395a55fd44d2753043709f1aa` (short ID `b1b6c31`, see Git history). Master Plan v1.1. Implemented the pre-specified rule, pinned LR and train-only RF comparison, verified complete capture 8-1 hash and all 10,403 rows. Two shared originator addresses, zero overlapping time/five-tuple keys. Results and commands in [transfer study](IOT23_EXTERNAL_TRANSFER.md) and [aggregate report](../reports/iot23_external_transfer_20261129.json). RF missed all 8,222 C&C rows at the validation-selected threshold despite high AP. No model promotion. Existing rolling port-window diagnostic on the feature branch uses retrospective connection-start ordering; integrating it online requires handling publication order. G1/G2 remain PARTIAL for multi-capture transfer, group uncertainty and additional independent labels. Regression subset: `python -m pytest -q tests/test_iot23_zeek_preparation.py tests/test_zeek_model_artifact.py` returned 0 (20 passed). Next G3/G4: implement bounded incremental ingestion, transactional checkpoints and pinned inference; direct sensor read on VMware currently fails with permission denied.
+
+## P0 Takeover · G3/G4 Foundation Preserved (`269df6e` -> HEAD)
+
+- **Master Plan version**: `v1.1` ([DA005_MASTER_PLAN.md](DA005_MASTER_PLAN.md)).
+- **Base commit**: `269df6e55ecc1e25d17f5e985e82a8ee1005ef51` on branch `codex/da005-integrated-20261129`.
+- **Target unmet gates**: `G3` (Continuous Zeek ingestion; guest `/opt/zeek/logs` currently `drwxrws--- root:zeek` returning `Permission denied` for `da005`), `G4` (Live continuous inference & evidence-linked alerts), `G2` (Model optimization & domain-shift mitigation), `G5/G6` (Continuous SOC workflow & live Host-only measurement), `G7` (Full regression, build, live browser E2E & CI).
+- **Preserved Codex V4 changes (no reset/revert)**:
+  - `src/blue_team_ai/continuous_zeek.py` (transactional SQLite `Journal`, cursor checkpoint, log rotation/restart detection, duplicate UID guard, SHA-256 evidence chaining, manual `Unclassified` triage).
+  - `scripts/guest/read_current_conn.py` (bounded incremental `conn.log` reader over SSH stdin cursor protocol with `PermissionError`/`FileNotFoundError`/partial-line handling).
+  - `src/api/vmware_monitor.py`, `src/api/main.py`, `src/api/vmware_capture.py`, `src/api/vmware_sessions.py` (async monitor router `/api/v1/vmware-monitor/*` + shared SSH preflight without requiring snapshot sudo rule).
+  - `frontend/src/components/VMwareMonitor.tsx` and `frontend/src/app/vmware-session/page.tsx`.
+  - `tests/test_continuous_zeek.py` (synthetic stream restart, rotation, atomic rollback, scope/model guards, and monitor API tests).
+- **Verification before commit**:
+  - `.\.venv\Scripts\python.exe -m pytest -q tests/test_continuous_zeek.py tests/test_vmware_scoring_and_triage.py tests/test_vmware_api_sessions.py tests/test_api_v1.py` -> `PASS` (`31 passed, 1 warning`).
+  - Frontend (`frontend/`): `npm.cmd run typecheck` -> `PASS`, `npm.cmd run lint` -> `PASS`, `npm.cmd run build` -> `PASS` (11 static pages compiled).
+  - Live guest continuous ingestion: `BLOCKED` on guest `Permission denied` (`drwxrws--- root:zeek` on `/opt/zeek/logs`); addressed in next increment via least-privilege root-owned read-only helper.
