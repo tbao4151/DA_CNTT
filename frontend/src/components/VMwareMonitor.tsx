@@ -7,10 +7,23 @@ type Session = {session_id: string; status: string; events: {stage: string}[]};
 type Evidence = {
   id: number; uid: string; score: number; candidate: boolean; verdict: string | null;
   event_start: string; sha256: string; source_sha256: string; inference_duration_ns: number;
+  inference_duration_ms?: number;
+  event_start_to_observed_ms?: number;
+  observed_to_issued_ms?: number;
+  correlation_group?: string;
+};
+type LatencySummary = {
+  sample_count: number;
+  median_inference_ms: number | null;
+  max_inference_ms: number | null;
+  median_observed_to_issued_ms: number | null;
+  excludes_independent_attack_event_clock: boolean;
 };
 type Report = {
   session: Session; scored: number | null; candidates: number | null; duplicates: number;
+  reviewed_total?: number | null;
   generation_changes_possible_loss: number; records: Evidence[];
+  latency_summary?: LatencySummary;
   model: null | {origin: string; threshold: number; model_sha256: string};
 };
 
@@ -105,7 +118,12 @@ export function VMwareMonitor() {
   }
 
   return <section className="space-y-3 rounded-xl border border-slate-800 bg-slate-900/70 p-5">
-    <h2 className="text-lg font-semibold">Giám sát liên tục · Zeek conn.log</h2>
+    <div className="flex flex-wrap items-center justify-between gap-2">
+      <h2 className="text-lg font-semibold">Giám sát liên tục · Zeek conn.log</h2>
+      <span className="rounded border border-emerald-700/60 bg-emerald-950/40 px-2 py-0.5 font-mono text-[11px] text-emerald-300">
+        LIVE CONTINUOUS · ZEEK CONN.LOG
+      </span>
+    </div>
     <p role="status">{stage ? stages[stage] ?? stage : ready ? "Chưa có phiên giám sát" : "Đang kết nối FastAPI…"}</p>
     <div className="flex flex-wrap gap-2">
       <button className={button} disabled={!ready || busy || active} onClick={() => void action("")}>Bắt đầu giám sát</button>
@@ -115,21 +133,45 @@ export function VMwareMonitor() {
     </div>
     {error && <p role="alert" className="text-amber-300">{error}</p>}
     {report && <div className="space-y-3 text-sm">
-      <p>Flow đã chấm {report.scored ?? "—"} · Ứng viên {report.candidates ?? "—"} · Dòng trùng {report.duplicates}</p>
+      <p>
+        Flow đã chấm {report.scored ?? "—"} · Ứng viên {report.candidates ?? "—"} · Đã triage Unclassified {report.reviewed_total ?? "—"} · Dòng trùng {report.duplicates}
+      </p>
+      {report.latency_summary && report.latency_summary.median_inference_ms !== null && (
+        <p className="text-xs text-slate-300">
+          Trung vị suy luận AI: {report.latency_summary.median_inference_ms.toFixed(3)} ms (tối đa {report.latency_summary.max_inference_ms?.toFixed(3) ?? "—"} ms)
+          {report.latency_summary.median_observed_to_issued_ms !== null && ` · Cảm biến tới cảnh báo: ${report.latency_summary.median_observed_to_issued_ms.toFixed(1)} ms`}
+          {" · Chỉ là độ trễ xử lý phần mềm sau khi Zeek ghi bản ghi."}
+        </p>
+      )}
       {report.generation_changes_possible_loss > 0 && <p className="text-amber-300">Đã đổi hoặc cắt log {report.generation_changes_possible_loss} lần. Cần kiểm tra mất bản ghi.</p>}
       {report.model && <p className="break-all">Model nghiên cứu · Ngưỡng {report.model.threshold} · SHA-256 {report.model.model_sha256}
-        {report.model.origin === "public_corpus_research_domain_shift" && " · IoT-23 có phân bố khác VMware."}</p>}
+        {report.model.origin === "public_corpus_research_domain_shift" && " · IoT-23 có phân bố khác VMware (chỉ dùng nghiên cứu)."}</p>}
       <form className="flex flex-wrap items-center gap-2" onSubmit={e => { e.preventDefault(); setSearch(uid.trim()); }}>
         <label>UID <input value={uid} maxLength={256} onChange={e => setUid(e.target.value)} className="rounded bg-slate-950 px-2 py-1"/></label>
         <button className={button}>Tìm UID</button>
         <label><input type="checkbox" checked={onlyCandidates} onChange={e => filter(e.target.checked)}/> Chỉ ứng viên</label>
       </form>
-      {report.records.map(r => <div key={r.id} className="space-y-1 border-t border-slate-800 pt-2">
-        <p className="break-all">{r.uid} · {r.event_start} · Điểm {r.score.toFixed(4)} · Suy luận {(r.inference_duration_ns / 1e6).toFixed(3)} ms</p>
-        <p className="break-all text-xs">SHA-256 chứng cứ {r.source_sha256}</p>
-        {r.candidate && (r.verdict ? <span>Đã ghi triage · {r.verdict}</span> :
-          <button className={button} disabled={busy} onClick={() => void action(path + "/candidates/" + r.id + "/review")}>Ghi triage Unclassified</button>)}
-      </div>)}
+      {report.records.map(r => {
+        const infMs = r.inference_duration_ms ?? (r.inference_duration_ns / 1e6);
+        return <div key={r.id} className="space-y-1 border-t border-slate-800 pt-2">
+          <div className="flex flex-wrap items-center gap-2">
+            <span className={`rounded px-1.5 py-0.5 text-[11px] font-semibold ${r.candidate ? "bg-amber-900/60 text-amber-200" : "bg-slate-800 text-slate-300"}`}>
+              {r.candidate ? "Ứng viên" : "Bình thường"}
+            </span>
+            <p className="break-all">
+              {r.uid} · {r.event_start} · Điểm {r.score.toFixed(4)} · Suy luận {infMs.toFixed(3)} ms
+              {r.observed_to_issued_ms !== undefined && ` · Xử lý/cảnh báo ${r.observed_to_issued_ms.toFixed(1)} ms`}
+              {r.event_start_to_observed_ms !== undefined && ` · Zeek/luồng ${r.event_start_to_observed_ms.toFixed(0)} ms`}
+            </p>
+          </div>
+          <p className="break-all text-xs text-slate-400">
+            SHA-256 chứng cứ {r.source_sha256}
+            {r.correlation_group ? ` · Nhóm tương quan ${r.correlation_group.slice(0, 8)}` : ""}
+          </p>
+          {r.candidate && (r.verdict ? <span className="text-xs text-emerald-300">Đã ghi triage · {r.verdict}</span> :
+            <button className={button} disabled={busy} onClick={() => void action(path + "/candidates/" + r.id + "/review")}>Ghi triage Unclassified</button>)}
+        </div>;
+      })}
     </div>}
   </section>;
 }

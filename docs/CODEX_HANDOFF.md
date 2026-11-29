@@ -192,3 +192,10 @@ Base `b1b6c31c82c01b9395a55fd44d2753043709f1aa` (short ID `b1b6c31`, see Git his
   - Domain shift on `37` unique VMware Host-only flows remained high (`30–32/37` FPs for IoT-23 ML models), empirically confirming RQ3 and keeping deployed JSON artifact labeled `public_corpus_research_domain_shift` without claiming lab FPR readiness.
 - **Verification**: `.\.venv\Scripts\python.exe -m pytest -q tests/test_zeek_g2_optimization.py tests/test_iot23_zeek_preparation.py tests/test_zeek_model_artifact.py` -> `PASS`.
 - **Next**: P4/P5 (`G5`/`G6`/`G7` upgrade `VMwareMonitor.tsx` timing/correlation provenance, run frontend gates + full regression, execute live continuous + snapshot Chrome E2E on Host-only VMware with external event timestamps, verify CI, and reconcile `G0–G7`).
+
+## P4 · G5 Continuous SOC Monitor UI Upgrade (`731735a`)
+
+- **Base commit**: `731735a`. Target gate: `G5` (Continuous SOC alerts, correlation group display, manual `Unclassified` triage, and separated timing provenance).
+- **Changes**: Updated `frontend/src/components/VMwareMonitor.tsx` to display `LIVE CONTINUOUS · ZEEK CONN.LOG` mode badge, `reviewed_total` triage counter, `latency_summary` (median/max pure inference vs sensor-to-alert processing ms with explicit disclaimer), per-record candidate/normal badge, `correlation_group` 8-hex prefix, and individual `inference_duration_ms`, `observed_to_issued_ms`, and `event_start_to_observed_ms` values.
+- **Verification**: Frontend `npm.cmd run typecheck`, `npm.cmd run lint`, `npm.cmd run build` -> all `PASS` (`0` errors, 11 static pages compiled).
+- **Next**: Run full `pytest -q tests`, execute live Host-only continuous monitoring + Chrome headless E2E on `/vmware-session` with independent external TCP probe timestamps, inspect GitHub CI, and finalize `G0–G7` reconciliation.
