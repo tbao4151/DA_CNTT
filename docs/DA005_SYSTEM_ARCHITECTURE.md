@@ -1,0 +1,78 @@
+# DA005 · Kiến trúc Hệ thống SENTINEL LAB (Mini-SIEM & SOC)
+
+Tài liệu mô tả kiến trúc kỹ thuật thực tế, luồng dữ liệu, nguồn gốc mô hình (model lineage), chất lượng cảm biến, giới hạn an toàn và cấu trúc độ trễ của nguyên mẫu **SENTINEL LAB** thuộc đề tài nghiên cứu **DA005** ([Kế hoạch tổng thể v1.1](DA005_MASTER_PLAN.md)).
+
+---
+
+## 1. Định vị và nguyên tắc kiến trúc
+
+- **Định vị**: Nguyên mẫu Mini-SIEM ứng dụng Machine Learning tập trung vào nhật ký kết nối mạng (`conn.log` của Zeek), kết hợp giao diện SOC phục vụ quan sát, lọc, tương quan theo thời gian và triage thủ công (`Unclassified`). Không tuyên bố thay thế SIEM cấp doanh nghiệp hay SOC trực 24/7.
+- **Tách biệt 4 chế độ vận hành**:
+  1. **Dataset Mode (`/`)**: Khảo sát và đánh giá benchmark ngoại tuyến trên bộ dữ liệu chuẩn tách biệt UNSW-NB15 (`42` đặc trưng dạng bảng). Không dùng mô hình UNSW-NB15 để chấm `conn.log`.
+  2. **Synthetic Replay (`/automated-lab`, `/red-team-lab`)**: Mô phỏng SSE trên dữ liệu mẫu đã ghim; phân hệ Red Team chỉ lập kế hoạch/chọn kịch bản ngoại tuyến (`EXECUTION OFF`), không tự động tấn công và không truyền nhãn sang Blue Team.
+  3. **Snapshot Mode (trong `/vmware-session`)**: Thu thập `conn.log` theo lượt sau khoảng chờ `125 s` Zeek flush (chế độ đối chiếu batch / fallback).
+  4. **Live Continuous Mode (trong `/vmware-session`)**: Đọc tăng dần trực tiếp `/opt/zeek/logs/current/conn.log` qua helper quyền tối thiểu, suy luận ML cục bộ và ghi cảnh báo liên kết chứng cứ vào SQLite ngay khi Zeek xuất bản dòng log mới.
+
+---
+
+## 2. Sơ đồ luồng dữ liệu đầu-cuối
+
+```mermaid
+flowchart LR
+  subgraph LAB["Môi trường VMware Host-only cô lập"]
+    WIN["Host Windows"] <-->|"Lưu lượng bình thường / thực nghiệm có phép"| UBU["Ubuntu 24.04 Guest (Zeek)"]
+    UBU -->|"ignore_checksums = T"| ZLOG["/opt/zeek/logs/current/conn.log (root:zeek)"]
+    ZLOG --> HELPER["/usr/local/sbin/da005-read-zeek-conn (no-arg sudo)"]
+  end
+
+  subgraph CORE["FastAPI Loopback + Blue Team AI"]
+    HELPER -->|"SSH + Base64 TSV frame + offset cursor"| MON["vmware_monitor.py"]
+    MON --> HEALTH["sensor_health.py + telemetry_quality.py"]
+    MON --> JRN["continuous_zeek.py (SQLite Journal + WAL/ROLLBACK)"]
+    JRN --> FEAT1["v1: 9 đặc trưng Zeek (features.py)"]
+    JRN --> FEAT2["v2 Experimental: 13 đặc trưng Causal Window (temporal_window.py)"]
+    FEAT1 --> SCORE1["model_artifact.py (JSON-only fallback)"]
+    FEAT2 --> SCORE2["causal_model_artifact.py (opt-in JSON-only)"]
+  end
+
+  subgraph SOC["Next.js SOC Dashboard & Hậu kiểm G6"]
+    JRN --> UI["/vmware-session (9-step flow, Sensor Health, UID filter, Unclassified triage)"]
+    JRN -.->|"export-blinded (ẩn điểm AI)" .-> BLIND["annotator_a / annotator_b -> final_labels.json"]
+    BLIND --> EVAL["g6_experiment_eval.py (Precision/Recall/F1/FPR/PR-AUC + Detection Latency)"]
+  end
+```
+
+---
+
+## 3. Thành phần mô-đun cốt lõi
+
+| Tầng | Tệp nguồn | Trách nhiệm |
+|---|---|---|
+| Sensor Reader (Guest) | `scripts/guest/read_current_conn.py`, `scripts/guest/install_read_current_conn_helper.sh` | Đọc tăng dần file thường theo con trỏ byte/SHA-256 anchor, phát hiện truncation/rotation, từ chối tham số dòng lệnh (`exit 64`). |
+| Sensor Health | `src/blue_team_ai/sensor_health.py`, `src/blue_team_ai/telemetry_quality.py` | Kiểm tra daemon Zeek, quyền reader, độ lệch đồng hồ UTC, `ignore_checksums`, tỷ lệ `bad_resp_checksum` và tỷ lệ thiếu đặc trưng; phân loại `healthy` / `degraded` / `unhealthy`. |
+| Streaming Persistence | `src/blue_team_ai/continuous_zeek.py` | SQLite `Journal` giữ con trỏ nguyên tử, chống trùng UID, phát hiện `#close` và chuyển thế hệ file, băm SHA-256 từng bản ghi chứng cứ, lưu `window_state` v2. |
+| Feature & Model Engine | `src/blue_team_ai/features.py`, `src/blue_team_ai/temporal_window.py`, `src/blue_team_ai/model_artifact.py`, `src/blue_team_ai/causal_model_artifact.py`, `src/blue_team_ai/trusted_model.py` | Nạp artifact JSON thuần (không pickle/joblib, không import `scikit-learn` lúc suy luận API), kiểm chứng SHA-256 pin và tách biệt schema v1 (mặc định) vs v2 (`experimental` opt-in). |
+| Control API | `src/api/vmware_capture.py`, `src/api/vmware_monitor.py`, `src/api/vmware_research.py`, `src/api/vmware_sessions.py` | Kiểm tra cô lập Host-only, khởi chạy/tạm dừng/tiếp tục/dừng hợp tác `MonitorSessions`, cung cấp `/sensor-health` và kiểm chứng báo cáo phiên. |
+| Đánh giá G6 & Mù 2 người | `src/blue_team_ai/g6_experiment_eval.py`, `scripts/g6_experiment_toolkit.py` | Quản lý `session_protocol.json`, xuất mẫu mù loại bỏ mọi trường AI, liên kết UID/correlation_group và tính Precision/Recall/F1/FPR/PR-AUC + detection latency tách bạch. |
+| SOC Dashboard | `frontend/src/components/VMwareMonitor.tsx`, `frontend/src/app/vmware-session/page.tsx` | Bảng điều khiển quy trình 9 bước, sức khỏe cảm biến, lọc UID/ứng viên, cảnh báo domain shift, xác nhận thủ công `Unclassified` và xuất JSON. |
+
+---
+
+## 4. Nguồn gốc mô hình (Model Lineage) & Chuyển miền dữ liệu
+
+1. **UNSW-NB15 (Benchmark tham chiếu 42 đặc trưng)**: Dùng riêng để đối chiếu phương pháp ML tabular (`Attack Precision 84,11%`, `Recall 98,09%`, `F1 90,57%`). Hoàn toàn tách khỏi pipeline Zeek.
+2. **Zeek v1 Fallback (`feature_schema_version = 1`, `9` đặc trưng)**: Logistic Regression (`class_weight=balanced`), huấn luyện trên `4.663` flow CTU IoT-23 `TRAIN`, chọn ngưỡng `0,40` trên `3.661` flow `VALIDATION`. Trong thí nghiệm ngoại tuyến `TEST`, `F1 = 0,0756`; do phụ thuộc `src_port`/`dst_port` và chênh lệch phân phối kích thước gói, mô hình này báo sai cao trên lưu lượng bình thường VMware (`6/16` sau sửa checksum, `5/5` trên phiên kiểm chứng live V6). Được giữ làm **mặc định an toàn** cho tới khi có đủ bằng chứng G6.
+3. **Zeek v2 Experimental Causal Window Domain-Adapted (`feature_schema_version = 2`, `13` đặc trưng)**:
+   - Loại bỏ `src_port`, `dst_port` (còn 7 đặc trưng cơ bản không phụ thuộc port) và bổ sung 6 đặc trưng cửa sổ thời gian nhân quả 60 giây theo IP nguồn (`win_orig_flow_count_60s`, `win_orig_unique_dst_ip_60s`, `win_orig_unique_dst_port_60s`, `win_orig_zero_resp_ratio_60s`, `win_orig_tcp_zero_resp_ratio_60s`, `win_orig_mean_orig_bytes_60s`), chỉ lọc `[ts - 60s, ts]` nên miễn nhiễm rò rỉ tương lai ngay cả khi Zeek ghi dòng đóng kết nối trễ theo thứ tự đóng TCP.
+   - Bổ sung tái trọng số nền sạch mục tiêu (`benign-cal-01`, `benign-cal-02`) kèm khóa `target_calibration_source_sha256` độc lập với `VALIDATION` (`selected_threshold = 0,15`).
+   - Kết quả đo thực tế: giảm cảnh báo giả trên tập giữ kín `benign-heldout-03` từ `6/16 -> 0/16` và trên phiên live Host-only V6 từ `5/5 -> 0/5`, đạt `max_abs_diff = 0,0` giữa batch offline và continuous online. Hiện giữ trạng thái `experimental` (`DA005_ALLOW_EXPERIMENTAL_V2_MODEL=1`) cho đến khi có dữ liệu tấn công lab G6 xác minh `Attack Recall`.
+
+---
+
+## 5. Cấu trúc độ trễ và ranh giới an toàn
+
+- **Tách bạch 3 tầng độ trễ** (không đánh đồng suy luận phần mềm với detection latency thực):
+  1. `inference_duration_ms`: thời gian suy luận toán học thuần (~`0,08–0,19 ms/flow` trên CPU không cần GPU/SciPy).
+  2. `observed_to_issued_ms`: thời gian từ lúc reader đọc được dòng log mới tới khi Blue Team chấm điểm và ghi xong cảnh báo có SHA-256 vào SQLite (~`30–32 ms`).
+  3. `independent_detection_latency_ms`: thời gian từ mốc sự kiện độc lập (`session_protocol.json`) tới `issued_ns` của cảnh báo true-positive được liên kết theo `uid` hoặc `correlation_group`. Thực đo kết nối SSH bình thường cho thấy phần lớn thời gian nằm ở vòng đời đóng kết nối của Zeek và chu kỳ poll `1 s` (`~1,7–5,6 s`).
+- **Ranh giới an toàn**: Mọi thao tác đọc log dùng binary/script tối thiểu quyền; phạm vi IP luôn kiểm chứng RFC1918 `/24` trở xuống; không có đường truyền nhãn từ Red Team hay evaluator vào Blue Team detector.

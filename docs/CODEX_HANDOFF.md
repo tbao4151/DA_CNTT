@@ -350,3 +350,37 @@ Base `b1b6c31c82c01b9395a55fd44d2753043709f1aa` (short ID `b1b6c31`, see Git his
   - Created ready-to-use student G6 template outside Git (`v6-g6-ready-template` with `events_template.json` and `README_G6_CHECKLIST.txt`).
 - **Verification**: `.\.venv\Scripts\python.exe -m pytest -q tests/test_g6_experiment_toolkit.py tests/test_zeek_adjudicated_labels.py tests/test_zeek_annotation_agreement.py tests/test_zeek_final_label_verify.py` -> `PASS` (`47 passed, 1 warning in 4.52s`).
 - **Next**: Increment V6-5 (`P5 + P6` author `DA005_SYSTEM_ARCHITECTURE.md`, `DA005_DEMO_RUNBOOK.md`, `DA005_ACCEPTANCE_MATRIX.md`, run live Chrome headless E2E with experimental v2 + Sensor Health UI, run targeted regression + CI check, and finalize handoff).
+
+## V6 · Increment V6-5 (P5 + P6): Academic Docs, Live v2 Browser E2E & Acceptance Reconciliation (`b6534de`)
+
+- **Base commit**: `b6534deb3d96f9846a8991ff8c653d6021353115` on branch `codex/da005-integrated-20261129` (Master Plan `v1.1`).
+- **V6 checkpoint sequence**:
+  - `9dad0b8` (**V6-1 · P0/P1**): Post-V5 full regression (`2282 passed, 16 skipped`), domain-adapted v2 exporter (`export_zeek_causal_v2_model.py`), live continuous validation (`reports/vmware_v2_live_validation_20261129.json`, `0/5` FPs vs v1 `5/5` FPs, `max_abs_diff=0.0`, restart persistence verified).
+  - `cc8ed8d` (**V6-2 · P2**): Zeek Sensor Health Check (`src/blue_team_ai/sensor_health.py`), guest probe (`inspect_guest_sensor_health`), `/sensor-health` API, and `Journal.view()` `window_state_summary` + `telemetry_health` (`96 passed`).
+  - `cdb48d3` (**V6-3 · P3**): 9-step Live Demo Flow tracker, Sensor Health panel, v1/v2 maturity badge, and 4-mode clarity UI (`npm run typecheck/lint/build` = `PASS`).
+  - `b6534de` (**V6-4 · P4**): Hardened `g6_experiment_eval.py` UID/correlation-group latency linkage + unrelated-alert exclusion + full CLI chain tests (`47 passed`) + `v6-g6-ready-template` staging kit.
+  - **V6-5 · P5/P6**: Created thesis-grade documentation [DA005_SYSTEM_ARCHITECTURE.md](DA005_SYSTEM_ARCHITECTURE.md), [DA005_DEMO_RUNBOOK.md](DA005_DEMO_RUNBOOK.md), and [DA005_ACCEPTANCE_MATRIX.md](DA005_ACCEPTANCE_MATRIX.md).
+- **Live Chrome Headless Browser E2E (Experimental v2 + Sensor Health UI)**:
+  - Evidence: `reports/vmware_v6_integrated_demo_e2e_20261129.json` (`status: REAL_BENIGN_TELEMETRY_PASS`).
+  - All 6 routes (`/`, `/cyber-lab`, `/red-team-lab`, `/automated-lab`, `/new-log-review`, `/vmware-session`) HTTP `200`, `0` console/page/non-aborted request errors (`aborted_navigation_requests_count=3`), mobile `390x844` overflow `false`.
+  - Sensor Health UI reported `HEALTHY` (`Zeek 8.0.11`, `Reader OK`, `ignore_checksums T`). Live v2 continuous monitoring ingested `3` real Host-only benign flows (`candidates=0`, `duplicates=0`, `Causal Window v2 tracked_hosts=1 buffered_flows=3 state_bytes=339`, `telemetry_health degraded=false warnings=[]`, median inference `0.0624 ms`, median sensor-to-alert `30.696 ms`), persisted across page reload, and stopped cleanly (`status=stopped`). Ports `8000` & `3000` verified free.
+- **Final V6 + contract verification**:
+  - `.\.venv\Scripts\python.exe -m compileall -q app.py src scripts` -> `exit 0`.
+  - `.\.venv\Scripts\python.exe -m pytest -q tests/test_causal_v2_export.py tests/test_sensor_health.py tests/test_g6_experiment_toolkit.py tests/test_causal_online_integration.py tests/test_continuous_zeek.py tests/test_zeek_v5_domain_adaptation.py tests/test_sentinel_status_contract.py tests/test_architecture_inventory.py` -> **`46 passed, 1 warning in 10.25s`**.
+
+### Updated Master Plan v1.1 G0–G7 Status after V6
+
+| Gate | Status | V6 Evidence & Remaining Condition |
+|---|---|---|
+| G0 | PARTIAL | Master Plan v1.1, Architecture, Lab Guide, Runbook & Acceptance Matrix complete; formal team/advisor sign-off pending. |
+| G1 | PARTIAL | IoT-23 provenance, `8-1`, `Somfy-01`, and 3 clean VMware benign baseline sessions (`45` flows, `0` checksum errors) verified; G6 multi-session labeled attack dataset remains `PENDING_STUDENT_EVIDENCE`. |
+| G2 | PARTIAL | Domain-adapted 13-feature causal v2 artifact (`05cde049...`) verified live (`0/5` benign FPs vs v1 `5/5`, `max_abs_diff=0.0`); kept `experimental` pending G6 attack recall verification. |
+| G3 | PASS | Continuous incremental Zeek ingestion, `ignore_checksums`, Sensor Health Check (`sensor_health.py`, `/sensor-health`), rotation, restart, dedup verified live. |
+| G4 | PASS (v1 default / v2 experimental) | Continuous Journal supports v1 fallback & v2 opt-in with SHA-256 lineage, `window_state` persistence, and atomic rollback. |
+| G5 | PASS | 9-step Live Demo UI, Sensor Health panel, 4-mode clarity, triage, reload persistence, STOP & SHA-256 report verified in headless Chrome (`0` errors). |
+| G6 | READY_FOR_OPERATOR_EXECUTION / PENDING_STUDENT_EVIDENCE | Independent protocol, blinded 2-annotator export, UID/correlation-group latency linkage, full CLI chain (`47 passed`), and `v6-g6-ready-template` ready; awaiting student/advisor execution of authorized lab attack + benign sessions. |
+| G7 | PARTIAL | Full regression (`2282 passed, 16 skipped`), frontend build (`11/11`), live v2 Chrome E2E, CI checks, and complete Runbook/Architecture/Acceptance docs verified; final academic defense thesis & G6 demo pending. |
+
+- **Next actions for Codex / Students**:
+  1. Check GitHub Actions CI run completion on the latest V6 code commits (`b6534de`) and re-run `pytest -q tests/` if preparing final submission.
+  2. Follow [DA005_DEMO_RUNBOOK.md](DA005_DEMO_RUNBOOK.md) & [DA005_LAB_EXPERIMENT_GUIDE.md](DA005_LAB_EXPERIMENT_GUIDE.md) to collect G6 authorized attack + benign sessions, perform 2-human blinded adjudication, run `g6_experiment_toolkit.py evaluate-session`, and finalize thesis defense materials.

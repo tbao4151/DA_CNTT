@@ -1,0 +1,60 @@
+{
+  "report_version": 1,
+  "status": "REAL_BENIGN_TELEMETRY_PASS",
+  "mode": "v6_integrated_browser_e2e_v2_experimental",
+  "route_statuses": {
+    "/": 200,
+    "/cyber-lab": 200,
+    "/red-team-lab": 200,
+    "/automated-lab": 200,
+    "/new-log-review": 200,
+    "/vmware-session": 200
+  },
+  "mobile_390x844_overflow": false,
+  "sensor_health_ui_healthy": true,
+  "mode_banner_visible": true,
+  "nine_step_demo_flow_visible": true,
+  "ui_scored_summary": "Flow đã chấm 2 · Ứng viên 0 · Đã triage Unclassified 0 · Dòng trùng 0",
+  "reload_persistence_verified": true,
+  "session_status_after_stop": "stopped",
+  "scored_flows": 3,
+  "research_candidates": 0,
+  "duplicates": 0,
+  "window_state_summary": {
+    "tracked_hosts": 1,
+    "buffered_flows": 3,
+    "out_of_order_count": 0,
+    "state_bytes": 339
+  },
+  "telemetry_health": {
+    "flow_count": 3,
+    "bad_resp_checksum_flows": 0,
+    "bad_orig_checksum_flows": 0,
+    "tcp_zero_resp_pkts_flows": 0,
+    "conn_state_counts": {
+      "RSTO": 3
+    },
+    "checksum_offload_suspected": false,
+    "missing_rates": {
+      "service": 0,
+      "duration_s": 0,
+      "orig_bytes": 0,
+      "resp_bytes": 0
+    },
+    "degraded": false,
+    "warnings": []
+  },
+  "latency_summary": {
+    "sample_count": 3,
+    "median_inference_ms": 0.0624,
+    "max_inference_ms": 0.0681,
+    "median_observed_to_issued_ms": 30.696,
+    "excludes_independent_attack_event_clock": true
+  },
+  "model_maturity": "experimental_causal_window_v2",
+  "feature_version": 2,
+  "console_errors": [],
+  "page_errors": [],
+  "failed_requests": [],
+  "aborted_navigation_requests_count": 3
+}
