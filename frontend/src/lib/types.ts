@@ -308,6 +308,7 @@ export interface NewLogVerifyResponse {
   visible_flow_count: number;
   validation_threshold: number;
   manifest_sha256: string;
+  manifest_origin?: "public_corpus_research_domain_shift" | "pinned_lab_manifest";
   report_sha256: string;
   declared_scope_sha256: string;
   pcap_verified: boolean;

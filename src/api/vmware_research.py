@@ -4,6 +4,7 @@ from __future__ import annotations
 import hashlib
 import json
 import os
+import time
 from pathlib import Path
 
 from blue_team_ai.features import LAB_FEATURE_COLUMNS, LAB_FEATURE_SCHEMA_VERSION
@@ -141,14 +142,15 @@ def prepare(profile):
         )
         if model["input_manifest_sha256"] != pin:
             raise ResearchFailure("hash_mismatch")
+        public_corpus = os.environ.get("DA005_MANIFEST_PUBLIC_CORPUS") == "1"
         captures, _ = load_experiment_manifest(
-            manifest, lab_cidrs=[profile["cidr"]],
+            manifest, lab_cidrs=None if public_corpus else [profile["cidr"]],
             require_label_sha256=True, expected_manifest_sha256=pin,
         )
         if os.environ.get("DA005_REQUIRE_ORIGINATOR_DISJOINT") == "1":
             screen_originator_ip_disjoint_splits(captures)
         dataset = build_labeled_lab_dataset(captures)
-        return model, dataset, captures
+        return model, dataset, captures, public_corpus
     except OperatorStopRequested:
         raise
     except Exception as exc:
@@ -160,8 +162,14 @@ def score(prepared, profile, raw, digest, uids, directory, stopped=None):
     try:
         if stopped is not None and stopped():
             raise OperatorStopRequested("Operator requested a cooperative stop")
-        model, dataset, captures = prepared
+        model, dataset, captures = prepared[:3]
+        public_corpus = (
+            bool(prepared[3])
+            if len(prepared) > 3
+            else (os.environ.get("DA005_MANIFEST_PUBLIC_CORPUS") == "1")
+        )
         manifest_sha = model["input_manifest_sha256"]
+        started_ns = time.perf_counter_ns()
         verify_declared_partition_exclusion(
             model, dataset, manifest_sha256=manifest_sha,
             new_capture_sha256=digest, declared_captures=captures, new_source_data=raw,
@@ -183,6 +191,7 @@ def score(prepared, profile, raw, digest, uids, directory, stopped=None):
             lab_cidrs=[profile["cidr"]], manifest_sha256=manifest_sha,
             declared_dataset=dataset, declared_captures=captures,
         )
+        finished_ns = time.perf_counter_ns()
         bundle_payload = (json.dumps(bundle, allow_nan=False) + "\n").encode("utf-8")
         if len(bundle_payload) > MAX_RESEARCH_ALERT_BUNDLE_BYTES:
             raise ValueError("Research alert bundle too large for manual review")
@@ -217,6 +226,11 @@ def score(prepared, profile, raw, digest, uids, directory, stopped=None):
             "threshold": model["selected_threshold"],
             "scored": len(uids),
             "snapshot_scored": report["flow_count"],
+            "inference_ms": round((finished_ns - started_ns) / 1_000_000, 3),
+            "model_origin": (
+                "public_corpus_research_domain_shift"
+                if public_corpus else "pinned_lab_manifest"
+            ),
             "candidates": candidates,
         }
     except OperatorStopRequested:

@@ -91,6 +91,8 @@ date -u +%s
 
 
 def collect(directory, publish, stopped):
+    started_ns = time.perf_counter_ns()
+    zeek_wait_s = 125
     profile = configuration()
     marker = stepwise._make_stop_checker(Path(profile["stop_file"]), Path(profile["output_dir"]))
     def cancelled():
@@ -124,7 +126,7 @@ def collect(directory, publish, stopped):
             scenario_id=profile["scenario_id"], username=profile["username"],
             known_hosts=Path(profile["known_hosts"]), identity_file=Path(profile["ssh_identity_file"]),
             output_dir=directory, attempts=min(profile["attempts"], 2), settle_s=profile["settle_s"],
-            zeek_wait_s=125, fresh_guest_snapshot=True, execute=True,
+            zeek_wait_s=zeek_wait_s, fresh_guest_snapshot=True, execute=True,
             operator_confirmed_hostonly=True, progress_sink=progress, stop_requested=cancelled,
         )
         links = json.loads((directory / result["candidate_links_file"]).read_bytes())
@@ -172,8 +174,10 @@ def collect(directory, publish, stopped):
                     "scored_flows": research["scored"],
                     "research_candidate_count": len(research["candidates"]),
                 })
+        session_duration_ms = round((time.perf_counter_ns() - started_ns) / 1_000_000, 1)
         return {"file": log.name, "sha256": digest, "bytes": len(raw), "research": research,
                 "model_status": model_status, "model_reason": model_reason,
                 "snapshot_flows": result["captured_log_flow_count"], "linked_flows": len(rows),
+                "zeek_flush_wait_s": zeek_wait_s, "session_duration_ms": session_duration_ms,
                 "feature_contract": "Zeek v1", "features_per_flow": len(rows[0]),
                 "source": "guest_zeek_snapshot", "zeek_version": version}

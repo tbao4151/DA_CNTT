@@ -194,6 +194,22 @@ export default function VMwareSessionPage() {
             <div className="mt-2 space-y-1 text-sm">
               <p className="text-emerald-300">Suy luận nghiên cứu · Ngưỡng validation {evidence.research.threshold}</p>
               <p className="text-slate-300">Đã chấm {evidence.research.scored} flow khớp UID · {evidence.research.candidates.length} ứng viên vượt ngưỡng.</p>
+              {evidence.research.model_origin === "public_corpus_research_domain_shift" && (
+                <p className="rounded border border-amber-700/60 bg-amber-950/30 px-2.5 py-1.5 text-xs text-amber-200">
+                  Nguồn model: Corpus công khai Zeek (khác miền với lab VMware — chỉ dùng suy luận nghiên cứu, không khẳng định độ chính xác phát hiện tấn công trên lab).
+                </p>
+              )}
+              {evidence.research.model_origin === "pinned_lab_manifest" && (
+                <p className="text-xs text-slate-300">Nguồn model: Manifest lab riêng tư đã ghim SHA-256.</p>
+              )}
+              {(evidence.zeek_flush_wait_s !== undefined || evidence.research.inference_ms !== undefined || evidence.session_duration_ms !== undefined) && (
+                <p className="text-xs text-slate-300">
+                  {evidence.zeek_flush_wait_s !== undefined ? `Chờ Zeek flush chuẩn: ${evidence.zeek_flush_wait_s} s` : ""}
+                  {evidence.research.inference_ms !== undefined ? ` · Suy luận AI ngoại tuyến: ${evidence.research.inference_ms} ms` : ""}
+                  {evidence.session_duration_ms !== undefined ? ` · Tổng thời gian phiên: ${(evidence.session_duration_ms / 1000).toFixed(1)} s` : ""}
+                  {" (không phải độ trễ phát hiện gói tin thời gian thực)"}
+                </p>
+              )}
               <p className="break-all font-mono text-xs text-slate-400">Model SHA-256 {evidence.research.model_sha256}</p>
               <p className="break-all font-mono text-xs text-slate-400">Report SHA-256 {evidence.research.report_sha256}</p>
             </div>

@@ -111,3 +111,19 @@ Previous checkpoint: `aa652ce`. Run `.\.venv\Scripts\python.exe scripts/start_vm
   - UNSW-NB15 baseline (`RandomForestClassifier`, Attack Precision `84.11%`, Recall `98.09%`, F1 `90.57%`) remains strictly separate.
 - Verification after edits: `.\.venv\Scripts\python.exe -m pytest -q tests/test_iot23_zeek_preparation.py tests/test_zeek_model_artifact.py tests/test_zeek_port_ablation.py tests/test_zeek_new_log_ui_soc.py tests/test_zeek_new_log_runtime.py tests/test_api_v1.py` -> exit 0 (`92 passed`).
 - Next steps (Increment V3-3): wire `--public-corpus-manifest`, `model_origin`, and separated timing (`inference_ms`, `zeek_flush_wait_s`, `session_duration_ms`) into VMware capture/research/UI, verify offline Red Team -> Blue Team fixture handoff + manual `Unclassified` SOC case, create `scripts/launch_local_demo.ps1`, and run frontend typecheck/lint/build.
+
+## V3 Final Validation · Increment V3-3 (P6: VMware conditional scoring integration, UI domain-shift/timing provenance, Red/Blue offline handoff & local launcher)
+
+- Base checkpoint: `17d495d` on branch `codex/da005-integrated-20261129`.
+- Backend VMware integration (`scripts/start_vmware_demo.py`, `src/api/vmware_research.py`, `src/api/vmware_capture.py`, `src/api/vmware_sessions.py`):
+  - Added `--public-corpus-manifest` opt-in (`DA005_MANIFEST_PUBLIC_CORPUS=1`) while keeping mandatory Host-only RFC1918 CIDR enforcement on every captured snapshot.
+  - Emitted `model_origin` (`public_corpus_research_domain_shift` or `pinned_lab_manifest`) and software-only `inference_ms` on `evidence.research`, plus `zeek_flush_wait_s` (`125`) and `session_duration_ms` on `evidence`, and forwarded public-corpus opt-in cleanly during manual VMware SOC triage (`Unclassified`).
+- Frontend integration (`frontend/src/lib/types.ts`, `frontend/src/lib/vmwareSession.ts`, `frontend/src/app/vmware-session/page.tsx`, `frontend/src/app/new-log-review/page.tsx`):
+  - Rendered explicit domain-shift notice and separated timing breakdown (`125 s` Zeek flush wait vs offline AI `inference_ms` vs total session duration) on `/vmware-session`.
+  - Added public-corpus manifest opt-in checkbox on `/new-log-review` while keeping RFC1918 CIDR required for NEW `conn.log` files.
+- Added password-free port-checking operator launcher `scripts/launch_local_demo.ps1` and verified `-CheckOnly` preflight exits `0` when `127.0.0.1:8000` & `3000` are free.
+- Verified full offline Red Team UCB1 planning -> classic PCAP fixture binding -> IoT-23 Blue scoring -> Red/Blue handoff -> manual `Unclassified` SOC case (`reports/red_blue_offline_handoff_verification_20261129.json`, `SYNTHETIC_PASS`: `flow_count=1`, `research_candidate_count=1`, `offline_new_log_score_publish_duration_ms=3.739600`, `offline_manual_soc_handoff_duration_ms=201.221800`, `case_id=1 verdict=Unclassified`, `execution_enabled=False`).
+- Verification after edits:
+  - `.\.venv\Scripts\python.exe -m pytest -q tests/test_vmware_scoring_and_triage.py tests/test_vmware_api_sessions.py tests/test_zeek_new_log_ui_soc.py tests/test_red_blue_offline_handoff.py` -> exit 0 (`47 passed`).
+  - Frontend (`frontend/`): `npm.cmd run typecheck` -> exit 0; `npm.cmd run lint` -> exit 0; `npm.cmd run build` -> exit 0 (11 routes compiled).
+- Next steps (Increment V3-4): run full `pytest -q tests`, run headless Chrome Playwright E2E across all routes including offline positive candidate -> manual `Unclassified` SOC case on `/new-log-review` and live VMware capture + STOP with pinned IoT-23 research model on `/vmware-session`, inspect GitHub Actions CI runs, and finalize `docs/V3_ACCEPTANCE_AND_RUNBOOK_20261129.md`.

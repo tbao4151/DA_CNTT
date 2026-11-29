@@ -417,3 +417,81 @@ def test_valid_scoring_zero_and_positive_candidates_triage_idempotency_and_tampe
             json={"analyst_confirmed": True, "authorized": True, "new_capture": True},
         ).status_code == 409
         assert len(list_cases(db_path)) == 1
+
+
+def test_public_corpus_manifest_opt_in_scores_hostonly_capture_with_domain_shift_metadata(tmp_path, monkeypatch):
+    env = _synthetic_private_env(tmp_path / "pub-optin", monkeypatch, threshold=0.000001)
+    priv = env["priv"]
+    manifest_path = priv / "manifest.json"
+    spec = json.loads(manifest_path.read_text(encoding="utf-8"))
+    for entry in spec["captures"]:
+        log_file = priv / entry["log_path"]
+        raw = log_file.read_bytes().replace(b"192.168.77.21", b"93.184.216.34")
+        log_file.write_bytes(raw)
+        digest = hashlib.sha256(raw).hexdigest()
+        entry["source_sha256"] = digest
+        lbl_file = priv / entry["labels_path"]
+        ann = json.loads(lbl_file.read_text(encoding="utf-8"))
+        ann["source_sha256"] = digest
+        lbl_bytes = json.dumps(ann).encode("utf-8")
+        lbl_file.write_bytes(lbl_bytes)
+        entry["labels_sha256"] = hashlib.sha256(lbl_bytes).hexdigest()
+    manifest_bytes = json.dumps(spec).encode("utf-8")
+    manifest_path.write_bytes(manifest_bytes)
+    manifest_sha = hashlib.sha256(manifest_bytes).hexdigest()
+
+    # Re-pin model to the updated public-endpoint manifest
+    captures, _ = load_experiment_manifest(
+        manifest_path, lab_cidrs=None, require_label_sha256=True,
+        expected_manifest_sha256=manifest_sha,
+    )
+    dataset = build_labeled_lab_dataset(captures)
+    model = dict(env["model"])
+    model["input_manifest_sha256"] = manifest_sha
+    for split in ("train", "validation"):
+        model[f"{split}_source_sha256"] = sorted({
+            row["source_sha256"] for row in dataset.provenance[split]
+        })
+    model_bytes = json.dumps(model, allow_nan=False).encode("utf-8")
+    env["model_path"].write_bytes(model_bytes)
+    model_sha = hashlib.sha256(model_bytes).hexdigest()
+    env["profile"]["expected_model_sha256"] = model_sha
+    monkeypatch.setenv("DA005_MANIFEST_SHA256", manifest_sha)
+    monkeypatch.setattr(vmware_capture, "configuration", lambda: dict(env["profile"]))
+
+    # Default fail-closed: public-endpoint manifest refused when env opt-in is off
+    monkeypatch.setenv("DA005_MANIFEST_PUBLIC_CORPUS", "0")
+    refused_dir = priv / "sess-refused"
+    refused_dir.mkdir()
+    sessions_refused = vm.Sessions(refused_dir)
+    refused = _wait_terminal(sessions_refused, sessions_refused.start()["session_id"])
+    assert refused["model_status"] == "scoring_refused"
+    assert refused["evidence"]["zeek_flush_wait_s"] == 125
+    assert refused["evidence"]["session_duration_ms"] >= 0
+
+    # With DA005_MANIFEST_PUBLIC_CORPUS=1, scoring and manual triage succeed on 192.168.77.0/24 capture
+    monkeypatch.setenv("DA005_MANIFEST_PUBLIC_CORPUS", "1")
+    ok_dir = priv / "sess-ok"
+    ok_dir.mkdir()
+    sessions_ok = vm.Sessions(ok_dir)
+    monkeypatch.setattr(vm, "store", lambda: sessions_ok)
+    done = _wait_terminal(sessions_ok, sessions_ok.start()["session_id"])
+    assert done["status"] == "completed"
+    assert done["model_status"] == "research_only"
+    res = done["evidence"]["research"]
+    assert res["model_origin"] == "public_corpus_research_domain_shift"
+    assert isinstance(res["inference_ms"], float) and res["inference_ms"] >= 0
+    assert done["evidence"]["zeek_flush_wait_s"] == 125
+    assert done["evidence"]["session_duration_ms"] >= 0
+
+    app = FastAPI()
+    app.include_router(vm.create_vmware_router())
+    with TestClient(app, base_url="http://127.0.0.1:8000", client=("127.0.0.1", 40001)) as client:
+        first = res["candidates"][0]
+        triaged = client.post(
+            f"/api/v1/vmware-sessions/{done['session_id']}/candidates/{first['index']}/case",
+            headers={"X-DA005-Operator": "1"},
+            json={"analyst_confirmed": True, "authorized": True, "new_capture": True},
+        )
+        assert triaged.status_code == 200
+        assert triaged.json()["analyst_confirmed"] == 1

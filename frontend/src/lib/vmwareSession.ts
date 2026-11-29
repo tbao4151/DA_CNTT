@@ -40,6 +40,8 @@ type Event = {
 type Research = {
   model_sha256: string; manifest_sha256: string; report_sha256: string; bundle_sha256?: string;
   threshold: number; scored: number; snapshot_scored?: number;
+  inference_ms?: number;
+  model_origin?: "public_corpus_research_domain_shift" | "pinned_lab_manifest";
   candidates: {index: number; uid: string; probability: number; alert_ref?: string | null}[];
 };
 export type Session = {
@@ -50,6 +52,7 @@ export type Session = {
   evidence: null | {
     source: "guest_zeek_snapshot"; sha256: string; file: string; bytes: number;
     snapshot_flows: number; linked_flows: number; features_per_flow: number; zeek_version: string;
+    zeek_flush_wait_s?: number; session_duration_ms?: number;
     model_status?: ModelStatus; model_reason?: string | null; research?: Research | null;
   };
 };
@@ -113,7 +116,9 @@ export function sessionFrom(value: unknown, id?: string): Session {
         || !count(ev.bytes) || !count(ev.linked_flows) || !count(ev.snapshot_flows)
         || Number(ev.linked_flows) > Number(ev.snapshot_flows) || !ev.linked_flows
         || ev.features_per_flow !== 9 || typeof ev.file !== "string"
-        || typeof ev.zeek_version !== "string") {
+        || typeof ev.zeek_version !== "string"
+        || (ev.zeek_flush_wait_s !== undefined && !count(ev.zeek_flush_wait_s))
+        || (ev.session_duration_ms !== undefined && (typeof ev.session_duration_ms !== "number" || !Number.isFinite(ev.session_duration_ms) || ev.session_duration_ms < 0))) {
       throw bad();
     }
   } else if (ev !== null) {
@@ -124,6 +129,8 @@ export function sessionFrom(value: unknown, id?: string): Session {
     if (!record(ev) || !record(research) || research.scored !== ev.linked_flows || research.scored !== value.scored
         || !hex64(research.model_sha256) || !hex64(research.manifest_sha256) || !hex64(research.report_sha256)
         || (research.bundle_sha256 !== undefined && !hex64(research.bundle_sha256))
+        || (research.inference_ms !== undefined && (typeof research.inference_ms !== "number" || !Number.isFinite(research.inference_ms) || research.inference_ms < 0))
+        || (research.model_origin !== undefined && research.model_origin !== "public_corpus_research_domain_shift" && research.model_origin !== "pinned_lab_manifest")
         || typeof research.threshold !== "number" || !(research.threshold > 0 && research.threshold < 1)
         || !Array.isArray(research.candidates) || research.candidates.length !== value.research_candidates
         || research.candidates.length > Number(value.scored)

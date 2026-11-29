@@ -246,6 +246,7 @@ class Sessions:
                 expected_log_sha256=e["sha256"], expected_model_sha256=research["model_sha256"],
                 lab_cidrs=[profile["cidr"]], record_index=index, analyst_confirmed=True,
                 operator_confirmed_authorized=True, operator_confirmed_new_capture=True,
+                allow_public_corpus_manifest=(os.environ.get("DA005_MANIFEST_PUBLIC_CORPUS") == "1"),
                 **bundle_kwargs,
             )
         except (TypeError, ValueError, KeyError, RuntimeError, OSError, sqlite3.Error) as exc:
