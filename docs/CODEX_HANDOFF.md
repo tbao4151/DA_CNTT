@@ -62,3 +62,10 @@ Previous checkpoint: `aa652ce`. Run `.\.venv\Scripts\python.exe scripts/start_vm
 - Updated `tests/test_export_and_fetch_zeek_hostonly.py` to probe `bash -c true` before skipping when Windows lacks a working WSL distro.
 - Verification: `.\.venv\Scripts\python.exe -m pytest -q tests/test_export_and_fetch_zeek_hostonly.py` -> exit 0 (`22 passed, 1 skipped`).
 - Next steps: re-run full `.\.venv\Scripts\python.exe -m pytest -q tests`, then verify localhost FastAPI + Next.js + VMware Host-only end-to-end in the browser.
+
+## Antigravity · Increment 3c (P3 full regression verified)
+
+- Verified full suite on SHA `d638f31654c865e82b17688e532879854fb0ca0d`:
+  - `.\.venv\Scripts\python.exe -m pytest -q tests` -> exit 0 (`2259 passed, 16 skipped, 3 warnings in 314.62s`).
+  - Frontend production build (`npm.cmd run typecheck`, `npm.cmd run lint`, `npm.cmd run build`) already exited 0 on the unchanged `frontend/` tree.
+- Next steps: launch localhost FastAPI + Next.js production server against an isolated private session directory and verify browser-started VMware capture, SSE progress, reload persistence, verified JSON report, and cooperative STOP.
