@@ -328,3 +328,15 @@ Base `b1b6c31c82c01b9395a55fd44d2753043709f1aa` (short ID `b1b6c31`, see Git his
   - Added `tests/test_sensor_health.py`: tests healthy/degraded/unhealthy classification, raw IP/UID redaction, and mocked API `/sensor-health` contract.
 - **Verification**: `.\.venv\Scripts\python.exe -m pytest -q tests/test_sensor_health.py tests/test_continuous_zeek.py tests/test_causal_online_integration.py tests/test_zeek_telemetry.py` -> `PASS` (`96 passed, 1 warning`).
 - **Next**: Increment V6-3 (`P3` unified 9-step Live Demo Flow + Sensor Health UI + 4-mode clarity in `VMwareMonitor.tsx` / `vmware-session/page.tsx` + frontend `typecheck`/`lint`/`build`).
+
+## V6 · Increment V6-3 (P3): Integrated 9-Step Demo Tracker, Sensor Health UI & Mode Clarity (`cc8ed8d`)
+
+- **Base commit**: `cc8ed8d2973fa54751d3ec6cd8b3734833765dd2` on branch `codex/da005-integrated-20261129` (Master Plan `v1.1`).
+- **Changes**:
+  - Updated `frontend/src/components/VMwareMonitor.tsx`: added real-state 9-step Unified Live Demo Flow tracker (`1. START` through `9. Báo cáo & G6`), live Zeek Sensor Health panel + `Kiểm tra cảm biến` trigger calling `/api/v1/vmware-monitor/sensor-health`, `telemetry_health` warning banner, `Causal Window v2` state summary (`tracked_hosts`, `buffered_flows`, `out_of_order_count`, `state_bytes`), and explicit `(v2 Experimental Causal Window)` vs `(v1 Fallback)` model badge.
+  - Updated `frontend/src/app/vmware-session/page.tsx`: added concise 4-mode separation bar clarifying `Dataset Mode (/)`, `Synthetic Replay (/automated-lab, /red-team-lab — EXECUTION OFF)`, `Snapshot Mode`, and `Live Continuous Mode`.
+- **Verification (`frontend/`)**:
+  - `npm.cmd run typecheck` -> `PASS` (`exit 0`).
+  - `npm.cmd run lint` -> `PASS` (`No ESLint warnings or errors`).
+  - `npm.cmd run build` -> `PASS` (`11/11` static pages compiled).
+- **Next**: Increment V6-4 (`P4` harden G6 event-to-UID/correlation-group latency linkage in `g6_experiment_eval.py`, test full CLI chain & prepare student G6 staging kit outside Git).

@@ -147,6 +147,14 @@ export default function VMwareSessionPage() {
 
   return <AppShell title="Phiên thu thập Zeek" breadcrumb="Sentinel Lab / VMware" provenanceTag={evidence ? "VMWARE · GUEST SNAPSHOT" : "VMWARE · HOST-ONLY"}>
     <div className="space-y-4">
+      <section className="rounded-xl border border-slate-800 bg-slate-900/50 p-3 text-xs text-slate-300">
+        <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
+          <div><strong className="text-slate-100">Dataset Mode (/):</strong> UNSW-NB15 &amp; benchmark tĩnh.</div>
+          <div><strong className="text-slate-100">Synthetic Replay (/automated-lab, /red-team-lab):</strong> Mô phỏng offline, Red Team EXECUTION OFF.</div>
+          <div><strong className="text-slate-100">Snapshot Mode (bên dưới):</strong> Xuất snapshot conn.log sau phiên kiểm tra.</div>
+          <div><strong className="text-emerald-300">Live Continuous Mode:</strong> Đọc tăng dần conn.log trực tiếp, không nạp nhãn Red Team.</div>
+        </div>
+      </section>
       <VMwareMonitor />
       <section className={card}>
         <div className="flex flex-wrap items-start justify-between gap-4">

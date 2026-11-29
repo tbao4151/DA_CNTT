@@ -19,12 +19,46 @@ type LatencySummary = {
   median_observed_to_issued_ms: number | null;
   excludes_independent_attack_event_clock: boolean;
 };
+type WindowStateSummary = {
+  tracked_hosts: number;
+  buffered_flows: number;
+  out_of_order_count: number;
+  state_bytes: number;
+};
+type TelemetryHealth = {
+  flow_count: number;
+  bad_resp_checksum_flows: number;
+  bad_orig_checksum_flows: number;
+  tcp_zero_resp_pkts_flows: number;
+  checksum_offload_suspected: boolean;
+  missing_rates: {service: number; duration_s: number; orig_bytes: number; resp_bytes: number};
+  degraded: boolean;
+  warnings: string[];
+};
+type SensorHealth = {
+  health_status: "healthy" | "degraded" | "unhealthy";
+  zeek_running: boolean;
+  zeek_version: string | null;
+  reader_authorized: boolean;
+  clock_skew_s: number | null;
+  ignore_checksums_enabled: boolean | null;
+  tx_checksumming_on: boolean | null;
+  blockers: string[];
+  warnings: string[];
+  ignore_checksums_tradeoff: string;
+  telemetry_health?: TelemetryHealth | null;
+};
 type Report = {
   session: Session; scored: number | null; candidates: number | null; duplicates: number;
   reviewed_total?: number | null;
   generation_changes_possible_loss: number; records: Evidence[];
+  window_state_summary?: WindowStateSummary | null;
+  telemetry_health?: TelemetryHealth | null;
   latency_summary?: LatencySummary;
-  model: null | {origin: string; threshold: number; model_sha256: string};
+  model: null | {
+    origin: string; threshold: number; model_sha256: string;
+    feature_version?: number; model_maturity?: string;
+  };
 };
 
 const base = API_BASE_URL + "/vmware-monitor";
@@ -58,6 +92,19 @@ export function VMwareMonitor() {
   const [onlyCandidates, filter] = useState(false);
   const [uid, setUid] = useState("");
   const [search, setSearch] = useState("");
+  const [sensor, setSensor] = useState<SensorHealth | null>(null);
+  const [sensorBusy, setSensorBusy] = useState(false);
+
+  async function checkSensorHealth() {
+    setSensorBusy(true);
+    try { setSensor(await request<SensorHealth>("/sensor-health")); }
+    catch { /* Keep monitor UI usable if probe is temporarily busy. */ }
+    finally { setSensorBusy(false); }
+  }
+
+  useEffect(() => {
+    void checkSensorHealth();
+  }, []);
   useEffect(() => {
     let closed = false;
     let timer: ReturnType<typeof setTimeout>;
@@ -88,6 +135,23 @@ export function VMwareMonitor() {
   const path = session ? "/" + session.session_id : "";
   const active = !!session && ["preflight", "starting", "running", "stopping"].includes(session.status);
   const stage = session?.events.at(-1)?.stage;
+  const stageList = session?.events.map(e => e.stage) ?? [];
+  const demoSteps = [
+    {n: 1, label: "START", done: !!session},
+    {n: 2, label: "Preflight môi trường", done: stageList.includes("monitoring") || session?.status === "stopped"},
+    {n: 3, label: "Sensor Health Check", done: !!sensor && sensor.health_status !== "unhealthy"},
+    {n: 4, label: "Continuous Monitoring", done: stage === "monitoring" || (report?.scored ?? 0) > 0 || session?.status === "stopped"},
+    {n: 5, label: "Lưu lượng thực tế", done: (report?.scored ?? 0) > 0},
+    {n: 6, label: "Blue AI suy luận", done: (report?.scored ?? 0) > 0},
+    {n: 7, label: "SOC cảnh báo & chứng cứ", done: (report?.scored ?? 0) > 0},
+    {n: 8, label: "STOP", done: session?.status === "stopped"},
+    {n: 9, label: "Báo cáo & G6", done: session?.status === "stopped" && (report?.scored ?? 0) > 0},
+  ];
+  const sensorTone = sensor?.health_status === "healthy"
+    ? "border-emerald-700/60 bg-emerald-950/30 text-emerald-200"
+    : sensor?.health_status === "degraded"
+      ? "border-amber-700/60 bg-amber-950/30 text-amber-200"
+      : "border-red-700/60 bg-red-950/30 text-red-200";
   async function action(endpoint: string) {
     setBusy(true);
     try { await request(endpoint, "POST"); refresh(n => n + 1); }
@@ -128,14 +192,45 @@ export function VMwareMonitor() {
     <div className="flex flex-wrap gap-2">
       <button className={button} disabled={!ready || busy || active} onClick={() => void action("")}>Bắt đầu giám sát</button>
       <button className={button} disabled={!active || busy} onClick={() => void action(path + "/stop")}>Dừng giám sát</button>
+      <button className={button} disabled={sensorBusy} onClick={() => void checkSensorHealth()}>{sensorBusy ? "Đang kiểm tra cảm biến…" : "Kiểm tra cảm biến"}</button>
       {session?.status === "failed" && <button className={button} disabled={busy} onClick={() => void action(path + "/resume")}>Tiếp tục từ checkpoint</button>}
       {session && !active && <button className={button} disabled={busy} onClick={() => void download()}>Tải báo cáo giám sát</button>}
     </div>
+    <div className="grid grid-cols-3 gap-1.5 text-[11px] sm:grid-cols-5 lg:grid-cols-9">
+      {demoSteps.map(step => (
+        <div key={step.n} className={`rounded border px-2 py-1 ${step.done ? "border-emerald-700/60 bg-emerald-950/30 text-emerald-200" : "border-slate-800 bg-slate-950/60 text-slate-400"}`}>
+          {step.n}. {step.label}
+        </div>
+      ))}
+    </div>
+    {sensor && (
+      <div className={`rounded-lg border p-2.5 text-xs ${sensorTone}`}>
+        <div className="flex flex-wrap items-center justify-between gap-2 font-semibold">
+          <span>Sức khỏe cảm biến Zeek · {sensor.health_status.toUpperCase()}</span>
+          <span className="font-mono">
+            Zeek {sensor.zeek_version ?? "—"} · Reader {sensor.reader_authorized ? "OK" : "NO"} · Skew {sensor.clock_skew_s !== null ? `${sensor.clock_skew_s}s` : "—"} · ignore_checksums {sensor.ignore_checksums_enabled === true ? "T" : sensor.ignore_checksums_enabled === false ? "F" : "?"}
+          </span>
+        </div>
+        {(sensor.blockers.length > 0 || sensor.warnings.length > 0) && (
+          <p className="mt-1 font-mono">Cảnh báo cảm biến: {[...sensor.blockers, ...sensor.warnings].join(", ")}</p>
+        )}
+      </div>
+    )}
     {error && <p role="alert" className="text-amber-300">{error}</p>}
     {report && <div className="space-y-3 text-sm">
       <p>
         Flow đã chấm {report.scored ?? "—"} · Ứng viên {report.candidates ?? "—"} · Đã triage Unclassified {report.reviewed_total ?? "—"} · Dòng trùng {report.duplicates}
       </p>
+      {report.telemetry_health && report.telemetry_health.warnings.length > 0 && (
+        <p className="rounded border border-amber-700/60 bg-amber-950/30 px-2.5 py-1 text-xs text-amber-200">
+          Cảnh báo chất lượng telemetry: {report.telemetry_health.warnings.join(", ")} (bad_resp_checksum={report.telemetry_health.bad_resp_checksum_flows})
+        </p>
+      )}
+      {report.window_state_summary && (
+        <p className="font-mono text-xs text-cyan-300">
+          Causal Window v2 · Hosts {report.window_state_summary.tracked_hosts} · Buffered {report.window_state_summary.buffered_flows} · Out-of-order {report.window_state_summary.out_of_order_count} · State {report.window_state_summary.state_bytes} B
+        </p>
+      )}
       {report.latency_summary && report.latency_summary.median_inference_ms !== null && (
         <p className="text-xs text-slate-300">
           Trung vị suy luận AI: {report.latency_summary.median_inference_ms.toFixed(3)} ms (tối đa {report.latency_summary.max_inference_ms?.toFixed(3) ?? "—"} ms)
@@ -144,7 +239,7 @@ export function VMwareMonitor() {
         </p>
       )}
       {report.generation_changes_possible_loss > 0 && <p className="text-amber-300">Đã đổi hoặc cắt log {report.generation_changes_possible_loss} lần. Cần kiểm tra mất bản ghi.</p>}
-      {report.model && <p className="break-all">Model nghiên cứu · Ngưỡng {report.model.threshold} · SHA-256 {report.model.model_sha256}
+      {report.model && <p className="break-all">Model nghiên cứu {report.model.feature_version === 2 ? "(v2 Experimental Causal Window)" : "(v1 Fallback)"} · Ngưỡng {report.model.threshold} · SHA-256 {report.model.model_sha256}
         {report.model.origin === "public_corpus_research_domain_shift" && " · IoT-23 có phân bố khác VMware (chỉ dùng nghiên cứu)."}</p>}
       <form className="flex flex-wrap items-center gap-2" onSubmit={e => { e.preventDefault(); setSearch(uid.trim()); }}>
         <label>UID <input value={uid} maxLength={256} onChange={e => setUid(e.target.value)} className="rounded bg-slate-950 px-2 py-1"/></label>
