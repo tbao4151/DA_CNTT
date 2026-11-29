@@ -94,12 +94,19 @@ export function VMwareMonitor() {
   const [search, setSearch] = useState("");
   const [sensor, setSensor] = useState<SensorHealth | null>(null);
   const [sensorBusy, setSensorBusy] = useState(false);
+  const [sensorError, setSensorError] = useState("");
 
   async function checkSensorHealth() {
     setSensorBusy(true);
-    try { setSensor(await request<SensorHealth>("/sensor-health")); }
-    catch { /* Keep monitor UI usable if probe is temporarily busy. */ }
-    finally { setSensorBusy(false); }
+    try {
+      setSensor(await request<SensorHealth>("/sensor-health"));
+      setSensorError("");
+    } catch {
+      setSensor(null);
+      setSensorError("Không kiểm tra được cảm biến Zeek (mất kết nối FastAPI hoặc lỗi SSH).");
+    } finally {
+      setSensorBusy(false);
+    }
   }
 
   useEffect(() => {
@@ -138,9 +145,9 @@ export function VMwareMonitor() {
   const stageList = session?.events.map(e => e.stage) ?? [];
   const demoSteps = [
     {n: 1, label: "START", done: !!session},
-    {n: 2, label: "Preflight môi trường", done: stageList.includes("monitoring") || session?.status === "stopped"},
+    {n: 2, label: "Preflight môi trường", done: stageList.includes("monitoring")},
     {n: 3, label: "Sensor Health Check", done: !!sensor && sensor.health_status !== "unhealthy"},
-    {n: 4, label: "Continuous Monitoring", done: stage === "monitoring" || (report?.scored ?? 0) > 0 || session?.status === "stopped"},
+    {n: 4, label: "Continuous Monitoring", done: stage === "monitoring" || stageList.includes("monitoring")},
     {n: 5, label: "Lưu lượng thực tế", done: (report?.scored ?? 0) > 0},
     {n: 6, label: "Blue AI suy luận", done: (report?.scored ?? 0) > 0},
     {n: 7, label: "SOC cảnh báo & chứng cứ", done: (report?.scored ?? 0) > 0},
@@ -215,6 +222,11 @@ export function VMwareMonitor() {
           <p className="mt-1 font-mono">Cảnh báo cảm biến: {[...sensor.blockers, ...sensor.warnings].join(", ")}</p>
         )}
       </div>
+    )}
+    {sensorError && (
+      <p role="alert" className="rounded border border-amber-700/60 bg-amber-950/30 px-2.5 py-1.5 text-xs text-amber-200">
+        {sensorError}
+      </p>
     )}
     {error && <p role="alert" className="text-amber-300">{error}</p>}
     {report && <div className="space-y-3 text-sm">

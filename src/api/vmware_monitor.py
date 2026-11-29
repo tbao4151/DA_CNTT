@@ -113,9 +113,10 @@ class MonitorSessions(Sessions):
                 journal = self.journal(sid)
                 await asyncio.to_thread(journal.bind, prepared)
                 retry = 1
+                ever_monitored = False
                 while not stopped():
-                    version = await asyncio.to_thread(capture.network_preflight, profile, snapshot_export=False)
                     try:
+                        version = await asyncio.to_thread(capture.network_preflight, profile, snapshot_export=False)
                         async with guest_source(profile) as poll:
                             while not stopped():
                                 previous = journal.cursor()
@@ -131,10 +132,20 @@ class MonitorSessions(Sessions):
                                     if frame["cursor"] != previous:
                                         await asyncio.to_thread(journal.append, previous, frame, profile, prepared)
                                     self.set_status(sid, "running", "monitoring", zeek_version=version)
+                                    ever_monitored = True
                                     retry = 1
                                 else:
                                     raise ValueError("Sensor refused stream")
                                 await asyncio.sleep(0.1 if frame.get("data") else 1)
+                    except capture.CaptureFailure:
+                        if not ever_monitored:
+                            raise
+                        self.set_status(sid, "running", "reconnecting")
+                        for _ in range(retry):
+                            if stopped():
+                                break
+                            await asyncio.sleep(1)
+                        retry = min(15, retry * 2)
                     except (ConnectionError, OSError, asyncio.TimeoutError):
                         self.set_status(sid, "running", "reconnecting")
                         for _ in range(retry):
@@ -207,6 +218,7 @@ def create_monitor_router():
         except capture.CaptureFailure as exc:
             raise HTTPException(503, str(exc)) from exc
         recent_raw: list[bytes] = []
+        evidence_integrity_ok = True
         try:
             sessions = monitor_store()
             cur = sessions.read()
@@ -219,9 +231,15 @@ def create_monitor_router():
                 for row in raw_rows:
                     journal.verify(row)
                     recent_raw.append(row[2])
-        except (HTTPException, ValueError, sqlite3.Error, OSError):
+        except ValueError:
+            evidence_integrity_ok = False
+        except (HTTPException, sqlite3.Error, OSError):
             pass
-        return assess_sensor_health(**probe, recent_raw_records=recent_raw)
+        return assess_sensor_health(
+            **probe,
+            recent_raw_records=recent_raw,
+            evidence_integrity_ok=evidence_integrity_ok,
+        )
 
     @router.get("/{sid}/report")
     def report(sid: UUID, after_id: int = Query(0, ge=0, le=2**31-1), candidates: bool = False,

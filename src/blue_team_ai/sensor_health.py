@@ -82,6 +82,7 @@ def assess_sensor_health(
     ignore_checksums_enabled: bool | None,
     tx_checksumming_on: bool | None = None,
     recent_raw_records: Sequence[bytes] = (),
+    evidence_integrity_ok: bool = True,
 ) -> dict[str, object]:
     """Assess live Zeek sensor posture without silently masking telemetry faults."""
     warnings: list[str] = []
@@ -93,6 +94,8 @@ def assess_sensor_health(
         blockers.append("zeek_version_unavailable")
     if not reader_authorized:
         blockers.append("least_privilege_reader_unauthorized")
+    if not evidence_integrity_ok:
+        blockers.append("journal_evidence_integrity_failed")
     if clock_skew_s is None or abs(clock_skew_s) > 2.0:
         warnings.append("utc_clock_skew_exceeds_2s")
     if ignore_checksums_enabled is False:

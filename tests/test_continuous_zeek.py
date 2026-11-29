@@ -253,3 +253,57 @@ def test_api_monitor_resume_after_permission_denied_and_separated_timings(tmp_pa
             if client.get(f"{prefix}/{sid}/report").json()["session"]["status"] == "stopped":
                 break
             time.sleep(0.05)
+
+
+def test_api_monitor_survives_transient_capture_failure_after_monitoring(tmp_path, monkeypatch):
+    _synthetic_private_env(tmp_path, monkeypatch, threshold=0.000001)
+    path = tmp_path / "conn.log"
+    path.write_bytes(_zeek_conn_log([]))
+    calls = {"n": 0}
+
+    def flaky_preflight(*_a, **_kw):
+        calls["n"] += 1
+        if calls["n"] == 2:
+            raise monitor.capture.CaptureFailure("transient guest ssh blip")
+        return "8.0.11"
+
+    monkeypatch.setattr(monitor.capture, "network_preflight", flaky_preflight)
+
+    @asynccontextmanager
+    async def source(_profile):
+        reader = Reader(path)
+        polls = {"n": 0}
+        async def poll(cursor):
+            polls["n"] += 1
+            if calls["n"] == 1 and polls["n"] == 2:
+                raise ConnectionError("drop to trigger second preflight")
+            return reader.poll(cursor)
+        try:
+            yield poll
+        finally:
+            reader.close()
+
+    monkeypatch.setattr(monitor, "guest_source", source)
+    app = FastAPI()
+    app.include_router(monitor.create_monitor_router())
+    prefix = "/api/v1/vmware-monitor"
+    with TestClient(app, base_url="http://127.0.0.1:8000", client=("127.0.0.1", 40000)) as client:
+        operator = {"X-DA005-Operator": "1"}
+        sid = client.post(prefix, headers=operator).json()["session_id"]
+        deadline = time.monotonic() + 12
+        saw_reconnecting = False
+        while time.monotonic() < deadline:
+            rep = client.get(f"{prefix}/{sid}/report").json()
+            stages = [e["stage"] for e in rep["session"]["events"]]
+            if "reconnecting" in stages:
+                saw_reconnecting = True
+            if saw_reconnecting and calls["n"] >= 3 and stages[-1] == "monitoring":
+                break
+            time.sleep(0.05)
+        assert saw_reconnecting and calls["n"] >= 3 and rep["session"]["status"] == "running"
+        assert client.post(f"{prefix}/{sid}/stop", headers=operator).status_code == 200
+        deadline = time.monotonic() + 10
+        while time.monotonic() < deadline:
+            if client.get(f"{prefix}/{sid}/report").json()["session"]["status"] == "stopped":
+                break
+            time.sleep(0.05)

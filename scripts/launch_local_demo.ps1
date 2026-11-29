@@ -25,6 +25,8 @@ param(
 
     [switch]$PublicCorpusManifest,
 
+    [switch]$AllowExperimentalV2Model,
+
     [switch]$ConfirmHostOnly,
 
     [switch]$CheckOnly
@@ -81,6 +83,9 @@ if ($ManifestPath) {
 }
 if ($PublicCorpusManifest) {
     $backendArgs += "--public-corpus-manifest"
+}
+if ($AllowExperimentalV2Model) {
+    $backendArgs += "--allow-experimental-v2-model"
 }
 
 Write-Host "Preflight passed: 127.0.0.1:8000 and 127.0.0.1:3000 are free."

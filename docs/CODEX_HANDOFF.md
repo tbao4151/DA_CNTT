@@ -384,3 +384,18 @@ Base `b1b6c31c82c01b9395a55fd44d2753043709f1aa` (short ID `b1b6c31`, see Git his
 - **Next actions for Codex / Students**:
   1. Check GitHub Actions CI run completion on the latest V6 code commits (`b6534de`) and re-run `pytest -q tests/` if preparing final submission.
   2. Follow [DA005_DEMO_RUNBOOK.md](DA005_DEMO_RUNBOOK.md) & [DA005_LAB_EXPERIMENT_GUIDE.md](DA005_LAB_EXPERIMENT_GUIDE.md) to collect G6 authorized attack + benign sessions, perform 2-human blinded adjudication, run `g6_experiment_toolkit.py evaluate-session`, and finalize thesis defense materials.
+
+## V7 · Increment V7-1 (P0 + P1): System Hardening Audit Fixes (`a25bf5f`)
+
+- **Base commit**: `a25bf5f01ba76afda125b5997b23bd78c482a052` on branch `codex/da005-integrated-20261129` (Master Plan `v1.1`).
+- **P0 verification**: Confirmed GitHub Actions `Mini-SIEM quality gates` run `46253495269` (`b6534de`, full V6 Python code/tests) completed with `conclusion = success`.
+- **P1 audit bugs found & fixed**:
+  1. **Transient Ubuntu/Zeek outage during reconnect (`src/api/vmware_monitor.py`)**: `MonitorSessions.run` previously left `capture.network_preflight` outside the reconnect handler, failing an already-running session on a transient `CaptureFailure`. Added `ever_monitored` guard so post-monitoring `CaptureFailure` enters `("running", "reconnecting")` with exponential backoff (`max 15s`) while preserving fail-closed `preflight_failed` before monitoring starts.
+  2. **Silent SQLite evidence integrity suppression in `/sensor-health` (`src/blue_team_ai/sensor_health.py`, `src/api/vmware_monitor.py`)**: Catching `ValueError` together with empty storage masked tampered `Journal` rows as `healthy`. Added `evidence_integrity_ok: bool = True` and separate `ValueError` handling -> appends `journal_evidence_integrity_failed` and sets `health_status = "unhealthy"`.
+  3. **Stale green Sensor Health & early-STOP green checkmarks in UI (`frontend/src/components/VMwareMonitor.tsx`)**: Cleared stale `sensor` state on API/SSH failure with explicit `sensorError` alert, and removed `session?.status === "stopped"` from `demoSteps` #2 (`Preflight`) and #4 (`Continuous Monitoring`) so early STOPs never look falsely green.
+  4. **One-click launcher missing v2 opt-in switch (`scripts/launch_local_demo.ps1`)**: Added `-AllowExperimentalV2Model` forwarding `--allow-experimental-v2-model` (default off, keeping v1 fallback as default).
+- **Verification**:
+  - `.\.venv\Scripts\python.exe -m pytest -q tests/test_sensor_health.py tests/test_continuous_zeek.py tests/test_causal_online_integration.py` -> `PASS` (`11 passed, 1 warning in 18.29s`).
+  - `launch_local_demo.ps1 ... -AllowExperimentalV2Model -ConfirmHostOnly -CheckOnly` -> `PASS` (`exit 0`).
+  - `frontend/` `npm.cmd run typecheck`, `npm.cmd run lint`, `npm.cmd run build` -> `PASS` (`11/11` routes).
+- **Next**: Increment V7-2 (`P2` exact verification of frozen v2 artifact `05cde049...` at threshold `0.15` vs v1 `6b301da...` across all cohorts).
