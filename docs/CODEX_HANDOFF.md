@@ -257,3 +257,18 @@ Base `b1b6c31c82c01b9395a55fd44d2753043709f1aa` (short ID `b1b6c31`, see Git his
   - `tests/test_causal_online_integration.py`: verified LRU/flow caps, out-of-order no-future-leakage, SQLite rollback of `window_state`, opt-in guard, and `1e-12` parity between online `Journal` and offline batch extraction.
 - **Verification**: `.\.venv\Scripts\python.exe -m pytest -q tests/test_causal_online_integration.py tests/test_continuous_zeek.py tests/test_vmware_scoring_and_triage.py tests/test_zeek_model_artifact.py tests/test_zeek_g2_optimization.py` -> `PASS` (`39 passed, 1 warning`).
 - **Next**: Increment V5-3 (P3 — G6 independent session protocol, clock sync, blinded 2-annotator export without AI scores, and post-session metric + detection-latency evaluator).
+
+## V5 · Increment V5-3 (P3 — G6): Independent Session Protocol, Blinded 2-Annotator Export & Post-Session Evaluation Toolkit (`a873a69`)
+
+- **Base commit**: `a873a6990ed97f18911418505df27e8bdb682a9e` on branch `codex/da005-integrated-20261129` (Master Plan `v1.1`).
+- **Changes**:
+  - Added `src/blue_team_ai/g6_experiment_eval.py`:
+    - `build_session_protocol`: records offline G6 session metadata, operator identity, UTC clock-sync check (`skew_ms <= 2000 ms`), `labels_isolated_from_detector=True`, and independent operator event clocks outside the detector.
+    - `export_blinded_journal_annotations`: verifies SHA-256 integrity of every SQLite record via `Journal.verify`, reconstructs clean Zeek ASCII `conn.log` bytes, and emits `annotator_a.json` / `annotator_b.json` (all `null` labels, zero AI scores/candidates/verdicts) + `blinded_export_manifest.json` compatible with existing `review_zeek_annotation_agreement.py`, `prepare_zeek_disagreements.py`, and `finalize_zeek_adjudication.py`.
+    - `evaluate_continuous_journal_against_ground_truth`: fail-closed verification of `final_labels.json` + optional `session_protocol.json` + SQLite integrity, rejecting null/unadjudicated labels or tampered rows, computing Confusion Matrix, Precision, Recall, F1, FPR, PR-AUC, ROC-AUC, Wilson 95% CI, and strictly separating `pure_inference_ms`, `sensor_observed_to_alert_ms`, and `independent_detection_latency_ms` (explicitly `NOT_MEASURED_NO_INDEPENDENT_EVENT_CLOCK` when independent event timestamps are absent).
+  - Added CLI `scripts/g6_experiment_toolkit.py` (`init-session`, `export-blinded`, `evaluate-session`), refusing any input/output path inside the Git repository.
+  - Added `tests/test_g6_experiment_toolkit.py`: verifies blinded zero-AI-leak export -> 2-annotator disagreement workflow -> final adjudication -> post-session metric & separated latency evaluation -> fail-closed SQLite tamper and null-label refusal.
+- **Verification**:
+  - `.\.venv\Scripts\python.exe -m pytest -q tests/test_g6_experiment_toolkit.py tests/test_continuous_zeek.py tests/test_zeek_adjudicated_labels.py tests/test_zeek_annotation_agreement.py tests/test_zeek_final_label_verify.py` -> `PASS` (`53 passed, 1 warning`).
+  - `powershell -ExecutionPolicy Bypass -File scripts/launch_local_demo.ps1 ... -ConfirmHostOnly -CheckOnly` -> `PASS` (`exit 0`, loopback ports `8000` & `3000` free).
+- **Next**: Increment V5-4 (P4 — G7 academic student/advisor lab guide `docs/DA005_LAB_EXPERIMENT_GUIDE.md`, final V5 + contract regression, CI check, and final handoff).

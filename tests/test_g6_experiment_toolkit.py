@@ -1,0 +1,174 @@
+"""Tests for V5-3 G6 session protocol, blinded 2-annotator export & post-session evaluator."""
+from __future__ import annotations
+
+import hashlib
+import json
+import sys
+from datetime import datetime, timezone
+from pathlib import Path
+
+import pytest
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "src"))
+sys.path.insert(0, str(ROOT / "scripts"))
+
+from api import vmware_research
+from blue_team_ai.adjudicated_labels import finalize_private_adjudication
+from blue_team_ai.annotation_agreement import review_zeek_annotator_agreement
+from blue_team_ai.continuous_zeek import Journal
+from blue_team_ai.disagreement_review import build_private_disagreement_template
+from blue_team_ai.g6_experiment_eval import (
+    build_session_protocol,
+    evaluate_continuous_journal_against_ground_truth,
+    export_blinded_journal_annotations,
+)
+from guest.read_current_conn import Reader
+from test_vmware_scoring_and_triage import _synthetic_private_env, _zeek_conn_log
+
+
+def test_g6_full_blinded_adjudication_and_separated_detection_latency(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
+    env = _synthetic_private_env(tmp_path, monkeypatch, threshold=0.000001)
+    profile = env["profile"]
+    prepared = vmware_research.prepare(profile)
+
+    conn_path = tmp_path / "conn.log"
+    header = _zeek_conn_log([])
+    rows = env["snapshot_raw"][len(header):].splitlines(keepends=True)
+    assert len(rows) >= 2
+    conn_path.write_bytes(header + rows[0] + rows[1])
+
+    journal_path = tmp_path / "records.sqlite3"
+    journal = Journal(journal_path)
+    journal.bind(prepared)
+    reader = Reader(conn_path)
+    journal.append(None, reader.poll(None), profile, prepared)  # seek EOF
+    reader.close()
+
+    # Start fresh file and ingest rows incrementally as live session
+    live_path = tmp_path / "live.log"
+    live_path.write_bytes(header)
+    live_journal = Journal(tmp_path / "live-records.sqlite3")
+    live_journal.bind(prepared)
+    r2 = Reader(live_path)
+    live_journal.append(None, r2.poll(None), profile, prepared)
+    with live_path.open("ab") as fh:
+        fh.write(rows[0] + rows[1])
+    live_journal.append(live_journal.cursor(), r2.poll(live_journal.cursor()), profile, prepared)
+    r2.close()
+
+    export_dir = tmp_path / "blinded-export"
+    manifest = export_blinded_journal_annotations(live_journal.path, export_dir)
+    assert manifest["ai_predictions_excluded"] is True
+    assert manifest["labels_prepopulated"] is False
+    assert manifest["flow_count"] == 2
+
+    # Assert zero AI prediction fields leak into blinded export artifacts
+    for fname in ("conn.log", "annotator_a.json", "annotator_b.json", "blinded_export_manifest.json"):
+        text = (export_dir / fname).read_text(encoding="utf-8")
+        for forbidden in ("score", "attack_probability", "predicted_attack", "candidate", "Unclassified"):
+            assert forbidden not in text
+
+    # Independent annotator evaluation should refuse null labels first
+    raw_a = json.loads((export_dir / "annotator_a.json").read_text(encoding="utf-8"))
+    raw_a_bytes = (export_dir / "annotator_a.json").read_bytes()
+    with pytest.raises(ValueError, match="binary integer"):
+        evaluate_continuous_journal_against_ground_truth(
+            live_journal.path,
+            raw_a_bytes,
+            expected_labels_sha256=hashlib.sha256(raw_a_bytes).hexdigest(),
+        )
+
+    # Simulate 2 independent human annotators (with 1 agreement, 1 disagreement)
+    uids = list(raw_a["labels_by_uid"].keys())
+    ann_a = {"source_sha256": raw_a["source_sha256"], "labels_by_uid": {uids[0]: 0, uids[1]: 1}}
+    ann_b = {"source_sha256": raw_a["source_sha256"], "labels_by_uid": {uids[0]: 0, uids[1]: 0}}
+    a_bytes = json.dumps(ann_a).encode("utf-8")
+    b_bytes = json.dumps(ann_b).encode("utf-8")
+    log_bytes = (export_dir / "conn.log").read_bytes()
+    log_sha = manifest["conn_log_sha256"]
+    a_sha = hashlib.sha256(a_bytes).hexdigest()
+    b_sha = hashlib.sha256(b_bytes).hexdigest()
+
+    agreement = review_zeek_annotator_agreement(
+        log_bytes, a_bytes, b_bytes,
+        expected_log_sha256=log_sha, expected_a_sha256=a_sha, expected_b_sha256=b_sha,
+    )
+    assert agreement["disagreement_count"] == 1
+
+    ws = build_private_disagreement_template(
+        log_bytes, a_bytes, b_bytes,
+        expected_log_sha256=log_sha, expected_a_sha256=a_sha, expected_b_sha256=b_sha,
+    )
+    ws["disagreements_by_uid"][uids[1]]["adjudicated_label"] = 1
+    ws["disagreements_by_uid"][uids[1]]["evidence_reference"] = "operator_session_01_verified_event"
+    ws_bytes = json.dumps(ws).encode("utf-8")
+    ws_sha = hashlib.sha256(ws_bytes).hexdigest()
+
+    final_doc = finalize_private_adjudication(
+        log_bytes, a_bytes, b_bytes, ws_bytes,
+        expected_log_sha256=log_sha, expected_a_sha256=a_sha, expected_b_sha256=b_sha, expected_worksheet_sha256=ws_sha,
+    )
+    final_bytes = json.dumps(final_doc).encode("utf-8")
+    final_sha = hashlib.sha256(final_bytes).hexdigest()
+
+    # Build independent session protocol whose event clock started 5 seconds before issued_ns
+    first_issued_ns = int(live_journal.view()["records"][1]["issued_ns"])
+    event_start_iso = datetime.fromtimestamp((first_issued_ns - 5_000_000_000) / 1e9, tz=timezone.utc).isoformat()
+    event_end_iso = datetime.fromtimestamp(first_issued_ns / 1e9, tz=timezone.utc).isoformat()
+    proto = build_session_protocol(
+        session_id="g6-synth-01",
+        experiment_type="authorized_security_experiment",
+        operator_id="operator_student_a",
+        authorized_cidr=profile["cidr"],
+        host_utc="2026-11-29T10:00:00+00:00",
+        guest_utc="2026-11-29T10:00:00.250000+00:00",
+        independent_events=[{
+            "event_id": "evt-01",
+            "category": "authorized_probe",
+            "started_at_utc": event_start_iso,
+            "ended_at_utc": event_end_iso,
+        }],
+    )
+    assert proto["clock_sync"]["within_tolerance"] is True
+    assert proto["labels_isolated_from_detector"] is True
+    proto_bytes = json.dumps(proto).encode("utf-8")
+    proto_sha = hashlib.sha256(proto_bytes).hexdigest()
+
+    # Without protocol -> detection latency must remain NOT_MEASURED
+    no_proto_eval = evaluate_continuous_journal_against_ground_truth(
+        live_journal.path, final_bytes, expected_labels_sha256=final_sha,
+    )
+    assert no_proto_eval["timing_breakdown_ms"]["independent_detection_latency_ms"] is None
+    assert no_proto_eval["timing_breakdown_ms"]["detection_latency_status"] == "NOT_MEASURED_NO_INDEPENDENT_EVENT_CLOCK"
+
+    # With protocol -> measures exact confusion counts and separated detection latency
+    preds = [bool(r["candidate"]) for r in live_journal.view()["records"]]
+    expected_tp = int(preds[1] is True)
+    expected_fp = int(preds[0] is True)
+    expected_tn = int(preds[0] is False)
+    expected_fn = int(preds[1] is False)
+    ev = evaluate_continuous_journal_against_ground_truth(
+        live_journal.path,
+        final_bytes,
+        expected_labels_sha256=final_sha,
+        protocol_bytes=proto_bytes,
+        expected_protocol_sha256=proto_sha,
+    )
+    assert ev["confusion_matrix"] == {
+        "tp": expected_tp, "fp": expected_fp,
+        "tn": expected_tn, "fn": expected_fn, "support": 2,
+    }
+    assert ev["metrics"]["recall"] == (1.0 if expected_tp else 0.0)
+    assert ev["ground_truth_auto_confirmed"] is False
+    assert ev["detector_received_labels"] is False
+    assert ev["timing_breakdown_ms"]["detection_latency_status"] == "MEASURED_AGAINST_INDEPENDENT_PROTOCOL_CLOCK"
+    assert ev["timing_breakdown_ms"]["independent_detection_latency_ms"]["median"] >= 4900.0
+
+    # Tampered SQLite record must fail closed
+    with live_journal.db() as conn:
+        conn.execute("UPDATE records SET raw=? WHERE id=1", (b"tampered",))
+    with pytest.raises(ValueError, match="integrity"):
+        evaluate_continuous_journal_against_ground_truth(
+            live_journal.path, final_bytes, expected_labels_sha256=final_sha,
+        )
