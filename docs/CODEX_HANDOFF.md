@@ -54,3 +54,11 @@ Previous checkpoint: `aa652ce`. Run `.\.venv\Scripts\python.exe scripts/start_vm
 - Verification after edits:
   - `.\.venv\Scripts\python.exe -m pytest -q tests/test_vmware_scoring_and_triage.py tests/test_paired_network_preflight.py tests/test_red_team_audit_verify.py tests/test_zeek_new_log_review.py tests/test_lab_evidence_chain.py tests/test_offline_pcap_verify.py tests/test_zeek_case_workspace.py` -> exit 0 (125 passed, 4 skipped due to Windows unprivileged symlink restriction).
 - Next steps: run full `.\.venv\Scripts\python.exe -m pytest -q tests`, then perform live localhost/VMware browser verification.
+
+## Antigravity · Increment 3b (P3 Windows WSL bash stub test skip)
+
+- Base checkpoint: `d3f3047`.
+- Initial full `.\.venv\Scripts\python.exe -m pytest -q tests` run completed with `2259 passed, 15 skipped, 1 failed` in 320.24s; the single failure was `tests/test_export_and_fetch_zeek_hostonly.py::test_guest_helper_has_valid_bash_syntax_when_bash_available` because `C:\Windows\system32\bash.EXE` is an unconfigured WSL stub without `/bin/bash`.
+- Updated `tests/test_export_and_fetch_zeek_hostonly.py` to probe `bash -c true` before skipping when Windows lacks a working WSL distro.
+- Verification: `.\.venv\Scripts\python.exe -m pytest -q tests/test_export_and_fetch_zeek_hostonly.py` -> exit 0 (`22 passed, 1 skipped`).
+- Next steps: re-run full `.\.venv\Scripts\python.exe -m pytest -q tests`, then verify localhost FastAPI + Next.js + VMware Host-only end-to-end in the browser.

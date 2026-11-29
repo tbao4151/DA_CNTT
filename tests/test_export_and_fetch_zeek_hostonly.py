@@ -215,6 +215,9 @@ def test_guest_helper_has_valid_bash_syntax_when_bash_available():
     bash = shutil.which("bash")
     if bash is None:
         pytest.skip("bash unavailable on this runner")
+    probe = subprocess.run([bash, "-c", "true"], check=False, capture_output=True, timeout=5)
+    if probe.returncode != 0:
+        pytest.skip("bash executable on PATH is non-functional on this Windows host")
     helper = ROOT / "scripts" / "guest" / "da005-export-zeek-snapshot.sh"
     assert subprocess.run(
         [bash, "-n", str(helper)], check=False,
