@@ -9,7 +9,7 @@ Chạy PowerShell tại thư mục repository. Các đường dẫn dưới đâ
 ```powershell
 $py = '.\.venv\Scripts\python.exe'
 $kit = 'scripts/g6_experiment_toolkit.py'
-$private = Read-Host 'Thu muc chung cu rieng ngoai Git'
+$private = Read-Host 'Thư mục chứng cứ riêng ngoài Git'
 $config = Get-Content -Raw (Join-Path $private 'v8-operator/launch-config.json') | ConvertFrom-Json
 $v1 = $config.v1_model
 $v2 = $config.v2_model

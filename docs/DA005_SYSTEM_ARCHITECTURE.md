@@ -73,6 +73,8 @@ flowchart LR
 
 - **Tách bạch 3 tầng độ trễ** (không đánh đồng suy luận phần mềm với detection latency thực):
   1. `inference_duration_ms`: thời gian suy luận toán học thuần (~`0,08–0,19 ms/flow` trên CPU không cần GPU/SciPy).
-  2. `observed_to_issued_ms`: thời gian từ lúc reader đọc được dòng log mới tới khi Blue Team chấm điểm và ghi xong cảnh báo có SHA-256 vào SQLite (~`30–32 ms`).
-  3. `independent_detection_latency_ms`: thời gian từ mốc sự kiện độc lập (`session_protocol.json`) tới `issued_ns` của cảnh báo true-positive được liên kết theo `uid` hoặc `correlation_group`. Thực đo kết nối SSH bình thường cho thấy phần lớn thời gian nằm ở vòng đời đóng kết nối của Zeek và chu kỳ poll `1 s` (`~1,7–5,6 s`).
+  2. `observed_to_issued_ms` tính từ lúc reader nhận log đến `issued_ns` của cảnh báo được lưu trong journal. Mốc này được lấy ngay trước INSERT. Thời gian commit SQLite và hiển thị UI chưa được đo riêng.
+  3. `independent_detection_latency_ms` tính từ mốc sự kiện độc lập đến `issued_ns` của TP liên kết. Với hồ sơ niêm phong V8, liên kết phải đơn nghĩa theo UID hoặc nhóm tương quan. Báo cáo thêm `event_to_first_linked_alert_ms` và số sự kiện có liên kết. Các phép đo SSH lành tính cũ chỉ mô tả đường xử lý của cảm biến.
 - **Ranh giới an toàn**: Mọi thao tác đọc log dùng binary/script tối thiểu quyền; phạm vi IP luôn kiểm chứng RFC1918 `/24` trở xuống; không có đường truyền nhãn từ Red Team hay evaluator vào Blue Team detector.
+
+G6 V8 đọc journal bằng SQLite `mode=ro`. Sau STOP, `seal-session` kiểm tra metadata phiên, khung thời gian, CIDR và khóa hash theo thứ tự của các bản ghi. Bộ đánh giá đối chiếu nguồn của nhãn, hai phiếu gốc, worksheet và điểm live trước khi chấm v1/v2 trên cùng dữ liệu. Các phương án V8 chỉ chạy trong phép so sánh ngoại tuyến. [Quy trình và giới hạn đo](DA005_G6_OPERATOR_WORKSHEET.md)

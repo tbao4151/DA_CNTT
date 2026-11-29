@@ -10,12 +10,12 @@ Tài liệu đối chiếu trung thực hiện trạng đề tài **DA005 — SE
 |---|---|---|---|---|
 | **G0** | Nghiên cứu lý thuyết SIEM/SOC và khóa phạm vi | `PARTIAL` | [DA005_MASTER_PLAN.md](DA005_MASTER_PLAN.md) v1.1, [DA005_SYSTEM_ARCHITECTURE.md](DA005_SYSTEM_ARCHITECTURE.md), [DA005_LAB_EXPERIMENT_GUIDE.md](DA005_LAB_EXPERIMENT_GUIDE.md). | Ký xác nhận chính thức của nhóm 2 sinh viên và GVHD. |
 | **G1** | Dữ liệu chuẩn `conn.log`, schema, provenance và phân hoạch | `PARTIAL` | Provenance 6 capture CTU IoT-23 (`manifest_sha256=940d974...`), capture ngoại lai `8-1` (`10.403` flow), `Somfy-01` (`130` flow), và 3 phiên bình thường VMware sau sửa checksum (`45` flow). | Thu thập và gắn nhãn độc lập bởi 2 người cho bộ dữ liệu nhiều phiên bao gồm cả lưu lượng tấn công lab G6 (`PENDING_STUDENT_EVIDENCE`). |
-| **G2** | Baseline và cải thiện mô hình AI | `PARTIAL` | Nghiên cứu 8 phương án trong [ZEEK_V5_DOMAIN_SHIFT_AND_ADAPTATION.md](ZEEK_V5_DOMAIN_SHIFT_AND_ADAPTATION.md) và [ZEEK_G2_MODEL_OPTIMIZATION.md](ZEEK_G2_MODEL_OPTIMIZATION.md); mô hình causal-window 13 đặc trưng thích nghi miền hạ cảnh báo giả trên `benign-heldout-03` xuống `0/16` và trên phiên live xuống `0/5`. | Xác minh `Attack Recall` của v2 trên lưu lượng tấn công lab G6 trước khi bỏ trạng thái `experimental`. |
+| **G2** | Baseline và cải thiện mô hình AI | `PARTIAL` | [So sánh đăng ký trước trên 34-1](../reports/zeek_v8_paired_capture_eval.json), 23.145 flow, sáu phương án. V8.1 giảm 809 FP và mất 5.160 TP so với v2. | Tiêu chí cải thiện đã khóa chưa đạt. Chờ kiểm chứng trên các phiên VMware có nhãn. |
 | **G3** | Live ingestion tăng dần, rotation, restart, dedup & sensor health | `PASS` | Đọc trực tiếp `/opt/zeek/logs/current/conn.log` qua helper tối thiểu quyền `/usr/local/sbin/da005-read-zeek-conn`, `redef ignore_checksums = T;`, `sensor_health.py` (`HEALTHY`), cùng kiểm thử rotation/restart/rollback tự động. | — |
 | **G4** | Live inference & cảnh báo có chứng cứ | `PASS` *(v1 fallback / v2 experimental)* | SQLite `Journal` tự động suy luận trên log mới không nhãn, lưu SHA-256 chứng cứ và `correlation_group`; hỗ trợ cả v1 mặc định và v2 causal-window với `max_abs_diff = 0,0` giữa offline và online. | Phê duyệt nâng cấp v2 thành mặc định sau G6. |
 | **G5** | Quy trình SOC tích hợp & giao diện | `PASS` | `/vmware-session` hoàn chỉnh quy trình 9 bước, Sensor Health Check, phân biệt 4 chế độ, tìm UID, lọc ứng viên, triage thủ công `Unclassified`, reload bền vững, STOP và xuất JSON xác minh SHA-256. | — |
-| **G6** | Đánh giá thực nghiệm lab độc lập | `READY_FOR_OPERATOR_EXECUTION` / `PENDING_STUDENT_EVIDENCE` | Hạ tầng thực nghiệm Host-only, telemetry bình thường trực tiếp, giao thức `init-session`, xuất mẫu mù 2 người `export-blinded`, liên kết `UID`/`correlation_group` và `evaluate-session` đã kiểm chứng. | Người vận hành thực hiện phiên tấn công được cấp phép + đối chứng bình thường, cùng 2 người gắn nhãn mù độc lập (`final_labels.json`). |
-| **G7** | Nghiệm thu hệ thống, kiểm thử, tài liệu và demo | `PARTIAL` | Full Windows regression `2.282 passed, 16 skipped`, GitHub Actions CI xanh, Next.js build sạch `11/11` route, Chrome E2E live v2 và đầy đủ bộ Runbook/Architecture/Guide. | Hoàn tất phiên demo thực nghiệm G6 và viết báo cáo khóa luận / đồ án nộp hội đồng. |
+| **G6** | Đánh giá thực nghiệm lab độc lập | `PENDING_STUDENT_EVIDENCE` | [Hai phiên kỹ thuật VMware V8](../reports/vmware_v8_readiness.json), hai model ghim, journal đã kiểm tra, phiếu mù còn null. Công cụ hậu kiểm đã chạy với fixture. | Người có thẩm quyền thực hiện các phiên acceptance, hai người khóa nhãn độc lập và đối chiếu mốc sự kiện. |
+| **G7** | Nghiệm thu hệ thống, kiểm thử, tài liệu và demo | `PARTIAL` | Windows sau V7 và V8 cùng đạt 2.287 passed, 16 skipped. Build 11/11, Chrome live START/reload/STOP/export ở cả v1 và v2. CI backend và frontend đạt trên `7c9e9fa`. [Hồ sơ học thuật V8](DA005_RESEARCH_REPORT_V8.md). | Bổ sung kết quả G6, xác nhận nhóm và GVHD, hoàn tất hồ sơ nộp. Chi tiết CI theo SHA trong [handoff](CODEX_HANDOFF.md). |
 
 ---
 
@@ -52,7 +52,7 @@ Tài liệu đối chiếu trung thực hiện trạng đề tài **DA005 — SE
 
 ### 2.3. Kiểm chứng trực tiếp Artifact v2 đóng băng ở ngưỡng `0,15` (V7)
 
-Bằng chứng định lượng trong [zeek_v2_frozen_artifact_eval_20261129.json](file:///E:/DA_CNTT/reports/zeek_v2_frozen_artifact_eval_20261129.json) đánh giá **trực tiếp** artifact JSON đã export `zeek-causal-v2-domain-adapted.json` (`sha256=05cde0495e589d77f1efc9105a76497b9d31784c54068979f445440213803731`, ngưỡng `0,15`) so với v1 fallback (`6b301da0...`, ngưỡng `0,40`), tách biệt hoàn toàn với cấu hình nghiên cứu V5 ở ngưỡng `0,25`:
+Bằng chứng định lượng trong [zeek_v2_frozen_artifact_eval_20261129.json](../reports/zeek_v2_frozen_artifact_eval_20261129.json) đánh giá **trực tiếp** artifact JSON đã export `zeek-causal-v2-domain-adapted.json` (`sha256=05cde0495e589d77f1efc9105a76497b9d31784c54068979f445440213803731`, ngưỡng `0,15`) so với v1 fallback (`6b301da0...`, ngưỡng `0,40`), tách biệt hoàn toàn với cấu hình nghiên cứu V5 ở ngưỡng `0,25`:
 
 - **Tính tái lập & tương đương online**: `reproducible_exact_sha256_match = true`, `offline_online_parity_max_abs_diff = 0,0` trên `14` flow live V6 trong SQLite journal.
 - **Tập lành tính VMware (`attack_recall_status = PENDING_STUDENT_EVIDENCE`)**:
@@ -79,8 +79,8 @@ Bằng chứng định lượng trong [zeek_v2_frozen_artifact_eval_20261129.jso
 - [ ] **Phiên đối chứng bình thường + thực nghiệm tấn công có phép với 2 người gán nhãn độc lập (`G6 PENDING_STUDENT_EVIDENCE`)**.
 - [ ] **Đo Precision/Recall/F1/FPR và detection latency thực tế trên phiên tấn công lab có nhãn G6** *(hạ tầng công cụ và quy trình đã kiểm chứng bằng synthetic fixture)*.
 - [x] Kiểm thử Dashboard START/STOP, Sensor Health, reload persistence, triage và báo cáo SHA-256.
-- [x] Đầy đủ launcher tiền kiểm, full Python regression (`2.282 passed, 16 skipped`), frontend build và CI.
-- [x] Tài liệu kiến trúc, runbook demo và hướng dẫn thực nghiệm lab; **chờ hoàn thiện luận văn và bảo vệ hội đồng**.
+- [x] Đầy đủ launcher tiền kiểm, full Python regression (`2.287 passed, 16 skipped`), frontend build và CI.
+- [x] Tài liệu kiến trúc, runbook demo và hướng dẫn thực nghiệm lab; **đã có hồ sơ học thuật V8, chờ kết quả và xác nhận G6**.
 
 ---
 

@@ -12,7 +12,7 @@ Tài liệu chuẩn hóa quy trình kiểm tra môi trường, khởi chạy th�
    - Kiểm tra đồng bộ đồng hồ UTC giữa máy chủ Windows và Ubuntu guest (độ lệch `<= 2 s`).
 2. **Hồ sơ và mô hình ngoài Git**:
    - Chuẩn bị sẵn đường dẫn và mã băm SHA-256 của `profile.json`, `manifest.json`, và file mô hình JSON (chọn v1 mặc định hoặc v2 domain-adapted cho trình diễn nghiên cứu experimental).
-   - Xóa cờ dừng cũ nếu phiên trước để lại trong thư mục lock riêng (`STOP_NOW`), và tạo thư mục phiên tách riêng để giữ lịch sử trình diễn sạch sẽ.
+   - Nếu có `STOP_NOW`, ghi nhận trạng thái và liên hệ người vận hành đã đặt cờ. Dùng thư mục phiên riêng cho từng lần demo.
 3. **Kiểm tra build Frontend & Cổng Loopback**:
    - Trong `frontend/`, bảo đảm đã chạy `npm.cmd run build`.
    - Chạy kiểm tra tiền khởi động không bật tiến trình nền:
@@ -79,26 +79,11 @@ Tài liệu chuẩn hóa quy trình kiểm tra môi trường, khởi chạy th�
 
 ---
 
-## 4. Hậu kiểm độc lập G6 sau buổi thực nghiệm (Không có nhãn AI)
+## 4. Hậu kiểm G6
 
-1. Khởi tạo hồ sơ phiên thực nghiệm trước khi bấm `START` bằng `g6_experiment_toolkit.py init-session` (có thể truyền `--events-json` chứa `started_at_utc`/`ended_at_utc` hoặc cập nhật `events_template.json` trong thư mục phiên).
-2. Sau khi hoàn tất phiên thực nghiệm và bấm `STOP`, xuất mẫu mù cho 2 người đánh giá:
-   ```powershell
-   .\.venv\Scripts\python.exe scripts/g6_experiment_toolkit.py export-blinded `
-     --journal <PRIVATE_SESSIONS_DIR>\continuous\<SESSION_ID>\records.sqlite3 `
-     --out-dir <PRIVATE_G6_DIR>\blinded
-   ```
-3. Hai người điền `annotator_a.json` và `annotator_b.json` độc lập (không xem điểm dự đoán mô hình), chạy `review_zeek_annotation_agreement.py`, hòa giải bất đồng (`prepare_zeek_disagreements.py --acknowledge-private-uids` + `finalize_zeek_adjudication.py --confirm-manual-evidence-review`) và kiểm tra chuỗi hash (`verify_zeek_final_labels.py --log ... --annotation-a ... --annotation-b ... --worksheet ... --final-annotation ...` cùng các `--expected-*-sha256`).
-4. Đối chiếu với `session_protocol.json` (đã ghi `started_at_utc`, `ended_at_utc` và `linked_uids` / `linked_correlation_groups`) bằng `g6_experiment_toolkit.py evaluate-session` để thu Confusion Matrix, Precision, Recall, F1, FPR, PR-AUC và `independent_detection_latency_ms`.
+Trước START, khóa mục đích calibration hoặc acceptance, model, đồng hồ và hash hồ sơ. Sau STOP, niêm phong sự kiện thực tế bằng `seal-session`, xuất hai phiếu mù, khóa kết quả hòa giải rồi đánh giá v1/v2 trên cùng journal. Các lệnh PowerShell và điều kiện dừng được ghi trong [phiếu thực nghiệm G6](DA005_G6_OPERATOR_WORKSHEET.md).
 
-### 4.1. Checklist thao tác trên Laptop & VMware cho Sinh viên (G6)
-
-1. **Cô lập VMware Host-only**: Bật VM Ubuntu (`ens33` trên `VMnet2`), kiểm tra không gắn Bridged/NAT và không bật IP forwarding; xác nhận lệch đồng hồ UTC giữa Windows host và Ubuntu guest `<= 2 s`.
-2. **Kiểm tra Zeek & helper tối thiểu quyền**: Trên VM, kiểm tra `zeekctl status` ở trạng thái `running` và `/opt/zeek/share/zeek/site/local.zeek` giữ `redef ignore_checksums = T;`.
-3. **Kiểm tra tiền khởi động & mở UI**: Chạy `launch_local_demo.ps1 ... -ConfirmHostOnly -CheckOnly` (trạng thái `PASS`), sau đó khởi chạy phiên demo (mặc định v1 hoặc thêm `-AllowExperimentalV2Model` cho phiên đối chứng v2) và mở `http://127.0.0.1:3000/vmware-session`.
-4. **Xác nhận Sensor Health**: Chỉ tiếp tục khi giao diện báo `HEALTHY` (không có lỗi checksum hoặc mất kết nối reader).
-5. **Chạy phiên đối chứng & tấn công được cấp phép**: Ghi lại mốc UTC thực tế vào sự kiện phiên (`init-session`), bấm **Start Live Continuous Monitoring**, thực thi tác vụ bình thường hoặc tấn công trong phạm vi VMnet2 cô lập, sau đó bấm **Stop**.
-6. **Khóa chứng cứ & gắn nhãn mù 2 người**: Chạy `export-blinded` -> 2 sinh viên/GV độc lập điền `annotator_a.json` và `annotator_b.json` -> chạy `review_zeek_annotation_agreement.py` -> `prepare_zeek_disagreements.py --acknowledge-private-uids` -> `finalize_zeek_adjudication.py --confirm-manual-evidence-review` -> `verify_zeek_final_labels.py` -> `evaluate-session`.
+Khi G6 chưa đủ nhãn, trình chiếu [kết quả capture giữ kín và giới hạn](DA005_RESEARCH_REPORT_V8.md). Kiểm tra kỹ thuật có thể lặp bằng `node scripts/continuous-sensor-smoke.mjs MODEL_SHA` tại `frontend/` sau tiền kiểm và khởi chạy với thư mục phiên mới. Script mở Chrome, quan sát lưu lượng SSH kiểm tra sức khỏe cảm biến, tải lại, dừng và kiểm tra báo cáo.
 
 ---
 

@@ -59,63 +59,12 @@ flowchart TD
    - Mở `http://127.0.0.1:3000/vmware-session`.
    - Kiểm tra hiển thị đúng badge `LIVE CONTINUOUS · ZEEK CONN.LOG`, nguồn `guest_zeek_incremental`, trạng thái mô hình và không có số `0` giả trước khi chạy.
 
-## 4. Phương pháp thu thập chứng cứ thực nghiệm (Đối chứng & An ninh có phép)
+## 4. Thu thập, gắn nhãn và đánh giá sau phiên
 
-Mỗi thực nghiệm phải thực hiện theo phiên độc lập:
+Trước START, nhóm và GVHD xác định phạm vi, người vận hành, hai người gắn nhãn và tiêu chí giải quyết bất đồng. Khóa hồ sơ, ghi sự kiện độc lập trong phiên, niêm phong journal sau STOP rồi giao bản mù cho người gắn nhãn. Lưu riêng kết quả calibration và acceptance. UID có nhãn chưa xác định giữ trạng thái pending.
 
-1. **Khởi tạo hồ sơ phiên ngoại tuyến (tách khỏi detector)**:
-   ```powershell
-   .\.venv\Scripts\python.exe scripts/g6_experiment_toolkit.py init-session `
-     --session-dir <PRIVATE_G6_DIR>\session-01 `
-     --session-id g6-session-01 `
-     --experiment-type benign_control `
-     --operator-id student_a `
-     --authorized-cidr <LAB_CIDR> `
-     --host-utc <ISO_UTC_HOST> --guest-utc <ISO_UTC_GUEST>
-   ```
-   *(Với phiên có sự kiện an ninh được giảng viên/nhóm phê duyệt, dùng `--experiment-type authorized_security_experiment` và truyền `--events-json` ghi rõ `started_at_utc` / `ended_at_utc` từ đồng hồ độc lập bên ngoài detector).*
-2. **Vận hành giám sát trực tiếp**:
-   - Nhấn **Bắt đầu giám sát (START)** trên `/vmware-session`, chờ giai đoạn chuyển sang `monitoring`.
-   - Thực hiện tuần tự các phiên đối chứng bình thường (ví dụ thu qua `scripts/collect_hostonly_benign_baseline.py` hoặc thao tác SSH/HTTP/DNS thông thường trong lab) và các hoạt động thực nghiệm được cấp phép dưới sự kiểm soát trực tiếp của người vận hành. Không chạy malware hay khai thác tự động.
-   - Quan sát cảnh báo xuất hiện trực tiếp cùng UID, `correlation_group`, `inference_duration_ms`, `observed_to_issued_ms` và `event_start_to_observed_ms`. Người vận hành có thể xác nhận review thủ công (`Unclassified`) nhưng **không** gán nhãn đúng/sai trên giao diện như ground truth cuối.
-   - Nhấn **Dừng phiên (STOP)** để đóng sổ `records.sqlite3` an toàn và kiểm tra SHA-256 trên báo cáo.
+Dùng [phiếu thao tác và lệnh G6](DA005_G6_OPERATOR_WORKSHEET.md) từ tiền kiểm đến báo cáo. Chỉ model chạy lúc thu có latency live. Báo cáo ghép cặp kiểm chứng hai phiếu, worksheet, hash nguồn và tái hiện điểm model trước khi so sánh trên cùng log. Báo độ trễ theo từng TP và theo cảnh báo đầu tiên của sự kiện. Ghi số sự kiện chưa liên kết khi báo cáo mức bao phủ.
 
-## 5. Phương pháp xác minh Ground Truth độc lập bởi 2 người
-
-1. **Xuất bộ mẫu mù (Blinded Export — loại bỏ toàn bộ điểm AI)**:
-   ```powershell
-   .\.venv\Scripts\python.exe scripts/g6_experiment_toolkit.py export-blinded `
-     --journal <PRIVATE_SESSIONS_DIR>\continuous\<SESSION_ID>\records.sqlite3 `
-     --out-dir <PRIVATE_G6_DIR>\session-01\blinded
-   ```
-   Lệnh này kiểm tra toàn vẹn từng bản ghi trong SQLite, dựng lại `conn.log` thuần mạng và tạo `annotator_a.json`, `annotator_b.json` với giá trị `null` (không chứa bất kỳ `score`, `candidate`, hay `Unclassified` nào).
-2. **Hai thành viên gắn nhãn độc lập**:
-   - Người A điền `0` (Normal) hoặc `1` (Attack) vào `annotator_a.json` dựa trên `conn.log` và nhật ký sự kiện độc lập của phiên.
-   - Người B thực hiện độc lập trên `annotator_b.json` (không trao đổi trước khi khóa SHA-256).
-3. **Kiểm tra đồng thuận & hòa giải bất đồng**:
-   - Chạy `scripts/review_zeek_annotation_agreement.py` để thống kê tỷ lệ đồng thuận và số lượng bất đồng.
-   - Nếu có bất đồng, tạo worksheet bằng `scripts/prepare_zeek_disagreements.py`, cùng xem xét chứng cứ gốc và khóa nhãn cuối qua `scripts/finalize_zeek_adjudication.py --confirm-manual-evidence-review` để sinh `final_labels.json`.
-
-## 6. Cách đánh giá kết quả AI sau phiên
-
-Sau khi có `final_labels.json` và `session_protocol.json` (cùng SHA-256 tương ứng):
-
-```powershell
-.\.venv\Scripts\python.exe scripts/g6_experiment_toolkit.py evaluate-session `
-  --journal <PRIVATE_SESSIONS_DIR>\continuous\<SESSION_ID>\records.sqlite3 `
-  --final-labels <PRIVATE_G6_DIR>\session-01\blinded\final_labels.json `
-  --expected-labels-sha256 <LABELS_SHA256> `
-  --protocol <PRIVATE_G6_DIR>\session-01\session_protocol.json `
-  --expected-protocol-sha256 <PROTOCOL_SHA256> `
-  --output-report reports/g6_session_eval_summary.json
-```
-
-Báo cáo tách bạch rõ ràng:
-- **Chỉ số phân loại (kèm Wilson 95% CI)**: Confusion Matrix (`tp`, `fp`, `tn`, `fn`, `support`), `Precision`, `Recall`, `F1`, `FPR`, `PR-AUC (Average Precision)`, `ROC-AUC`.
-- **Chỉ số độ trễ tách rời**:
-  - `pure_inference_ms`: thời gian suy luận ML thuần túy trong bộ nhớ.
-  - `sensor_observed_to_alert_ms`: thời gian từ lúc helper đọc được dòng log mới tới khi lưu xong cảnh báo vào SQLite.
-  - `independent_detection_latency_ms`: **chỉ được tính khi có mốc `started_at_utc` độc lập từ `session_protocol.json`** (`issued_ns - event_started_ns`). Nếu không có đồng hồ sự kiện độc lập, hệ thống ghi rõ `NOT_MEASURED_NO_INDEPENDENT_EVENT_CLOCK`.
 
 ## 7. Tiêu chí nghiệm thu (Master Plan v1.1 G0–G7)
 
