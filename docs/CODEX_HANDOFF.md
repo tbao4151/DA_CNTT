@@ -228,3 +228,20 @@ Base `b1b6c31c82c01b9395a55fd44d2753043709f1aa` (short ID `b1b6c31`, see Git his
 - **Unresolved blockers & next actions for students/advisor**:
   1. Obtain formal team/advisor sign-off on Master Plan v1.1 (`G0`) and conduct operator-controlled security attack experiments alongside normal Host-only sessions (`G6`), preserving independent ground truth without feeding labels into the detector.
   2. Complete 2-human independent adjudication (`annotator_a.json` / `annotator_b.json`) on captured lab logs to enable domain-adapted calibration/evaluation (`G1`/`G2`/`G6`) before thesis defense (`G7`).
+
+## V5 · Increment V5-1 (P1 — G1/G2): Zeek Checksum Fix, Benign Lab Collection & Domain-Adaptation Study (`c5c429f`)
+
+- **Base commit**: `c5c429f28e16b84ad0dafb7a35e67ffa714a273c` on branch `codex/da005-integrated-20261129` (Master Plan `v1.1`).
+- **Root-cause fix on Ubuntu Zeek sensor**:
+  - Diagnosed `bad_resp_checksum_flows = 30/37` (`conn_state=OTH`, `resp_pkts=0` on 92.31% of pre-fix VMware flows) caused by virtual NIC TX checksum offloading.
+  - Added read-only diagnostic `inspect_zeek_checksum_offload_artifacts` to `src/blue_team_ai/telemetry_quality.py` (never exposes IPs/UIDs/paths).
+  - Appended `redef ignore_checksums = T;` to `/opt/zeek/share/zeek/site/local.zeek` and ran `/opt/zeek/bin/zeekctl deploy` (`zeek standalone running`); kept `/opt/zeek/logs` strictly `2770 root:zeek` and `da005` outside `zeek`. Post-fix flows show `0` bad-checksum artifacts and `0` TCP zero-reply artifacts.
+- **Independent benign Host-only baseline collection & V5 study**:
+  - Added `scripts/collect_hostonly_benign_baseline.py` (dry-run by default; `--execute --confirm-hostonly`) and collected 3 temporally separate sessions outside Git (`benign-cal-01` [13 flows], `benign-cal-02` [16 flows], `benign-heldout-03` [16 flows], all tagged `unadjudicated_operator_benign_session`, `0` bad checksums).
+  - Added `scripts/evaluate_zeek_v5_domain_adaptation.py`, `tests/test_zeek_v5_domain_adaptation.py`, `docs/ZEEK_V5_DOMAIN_SHIFT_AND_ADAPTATION.md`, and sanitized `reports/zeek_v5_domain_adaptation_20261129.json`:
+    - Compared 8 methods (`rule_tcp_zero_reply`, `rule_window_tcp_zero_reply_ge3`, `lr_v1_9feat_baseline`, `lr_causal_window_13feat`, `lr_causal_window_13feat_calibrated`, `lr_causal_window_13feat_domain_adapted`, `rf_causal_window_13feat`, `isolation_forest_13feat`).
+    - On strictly held-out VMware `benign-heldout-03` (16 flows): `lr_v1_9feat_baseline` still produced `6/16` (37.5%) FPs, `isolation_forest_13feat` `2/16` (12.5%), `lr_causal_window_13feat` & `rf_causal_window_13feat` `1/16`, while `lr_causal_window_13feat_calibrated` and `lr_causal_window_13feat_domain_adapted` both achieved **`0/16` (0.00%)** FPs (`attack_recall_status=PENDING_STUDENT_EVIDENCE`).
+    - On `exploratory_previously_inspected_test`: `lr_causal_window_13feat_domain_adapted` achieved `F1=0.2381`, `Precision=0.1429`, `Recall=0.7143`, `FPR=0.0129`, `PR-AUC=0.1897` (vs baseline LR `F1=0.0756`), and `1/130` FP on `Somfy-01`.
+    - Kept default live model at v1 fallback (`experimental` status for causal v2 pending V5-2 integration & G6 attack evidence).
+- **Verification**: `.\.venv\Scripts\python.exe -m pytest -q tests/test_zeek_v5_domain_adaptation.py tests/test_zeek_telemetry.py tests/test_zeek_g2_optimization.py` -> `PASS` (`90 passed`).
+- **Next**: Increment V5-2 (P2 — `CausalWindowState` out-of-order/persistence/memory hardening, JSON model v2 artifact, experimental integration into `continuous_zeek.py` + `vmware_research.py` with v1 fallback).
