@@ -126,7 +126,7 @@ def test_cli_success_and_tampering(tmp_path):
     b'{"schema_version":NaN}',
     b'x' * (64 * 1024 + 1),
     b'\\xff',
-])
+], ids=["duplicate-key", "nonfinite", "oversized", "invalid-bytes"])
 def test_cli_malformed_and_oversized_fail_closed(tmp_path, raw):
     result = run_cli(tmp_path, raw)
     assert result.returncode == 1 and result.stdout == ""

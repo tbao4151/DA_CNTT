@@ -79,6 +79,16 @@ def test_bad_timing_and_different_endpoint_do_not_match():
     assert out["unmatched_probe_count"] == 2
 
 
+def test_observed_source_port_distinguishes_other_ssh_and_failed_connections():
+    start = datetime(2026, 11, 19, 6, tzinfo=timezone.utc)
+    raw = _log([(start, "OtherSSH", "192.168.77.1", 22)])
+    receipt = _receipt(start)
+    receipt["events"][0]["source_port"] = 54322
+    receipt["events"][1]["source_port"] = None
+    result = screen_candidate_zeek_matches(receipt, raw, expected_log_sha256=hashlib.sha256(raw).hexdigest())
+    assert result["unmatched_probe_count"] == 2
+
+
 def test_one_log_uid_cannot_satisfy_two_probes():
     start = datetime(2026, 11, 19, 6, tzinfo=timezone.utc)
     raw = _log([(start, "Only", "192.168.77.1", 22)])

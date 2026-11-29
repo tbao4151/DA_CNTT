@@ -1,0 +1,34 @@
+"""Start the loopback DA005 API with a reviewed profile for the Next.js console."""
+import argparse
+import os
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "src"))
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--profile", required=True, type=Path)
+    parser.add_argument("--profile-sha256", required=True)
+    parser.add_argument("--sessions", required=True, type=Path)
+    parser.add_argument("--confirm-hostonly", required=True, action="store_true",
+                        help="Operator has checked the Ubuntu NIC and VMware Host-only configuration.")
+    args = parser.parse_args()
+    if not args.sessions.is_absolute() or args.sessions.is_symlink() or args.sessions.resolve().is_relative_to(ROOT):
+        parser.error("Choose an absolute private directory outside the repository.")
+    os.environ.update(DA005_VMWARE_PROFILE=str(args.profile), DA005_PROFILE_SHA256=args.profile_sha256,
+                      DA005_SESSION_DIR=str(args.sessions), DA005_HOSTONLY_CONFIRMED="1")
+    from api.vmware_capture import CaptureFailure, configuration
+    try:
+        configuration()
+    except CaptureFailure as exc:
+        parser.error(str(exc))
+    args.sessions.mkdir(parents=True, exist_ok=True, mode=0o700)
+    import uvicorn
+    uvicorn.run("api.main:app", host="127.0.0.1", port=8000, access_log=False, proxy_headers=False)
+
+
+if __name__ == "__main__":
+    main()

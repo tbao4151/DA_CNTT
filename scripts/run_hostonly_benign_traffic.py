@@ -96,12 +96,16 @@ def send_benign_probe(*, scenario_id: str, source_ip: str, target_ip: str,
         "attempted_at_utc": _now(), "socket_operation_success": False,
         "network_capture_verified": False, "ai_detection_performed": False,
     }
+    if scenario_id == "connection_shift":
+        result["source_port"] = None
     try:
         if spec["protocol"] == "tcp":
             with socket.create_connection(
                 destination, timeout=timeout_s, source_address=(source_ip, 0)
             ) as connection:
                 connection.settimeout(timeout_s)
+                if scenario_id == "connection_shift":
+                    result["source_port"] = connection.getsockname()[1]
                 if scenario_id == "baseline_web":
                     # HEAD does not modify guest files; require an independently
                     # started test web service on port 8080.
