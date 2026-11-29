@@ -399,3 +399,21 @@ Base `b1b6c31c82c01b9395a55fd44d2753043709f1aa` (short ID `b1b6c31`, see Git his
   - `launch_local_demo.ps1 ... -AllowExperimentalV2Model -ConfirmHostOnly -CheckOnly` -> `PASS` (`exit 0`).
   - `frontend/` `npm.cmd run typecheck`, `npm.cmd run lint`, `npm.cmd run build` -> `PASS` (`11/11` routes).
 - **Next**: Increment V7-2 (`P2` exact verification of frozen v2 artifact `05cde049...` at threshold `0.15` vs v1 `6b301da...` across all cohorts).
+
+## V7 · Increment V7-2 (P2): Exact Frozen Exported Artifact v2 (`0.15`) Verification (`9819288`)
+
+- **Base commit**: `9819288c0f6f5c9ba162f03f14319658103f7ec2` on branch `codex/da005-integrated-20261129` (Master Plan `v1.1`).
+- **Changes**:
+  - Added `scripts/verify_frozen_v2_artifact.py` and `tests/test_verify_frozen_v2_artifact.py` verifying byte-for-byte SHA-256 reproducibility (`rebuilt_sha256 == frozen_sha256`), schema/manifest/target-calibration lineage, `0.0` offline-online parity across `14` live V6 continuous SQLite flows, and exact cohort performance at the frozen `selected_threshold = 0.15` vs v1 `0.40` (`reports/zeek_v2_frozen_artifact_eval_20261129.json`):
+    - **Reproducibility & Parity**: `reproducible_exact_sha256_match = True` (`05cde0495e589d77f1efc9105a76497b9d31784c54068979f445440213803731`); `offline_online_parity_max_abs_diff = 0.0`.
+    - **VMware Benign Cohorts**:
+      - `vmware_in_calibration_benign` (`29`): v1 `19/29` (65.52%) -> v2 **`0/29` (`0.00%`)**
+      - `vmware_strictly_heldout_benign` (`16`, strictly unseen): v1 `6/16` (37.50%) -> v2 **`0/16` (`0.00%`)**
+      - `vmware_live_v6_benign_sessions` (`14` real live flows): v1 `14/14` (100.00%) -> v2 **`0/14` (`0.00%`, max score `0.0115`)**
+    - **Public IoT-23 Cohorts (`v2 threshold = 0.15`)**:
+      - `iot23_validation` (`3,661`): `F1=0.5185`, `PR-AUC=0.5748`, `FPR=0.0011` (vs v1 `F1=0.1793`, `PR-AUC=0.0557`).
+      - `exploratory_previously_inspected_test` (`4,660`): `F1=0.2316`, `P=0.1358`, `R=0.7857`, `FPR=0.0151`, `PR-AUC=0.1976`, `ROC-AUC=0.9827` (vs v1 `F1=0.0756`).
+      - `unseen_benign_somfy_7_1` (`130`): `FP=1/130` (`0.77%` vs v1 `9/130`).
+      - `external_8_1` (`10,403`): `TP=8222, R=1.0000, PR-AUC=0.9995, ROC-AUC=0.9979`, **however at `threshold=0.15` `FP=2067` (`FPR=0.9477`, `F1=0.8883`)** due to host-burst causal-window bleed on the heavily C&C-saturated capture (reinforcing keeping v2 `experimental` until G6).
+- **Verification**: `.\.venv\Scripts\python.exe -m pytest -q tests/test_verify_frozen_v2_artifact.py tests/test_causal_v2_export.py` -> `PASS` (`2 passed in 1.44s` + export tests).
+- **Next**: Increment V7-3 (`P3 + P4` sync `DA005_SYSTEM_ARCHITECTURE.md`, `DA005_DEMO_RUNBOOK.md`, `DA005_ACCEPTANCE_MATRIX.md`, add laptop/VMware student G6 checklist, run final V7 + contract tests, and write complete Codex handoff).

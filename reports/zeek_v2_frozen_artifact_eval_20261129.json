@@ -1,0 +1,515 @@
+{
+  "report_version": 1,
+  "gate": "V7_FROZEN_V2_ARTIFACT_VERIFICATION",
+  "v2_artifact_lineage": {
+    "frozen_sha256": "05cde0495e589d77f1efc9105a76497b9d31784c54068979f445440213803731",
+    "rebuilt_sha256": "05cde0495e589d77f1efc9105a76497b9d31784c54068979f445440213803731",
+    "reproducible_exact_sha256_match": true,
+    "manifest_sha256": "940d97442723c0d9da1a3eb937ebf405d93bae0ebd9ff080922265637d07c087",
+    "feature_schema_version": 2,
+    "model_maturity": "experimental_causal_window_v2",
+    "selected_threshold": 0.15,
+    "target_calibration_source_sha256": [
+      "0131d713b379720a2a8973cbb661a969259ce292c30dc9caef87778ab56ecd0e",
+      "ebb63c89131db112bc0d395e8c61c0a5c733ea99427ff291d815c7dde1c5365b"
+    ],
+    "test_scored": false
+  },
+  "v1_fallback_lineage": {
+    "frozen_sha256": "6b301da05c7c25a5b56df31018731b860788da8a184f7980afc4890849996fd3",
+    "selected_threshold": 0.4,
+    "feature_schema_version": 1
+  },
+  "offline_online_parity_max_abs_diff": 0.0,
+  "v2_default_promotion": "NOT_PROMOTED_PENDING_G6",
+  "models": {
+    "v1_fallback": {
+      "iot23_validation": {
+        "tp": 13,
+        "fp": 116,
+        "tn": 3529,
+        "fn": 3,
+        "support": 3661,
+        "precision": 0.10077519379844961,
+        "recall": 0.8125,
+        "f1": 0.1793103448275862,
+        "false_positive_rate": 0.031824417009602195,
+        "predicted_alerts": 129,
+        "selected_threshold": 0.4,
+        "pr_auc_average_precision": 0.055734668141276,
+        "roc_auc": 0.8477709190672154,
+        "score_distribution": {
+          "min": 0.0,
+          "median": 4e-05,
+          "p95": 0.220967,
+          "max": 1.0
+        },
+        "uncertainty": {
+          "attack_precision": {
+            "successes": 13,
+            "trials": 129,
+            "estimate": 0.10077519379844961,
+            "lower": 0.059843350896576504,
+            "upper": 0.16479629914651234,
+            "method": "wilson_score_95_percent"
+          },
+          "attack_recall": {
+            "successes": 13,
+            "trials": 16,
+            "estimate": 0.8125,
+            "lower": 0.5699111903802586,
+            "upper": 0.9340840092857187,
+            "method": "wilson_score_95_percent"
+          },
+          "false_positive_rate": {
+            "successes": 116,
+            "trials": 3645,
+            "estimate": 0.031824417009602195,
+            "lower": 0.026600571201107988,
+            "upper": 0.03803404268450546,
+            "method": "wilson_score_95_percent"
+          },
+          "small_denominator_warning": true,
+          "unit_of_analysis": "network_flow",
+          "interpretation": "descriptive_only_flows_may_be_correlated_no_host_cluster_adjustment"
+        }
+      },
+      "exploratory_previously_inspected_test": {
+        "tp": 11,
+        "fp": 266,
+        "tn": 4380,
+        "fn": 3,
+        "support": 4660,
+        "precision": 0.039711191335740074,
+        "recall": 0.7857142857142857,
+        "f1": 0.07560137457044673,
+        "false_positive_rate": 0.05725355144210073,
+        "predicted_alerts": 277,
+        "selected_threshold": 0.4,
+        "pr_auc_average_precision": 0.02361933103102325,
+        "roc_auc": 0.7508455814525552,
+        "score_distribution": {
+          "min": 0.0,
+          "median": 0.000223,
+          "p95": 0.496437,
+          "max": 1.0
+        },
+        "uncertainty": {
+          "attack_precision": {
+            "successes": 11,
+            "trials": 277,
+            "estimate": 0.039711191335740074,
+            "lower": 0.022316393712628176,
+            "upper": 0.06969800803990242,
+            "method": "wilson_score_95_percent"
+          },
+          "attack_recall": {
+            "successes": 11,
+            "trials": 14,
+            "estimate": 0.7857142857142857,
+            "lower": 0.524107694133997,
+            "upper": 0.9242861328730683,
+            "method": "wilson_score_95_percent"
+          },
+          "false_positive_rate": {
+            "successes": 266,
+            "trials": 4646,
+            "estimate": 0.05725355144210073,
+            "lower": 0.0509316034503763,
+            "upper": 0.06430704792433009,
+            "method": "wilson_score_95_percent"
+          },
+          "small_denominator_warning": true,
+          "unit_of_analysis": "network_flow",
+          "interpretation": "descriptive_only_flows_may_be_correlated_no_host_cluster_adjustment"
+        }
+      },
+      "external_8_1": {
+        "tp": 8222,
+        "fp": 2,
+        "tn": 2179,
+        "fn": 0,
+        "support": 10403,
+        "precision": 0.9997568093385214,
+        "recall": 1.0,
+        "f1": 0.9998783898820381,
+        "false_positive_rate": 0.0009170105456212746,
+        "predicted_alerts": 8224,
+        "selected_threshold": 0.4,
+        "pr_auc_average_precision": 0.9981050505077163,
+        "roc_auc": 0.9990829894543787,
+        "score_distribution": {
+          "min": 3.9e-05,
+          "median": 0.570932,
+          "p95": 0.887374,
+          "max": 0.995315
+        },
+        "uncertainty": {
+          "attack_precision": {
+            "successes": 8222,
+            "trials": 8224,
+            "estimate": 0.9997568093385214,
+            "lower": 0.9991136545738784,
+            "upper": 0.9999333058154365,
+            "method": "wilson_score_95_percent"
+          },
+          "attack_recall": {
+            "successes": 8222,
+            "trials": 8222,
+            "estimate": 1.0,
+            "lower": 0.9995330011112025,
+            "upper": 1.0,
+            "method": "wilson_score_95_percent"
+          },
+          "false_positive_rate": {
+            "successes": 2,
+            "trials": 2181,
+            "estimate": 0.0009170105456212746,
+            "lower": 0.0002515133980888454,
+            "upper": 0.003337515356851885,
+            "method": "wilson_score_95_percent"
+          },
+          "small_denominator_warning": false,
+          "unit_of_analysis": "network_flow",
+          "interpretation": "descriptive_only_flows_may_be_correlated_no_host_cluster_adjustment"
+        }
+      },
+      "unseen_benign_somfy_7_1": {
+        "cohort_provenance_status": "unseen_public_benign",
+        "support": 130,
+        "benign_support": 130,
+        "attack_support": 0,
+        "selected_threshold": 0.4,
+        "false_positives": 9,
+        "true_negatives": 121,
+        "predicted_alerts": 9,
+        "false_positive_rate": 0.06923076923076923,
+        "precision": null,
+        "recall": null,
+        "f1": null,
+        "pr_auc_average_precision": null,
+        "roc_auc": null,
+        "attack_recall_status": "PENDING_STUDENT_EVIDENCE",
+        "score_distribution": {
+          "min": 0.0,
+          "median": 2e-06,
+          "p95": 0.719385,
+          "max": 0.719385
+        }
+      },
+      "vmware_in_calibration_benign": {
+        "cohort_provenance_status": "in_calibration_target_normal",
+        "support": 29,
+        "benign_support": 29,
+        "attack_support": 0,
+        "selected_threshold": 0.4,
+        "false_positives": 19,
+        "true_negatives": 10,
+        "predicted_alerts": 19,
+        "false_positive_rate": 0.6551724137931034,
+        "precision": null,
+        "recall": null,
+        "f1": null,
+        "pr_auc_average_precision": null,
+        "roc_auc": null,
+        "attack_recall_status": "PENDING_STUDENT_EVIDENCE",
+        "score_distribution": {
+          "min": 0.007335,
+          "median": 0.540568,
+          "p95": 0.981461,
+          "max": 0.981468
+        }
+      },
+      "vmware_strictly_heldout_benign": {
+        "cohort_provenance_status": "strictly_heldout_unseen_benign",
+        "support": 16,
+        "benign_support": 16,
+        "attack_support": 0,
+        "selected_threshold": 0.4,
+        "false_positives": 6,
+        "true_negatives": 10,
+        "predicted_alerts": 6,
+        "false_positive_rate": 0.375,
+        "precision": null,
+        "recall": null,
+        "f1": null,
+        "pr_auc_average_precision": null,
+        "roc_auc": null,
+        "attack_recall_status": "PENDING_STUDENT_EVIDENCE",
+        "score_distribution": {
+          "min": 0.00409,
+          "median": 0.338172,
+          "p95": 0.954842,
+          "max": 0.954857
+        }
+      },
+      "vmware_live_v6_benign_sessions": {
+        "cohort_provenance_status": "live_continuous_benign_telemetry",
+        "support": 14,
+        "benign_support": 14,
+        "attack_support": 0,
+        "selected_threshold": 0.4,
+        "false_positives": 14,
+        "true_negatives": 0,
+        "predicted_alerts": 14,
+        "false_positive_rate": 1.0,
+        "precision": null,
+        "recall": null,
+        "f1": null,
+        "pr_auc_average_precision": null,
+        "roc_auc": null,
+        "attack_recall_status": "PENDING_STUDENT_EVIDENCE",
+        "score_distribution": {
+          "min": 0.441474,
+          "median": 0.754416,
+          "p95": 0.99259,
+          "max": 0.992645
+        }
+      }
+    },
+    "v2_frozen_domain_adapted": {
+      "iot23_validation": {
+        "tp": 7,
+        "fp": 4,
+        "tn": 3641,
+        "fn": 9,
+        "support": 3661,
+        "precision": 0.6363636363636364,
+        "recall": 0.4375,
+        "f1": 0.5185185185185185,
+        "false_positive_rate": 0.0010973936899862826,
+        "predicted_alerts": 11,
+        "selected_threshold": 0.15,
+        "pr_auc_average_precision": 0.5747979035163859,
+        "roc_auc": 0.9407407407407408,
+        "score_distribution": {
+          "min": 0.0,
+          "median": 0.001341,
+          "p95": 0.004961,
+          "max": 1.0
+        },
+        "uncertainty": {
+          "attack_precision": {
+            "successes": 7,
+            "trials": 11,
+            "estimate": 0.6363636363636364,
+            "lower": 0.35380117450784887,
+            "upper": 0.8483352890463243,
+            "method": "wilson_score_95_percent"
+          },
+          "attack_recall": {
+            "successes": 7,
+            "trials": 16,
+            "estimate": 0.4375,
+            "lower": 0.23098652405492354,
+            "upper": 0.6682144360118811,
+            "method": "wilson_score_95_percent"
+          },
+          "false_positive_rate": {
+            "successes": 4,
+            "trials": 3645,
+            "estimate": 0.0010973936899862826,
+            "lower": 0.0004268351420548739,
+            "upper": 0.002818430226235829,
+            "method": "wilson_score_95_percent"
+          },
+          "small_denominator_warning": true,
+          "unit_of_analysis": "network_flow",
+          "interpretation": "descriptive_only_flows_may_be_correlated_no_host_cluster_adjustment"
+        }
+      },
+      "exploratory_previously_inspected_test": {
+        "tp": 11,
+        "fp": 70,
+        "tn": 4576,
+        "fn": 3,
+        "support": 4660,
+        "precision": 0.13580246913580246,
+        "recall": 0.7857142857142857,
+        "f1": 0.23157894736842105,
+        "false_positive_rate": 0.015066724063710719,
+        "predicted_alerts": 81,
+        "selected_threshold": 0.15,
+        "pr_auc_average_precision": 0.19764833839955118,
+        "roc_auc": 0.9826578931185044,
+        "score_distribution": {
+          "min": 0.0,
+          "median": 0.000282,
+          "p95": 0.019611,
+          "max": 1.0
+        },
+        "uncertainty": {
+          "attack_precision": {
+            "successes": 11,
+            "trials": 81,
+            "estimate": 0.13580246913580246,
+            "lower": 0.07755463441730516,
+            "upper": 0.22703063768778736,
+            "method": "wilson_score_95_percent"
+          },
+          "attack_recall": {
+            "successes": 11,
+            "trials": 14,
+            "estimate": 0.7857142857142857,
+            "lower": 0.524107694133997,
+            "upper": 0.9242861328730683,
+            "method": "wilson_score_95_percent"
+          },
+          "false_positive_rate": {
+            "successes": 70,
+            "trials": 4646,
+            "estimate": 0.015066724063710719,
+            "lower": 0.011943104838092255,
+            "upper": 0.018991596934981876,
+            "method": "wilson_score_95_percent"
+          },
+          "small_denominator_warning": true,
+          "unit_of_analysis": "network_flow",
+          "interpretation": "descriptive_only_flows_may_be_correlated_no_host_cluster_adjustment"
+        }
+      },
+      "external_8_1": {
+        "tp": 8222,
+        "fp": 2067,
+        "tn": 114,
+        "fn": 0,
+        "support": 10403,
+        "precision": 0.79910584118962,
+        "recall": 1.0,
+        "f1": 0.8883366646858625,
+        "false_positive_rate": 0.9477303988995873,
+        "predicted_alerts": 10289,
+        "selected_threshold": 0.15,
+        "pr_auc_average_precision": 0.999488780203763,
+        "roc_auc": 0.9978966865270495,
+        "score_distribution": {
+          "min": 0.000283,
+          "median": 0.999997,
+          "p95": 0.999999,
+          "max": 1.0
+        },
+        "uncertainty": {
+          "attack_precision": {
+            "successes": 8222,
+            "trials": 10289,
+            "estimate": 0.79910584118962,
+            "lower": 0.7912529541801321,
+            "upper": 0.806735465696415,
+            "method": "wilson_score_95_percent"
+          },
+          "attack_recall": {
+            "successes": 8222,
+            "trials": 8222,
+            "estimate": 1.0,
+            "lower": 0.9995330011112025,
+            "upper": 1.0,
+            "method": "wilson_score_95_percent"
+          },
+          "false_positive_rate": {
+            "successes": 2067,
+            "trials": 2181,
+            "estimate": 0.9477303988995873,
+            "lower": 0.9375773895989489,
+            "upper": 0.9563089801032102,
+            "method": "wilson_score_95_percent"
+          },
+          "small_denominator_warning": false,
+          "unit_of_analysis": "network_flow",
+          "interpretation": "descriptive_only_flows_may_be_correlated_no_host_cluster_adjustment"
+        }
+      },
+      "unseen_benign_somfy_7_1": {
+        "cohort_provenance_status": "unseen_public_benign",
+        "support": 130,
+        "benign_support": 130,
+        "attack_support": 0,
+        "selected_threshold": 0.15,
+        "false_positives": 1,
+        "true_negatives": 129,
+        "predicted_alerts": 1,
+        "false_positive_rate": 0.007692307692307693,
+        "precision": null,
+        "recall": null,
+        "f1": null,
+        "pr_auc_average_precision": null,
+        "roc_auc": null,
+        "attack_recall_status": "PENDING_STUDENT_EVIDENCE",
+        "score_distribution": {
+          "min": 0.00052,
+          "median": 0.006662,
+          "p95": 0.055171,
+          "max": 1.0
+        }
+      },
+      "vmware_in_calibration_benign": {
+        "cohort_provenance_status": "in_calibration_target_normal",
+        "support": 29,
+        "benign_support": 29,
+        "attack_support": 0,
+        "selected_threshold": 0.15,
+        "false_positives": 0,
+        "true_negatives": 29,
+        "predicted_alerts": 0,
+        "false_positive_rate": 0.0,
+        "precision": null,
+        "recall": null,
+        "f1": null,
+        "pr_auc_average_precision": null,
+        "roc_auc": null,
+        "attack_recall_status": "PENDING_STUDENT_EVIDENCE",
+        "score_distribution": {
+          "min": 5.8e-05,
+          "median": 0.000898,
+          "p95": 0.006801,
+          "max": 0.071336
+        }
+      },
+      "vmware_strictly_heldout_benign": {
+        "cohort_provenance_status": "strictly_heldout_unseen_benign",
+        "support": 16,
+        "benign_support": 16,
+        "attack_support": 0,
+        "selected_threshold": 0.15,
+        "false_positives": 0,
+        "true_negatives": 16,
+        "predicted_alerts": 0,
+        "false_positive_rate": 0.0,
+        "precision": null,
+        "recall": null,
+        "f1": null,
+        "pr_auc_average_precision": null,
+        "roc_auc": null,
+        "attack_recall_status": "PENDING_STUDENT_EVIDENCE",
+        "score_distribution": {
+          "min": 4.6e-05,
+          "median": 0.000766,
+          "p95": 0.006988,
+          "max": 0.07628
+        }
+      },
+      "vmware_live_v6_benign_sessions": {
+        "cohort_provenance_status": "live_continuous_benign_telemetry",
+        "support": 14,
+        "benign_support": 14,
+        "attack_support": 0,
+        "selected_threshold": 0.15,
+        "false_positives": 0,
+        "true_negatives": 14,
+        "predicted_alerts": 0,
+        "false_positive_rate": 0.0,
+        "precision": null,
+        "recall": null,
+        "f1": null,
+        "pr_auc_average_precision": null,
+        "roc_auc": null,
+        "attack_recall_status": "PENDING_STUDENT_EVIDENCE",
+        "score_distribution": {
+          "min": 0.002762,
+          "median": 0.005551,
+          "p95": 0.011235,
+          "max": 0.011543
+        }
+      }
+    }
+  }
+}
