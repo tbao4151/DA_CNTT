@@ -453,3 +453,9 @@ Base `b1b6c31c82c01b9395a55fd44d2753043709f1aa` (short ID `b1b6c31`, see Git his
   1. **Operator / Students (G6 execution)**: Run isolated `VMnet2` attack + benign control sessions per `docs/DA005_DEMO_RUNBOOK.md` §4.1, execute `export-blinded`, perform independent 2-human labeling, and complete `review -> prepare --acknowledge-private-uids -> finalize --confirm-manual-evidence-review -> verify_zeek_final_labels -> evaluate-session`.
   2. **Next Codex Priority**: Inspect G6 `evaluate-session` metrics on both v1 and v2; investigate burst-threshold tuning (`0.15` vs `0.25` / host-window smoothing) so `external_8_1` FP bleed is controlled while maintaining VMware benign `0%` FP and strong G6 `Attack Recall` before considering default promotion.
   3. **Closure (G0 / G7)**: Verify latest GitHub Actions CI run for V7, complete advisor/student G0 sign-off, and compile final thesis/defense report.
+
+## V8.1 · G2 comparison lock and P0 takeover
+
+Master Plan v1.1, base and remote `f8751f29ec98db3ea022f4ca32d0da14d4904657`. Reviewed V7 checkpoints 9819288, 98da10e and f8751f2. Actions API verified backend run 46256740536 and frontend run 46256670287 completed successfully. Backend run 46256670265 was cancelled and the docs-only tip had no run. Windows frontend typecheck, lint and build (11/11) PASS. Full Windows pytest started on the unchanged V7 source.
+
+Pinned the complete official 34-1 connection log outside Git by byte length and SHA-256 before parsing records or labels. The existing manifest, earlier research reports and private capture inventory contain no prior 34-1 evaluation. The frozen offline protocol is [zeek_v8_comparison_protocol.json](../reports/zeek_v8_comparison_protocol.json). The 8-1 capture is exploratory. Next run the paired comparison once, publish the outcome, and validate the G6 evidence chain. G6 remains PENDING_STUDENT_EVIDENCE.
