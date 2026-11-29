@@ -179,3 +179,16 @@ Base `b1b6c31c82c01b9395a55fd44d2753043709f1aa` (short ID `b1b6c31`, see Git his
   - `src/blue_team_ai/continuous_zeek.py`: Added `event_start_to_observed_ms`, `observed_to_issued_ms`, `inference_duration_ms`, `reviewed_total`, and `latency_summary` (`excludes_independent_attack_event_clock=True`) to evidence records and `Journal.view()`.
 - **Verification**: `.\.venv\Scripts\python.exe -m pytest -q tests/test_continuous_zeek.py tests/test_vmware_scoring_and_triage.py tests/test_vmware_api_sessions.py` -> `PASS` (`25 passed, 1 warning`).
 - **Next**: P3 (`G2` model optimization with causal 60s temporal-window features, class imbalance & external capture `8-1` + domain-shift comparison), then P4/P5 (`G5`/`G6`/`G7` UI upgrade & live continuous browser/Host-only telemetry E2E).
+
+## P3 · G2 Model Optimization, Causal Temporal Window & Domain-Shift Analysis (`298278b`)
+
+- **Base commit**: `298278b`. Target gate: `G2` (Feature ablation, causal temporal correlation, imbalance handling, non-AI baseline comparison & domain-shift error analysis).
+- **Changes**:
+  - Added `src/blue_team_ai/temporal_window.py` (`CausalWindowState`, `extract_causal_window_features` implementing 6 strictly backward-looking 60s window features per originator IP under schema v2, zero future leakage).
+  - Added `scripts/evaluate_zeek_g2_optimization.py`, `tests/test_zeek_g2_optimization.py`, `docs/ZEEK_G2_MODEL_OPTIMIZATION.md`, and sanitized report `reports/zeek_g2_model_optimization_20261129.json`.
+- **Empirical results** (fit on IoT-23 TRAIN `4,663`, select on VALIDATION `3,661`, held-out TEST `4,660` + external `8-1` `10,403` + unseen benign `Somfy-01` `130` + `37` unique VMware Host-only flows across `5` unique snapshots):
+  - `lr_causal_window_13feat_tuned` (`C=0.2, class_weight="balanced"`, threshold `0.25`): improved held-out TEST F1 `0.2174`, Precision `0.1282`, Recall `0.7143`, FPR `0.0146`, PR-AUC `0.1818`, ROC-AUC `0.9777` (vs baseline 9-feat LR `F1=0.0756, FPR=0.0573, PR-AUC=0.0236` and vs temporal non-AI rule `F1=0.1818, PR-AUC=0.0753`), while keeping unseen `Somfy-01` FP at `1/130` (`0.77%`).
+  - `rf_causal_window_13feat_tuned`: overfit training distribution (`TEST F1=0.0398, Somfy-01 FP=59/130`).
+  - Domain shift on `37` unique VMware Host-only flows remained high (`30–32/37` FPs for IoT-23 ML models), empirically confirming RQ3 and keeping deployed JSON artifact labeled `public_corpus_research_domain_shift` without claiming lab FPR readiness.
+- **Verification**: `.\.venv\Scripts\python.exe -m pytest -q tests/test_zeek_g2_optimization.py tests/test_iot23_zeek_preparation.py tests/test_zeek_model_artifact.py` -> `PASS`.
+- **Next**: P4/P5 (`G5`/`G6`/`G7` upgrade `VMwareMonitor.tsx` timing/correlation provenance, run frontend gates + full regression, execute live continuous + snapshot Chrome E2E on Host-only VMware with external event timestamps, verify CI, and reconcile `G0–G7`).
