@@ -114,7 +114,9 @@ def _normalize_binary_label(raw_label: str) -> int:
     raise ValueError(f"Unsupported IoT-23 flow label token: {raw_label!r}")
 
 
-def convert_iot23_labeled_conn_log(raw_bytes: bytes) -> tuple[bytes, dict[str, int], dict[str, int]]:
+def convert_iot23_labeled_conn_log(
+    raw_bytes: bytes, *, max_records: int = MAX_RECORDS,
+) -> tuple[bytes, dict[str, int], dict[str, int]]:
     """Separate official IoT-23 23-column conn.log.labeled into 21-col conn.log + labels.
 
     Returns (conn_log_bytes, labels_by_uid, summary_counts).
@@ -193,14 +195,14 @@ def convert_iot23_labeled_conn_log(raw_bytes: bytes) -> tuple[bytes, dict[str, i
 
     if not labels_by_uid:
         raise ValueError("No connection rows extracted from IoT-23 capture")
-    if len(labels_by_uid) > MAX_RECORDS:
+    if len(labels_by_uid) > max_records:
         raise ValueError("Converted capture exceeds zeek.py MAX_RECORDS limit")
 
     conn_bytes = ("\n".join(out_lines) + "\n").encode("utf-8")
     if len(conn_bytes) > MAX_LOG_BYTES:
         raise ValueError("Converted capture exceeds zeek.py MAX_LOG_BYTES limit")
     # Cryptographically/syntactically prove cleaned conn.log parses identically.
-    parsed = parse_zeek_conn_log(conn_bytes)
+    parsed = parse_zeek_conn_log(conn_bytes, max_records=max_records)
     if len(parsed) != len(labels_by_uid):
         raise ValueError("Parsed Zeek flow count mismatch after conversion")
     if {row["uid"] for row in parsed} != set(labels_by_uid):
