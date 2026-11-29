@@ -86,3 +86,15 @@ Previous checkpoint: `aa652ce`. Run `.\.venv\Scripts\python.exe scripts/start_vm
 - **Verified launch commands (run from `E:\DA_CNTT` in two terminals; replace `<...>` with private paths/hashes outside Git)**:
   - Backend: `.\.venv\Scripts\python.exe scripts/start_vmware_demo.py --profile <private_profile_v3.json> --profile-sha256 <64-hex-sha256> --sessions <private_sessions_dir> --confirm-hostonly` (optionally add `--manifest <private_manifest.json> --manifest-sha256 <64-hex-sha256>` when a pinned Zeek model + 3-split manifest are ready).
   - Frontend: `Set-Location E:\DA_CNTT\frontend; npm.cmd run start` then open `http://127.0.0.1:3000/vmware-session`.
+
+## V3 Final Validation · Increment V3-1 (P0 + P4a: private Zeek readiness audit & pending 2-annotator templates)
+
+- Base checkpoint: `e530e671aa5a6715929cba7fc33d108fc845c479` on branch `codex/da005-integrated-20261129`.
+- Added `scripts/audit_zeek_data_readiness.py` and `tests/test_zeek_data_readiness.py`:
+  - Read-only, offline inspection of bounded Zeek `conn.log` files and `labels.json` outside Git; deduplicates identical SHA-256 snapshots while preserving canonical annotation metadata; refuses directories inside Git; omits raw paths, IPs, and UIDs.
+- Executed audit on private lab logs and in-repo raw datasets -> `reports/zeek_private_data_readiness_20261129.json`:
+  - Result: `lab_labeled_training_readiness = PENDING_STUDENT_EVIDENCE` (`14` `.log` files discovered, `11` unique SHA-256 `conn.log` snapshots, `83` unique flows total, `16` single-file unadjudicated labeled flows [`4` class 0, `12` class 1], `2` unpopulated null annotation templates [`2` and `18` flows]). Cannot form host-disjoint `TRAIN`/`VALIDATION`/`TEST` splits from private lab captures alone without fabricating labels or data.
+  - Also documented schema incompatibility of in-repo `data/raw/ctu13_scenario_07/capture20110816-2.binetflow` (`argus_binetflow_csv`) and `data/raw/uwf` / `data/raw/unsw_nb15` (`unsw_nb15_tabular_csv`, 42-feature contract kept strictly separate).
+- Generated unpopulated 2-annotator templates (`annotator_a.json`, `annotator_b.json`, `null` labels only, marked `PENDING_HUMAN_REVIEW`) via `scripts/prepare_zeek_annotations.py` in a separate private pending folder outside Git without modifying existing captures.
+- Verification: `.\.venv\Scripts\python.exe -m pytest -q tests/test_zeek_data_readiness.py` -> exit 0 (`2 passed`).
+- Next steps (Increment V3-2): build reproducible official CTU IoT-23 Zeek `conn.log` offline benchmark pipeline, add opt-in `--allow-public-corpus-endpoints` / `--allow-public-corpus-manifest` flags while preserving mandatory RFC1918 checks on new captures, run preflight/baseline/port-ablation/model-export/runtime-benchmark, and record aggregate results.

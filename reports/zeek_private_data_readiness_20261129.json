@@ -1,0 +1,371 @@
+{
+  "audit_version": 1,
+  "mode": "read_only_anonymized_private_zeek_readiness",
+  "lab_labeled_training_readiness": "PENDING_STUDENT_EVIDENCE",
+  "discovered_log_files": 14,
+  "valid_zeek_conn_logs": 14,
+  "unique_valid_zeek_conn_logs": 11,
+  "unique_total_flows": 83,
+  "unique_labeled_flows": 16,
+  "unique_labeled_class_0": 4,
+  "unique_labeled_class_1": 12,
+  "unique_unpopulated_null_templates": 2,
+  "training_readiness_deficits": [
+    "existing_labeled_capture_lacks_two_annotator_adjudication",
+    "fewer_than_3_unique_labeled_captures_for_train_validation_test_splits",
+    "labeled_captures_span_only_one_host_pair_cannot_form_host_disjoint_splits"
+  ],
+  "captures": [
+    {
+      "capture_alias": "private_zeek_01",
+      "category": "private_zeek_log",
+      "source_sha256": "ebb0ada4e6a29ca97d49d1166c7ac6cc4ddda043665ed7591d437dbf50726ee5",
+      "duplicate_of_alias": null,
+      "byte_size": 848,
+      "valid_zeek_conn_log": true,
+      "flow_count": 3,
+      "unique_endpoint_pairs": 1,
+      "protocol_counts": {
+        "tcp": 3
+      },
+      "annotation_status": "none",
+      "class_0_count": 0,
+      "class_1_count": 0,
+      "null_label_count": 0,
+      "accept_for_training": false,
+      "rejection_reasons": [
+        "below_100_flows_minimum_split_guideline",
+        "missing_sibling_labels_json",
+        "single_endpoint_pair_only_no_host_diversity"
+      ]
+    },
+    {
+      "capture_alias": "private_zeek_02",
+      "category": "vmware_capture_archive",
+      "source_sha256": "82b2bd7a26690b7aae5bc2e16571ff558d6e2fb2eaf898820e9d3f0de7415d3f",
+      "duplicate_of_alias": null,
+      "byte_size": 1032,
+      "valid_zeek_conn_log": true,
+      "flow_count": 4,
+      "unique_endpoint_pairs": 1,
+      "protocol_counts": {
+        "tcp": 4
+      },
+      "annotation_status": "none",
+      "class_0_count": 0,
+      "class_1_count": 0,
+      "null_label_count": 0,
+      "accept_for_training": false,
+      "rejection_reasons": [
+        "below_100_flows_minimum_split_guideline",
+        "missing_sibling_labels_json",
+        "single_endpoint_pair_only_no_host_diversity"
+      ]
+    },
+    {
+      "capture_alias": "private_zeek_03",
+      "category": "vmware_capture_archive",
+      "source_sha256": "82b2bd7a26690b7aae5bc2e16571ff558d6e2fb2eaf898820e9d3f0de7415d3f",
+      "duplicate_of_alias": "private_zeek_02",
+      "byte_size": 1032,
+      "valid_zeek_conn_log": true,
+      "flow_count": 4,
+      "unique_endpoint_pairs": 1,
+      "protocol_counts": {
+        "tcp": 4
+      },
+      "annotation_status": "none",
+      "class_0_count": 0,
+      "class_1_count": 0,
+      "null_label_count": 0,
+      "accept_for_training": false,
+      "rejection_reasons": [
+        "below_100_flows_minimum_split_guideline",
+        "duplicate_sha256_snapshot",
+        "missing_sibling_labels_json",
+        "single_endpoint_pair_only_no_host_diversity"
+      ]
+    },
+    {
+      "capture_alias": "private_zeek_04",
+      "category": "vmware_capture_archive",
+      "source_sha256": "8ea92f6d737fe6fd9610ee80d1515b10fda2d13e180b3e999d2b28ec38d9c876",
+      "duplicate_of_alias": null,
+      "byte_size": 728,
+      "valid_zeek_conn_log": true,
+      "flow_count": 2,
+      "unique_endpoint_pairs": 1,
+      "protocol_counts": {
+        "tcp": 2
+      },
+      "annotation_status": "none",
+      "class_0_count": 0,
+      "class_1_count": 0,
+      "null_label_count": 0,
+      "accept_for_training": false,
+      "rejection_reasons": [
+        "below_100_flows_minimum_split_guideline",
+        "missing_sibling_labels_json",
+        "single_endpoint_pair_only_no_host_diversity"
+      ]
+    },
+    {
+      "capture_alias": "private_zeek_05",
+      "category": "vmware_capture_archive",
+      "source_sha256": "63eaa6eb32f4d7e14aba35a6e1130e1bb498557db878345ced3af231ba230b71",
+      "duplicate_of_alias": null,
+      "byte_size": 867,
+      "valid_zeek_conn_log": true,
+      "flow_count": 3,
+      "unique_endpoint_pairs": 1,
+      "protocol_counts": {
+        "tcp": 3
+      },
+      "annotation_status": "none",
+      "class_0_count": 0,
+      "class_1_count": 0,
+      "null_label_count": 0,
+      "accept_for_training": false,
+      "rejection_reasons": [
+        "below_100_flows_minimum_split_guideline",
+        "missing_sibling_labels_json",
+        "single_endpoint_pair_only_no_host_diversity"
+      ]
+    },
+    {
+      "capture_alias": "private_zeek_06",
+      "category": "vmware_capture_archive",
+      "source_sha256": "f8c8b39c0a29cc87a9f2a1ff0863820e17942b7e634ff4716cdd4c6f4bca2f94",
+      "duplicate_of_alias": null,
+      "byte_size": 974,
+      "valid_zeek_conn_log": true,
+      "flow_count": 4,
+      "unique_endpoint_pairs": 1,
+      "protocol_counts": {
+        "tcp": 4
+      },
+      "annotation_status": "none",
+      "class_0_count": 0,
+      "class_1_count": 0,
+      "null_label_count": 0,
+      "accept_for_training": false,
+      "rejection_reasons": [
+        "below_100_flows_minimum_split_guideline",
+        "missing_sibling_labels_json",
+        "single_endpoint_pair_only_no_host_diversity"
+      ]
+    },
+    {
+      "capture_alias": "private_zeek_07",
+      "category": "vmware_capture_archive",
+      "source_sha256": "c5a321ea60abeaef0bc793fbc97e5789f5cfea12225f88c4883b5f6533777f38",
+      "duplicate_of_alias": null,
+      "byte_size": 828,
+      "valid_zeek_conn_log": true,
+      "flow_count": 3,
+      "unique_endpoint_pairs": 1,
+      "protocol_counts": {
+        "tcp": 3
+      },
+      "annotation_status": "none",
+      "class_0_count": 0,
+      "class_1_count": 0,
+      "null_label_count": 0,
+      "accept_for_training": false,
+      "rejection_reasons": [
+        "below_100_flows_minimum_split_guideline",
+        "missing_sibling_labels_json",
+        "single_endpoint_pair_only_no_host_diversity"
+      ]
+    },
+    {
+      "capture_alias": "private_zeek_08",
+      "category": "vmware_capture_archive",
+      "source_sha256": "749fa7ad1f5a585728bba8eafa87829d4bf6103242c14abec197c3d51e006728",
+      "duplicate_of_alias": "private_zeek_13",
+      "byte_size": 718,
+      "valid_zeek_conn_log": true,
+      "flow_count": 2,
+      "unique_endpoint_pairs": 1,
+      "protocol_counts": {
+        "tcp": 2
+      },
+      "annotation_status": "none",
+      "class_0_count": 0,
+      "class_1_count": 0,
+      "null_label_count": 0,
+      "accept_for_training": false,
+      "rejection_reasons": [
+        "below_100_flows_minimum_split_guideline",
+        "duplicate_sha256_snapshot",
+        "missing_sibling_labels_json",
+        "single_endpoint_pair_only_no_host_diversity"
+      ]
+    },
+    {
+      "capture_alias": "private_zeek_09",
+      "category": "vmware_capture_archive",
+      "source_sha256": "45b3ebc8d05f91f709a6f90045d25f0f491a6cbeb318393cd26f6de81dd6b7ed",
+      "duplicate_of_alias": "private_zeek_14",
+      "byte_size": 2666,
+      "valid_zeek_conn_log": true,
+      "flow_count": 18,
+      "unique_endpoint_pairs": 2,
+      "protocol_counts": {
+        "tcp": 18
+      },
+      "annotation_status": "none",
+      "class_0_count": 0,
+      "class_1_count": 0,
+      "null_label_count": 0,
+      "accept_for_training": false,
+      "rejection_reasons": [
+        "below_100_flows_minimum_split_guideline",
+        "duplicate_sha256_snapshot",
+        "missing_sibling_labels_json"
+      ]
+    },
+    {
+      "capture_alias": "private_zeek_10",
+      "category": "private_zeek_log",
+      "source_sha256": "2d8aca7d948aa60d1e11ac3c876d8dc53675c0caf1fab9aca730a91575c8daa5",
+      "duplicate_of_alias": null,
+      "byte_size": 1831,
+      "valid_zeek_conn_log": true,
+      "flow_count": 11,
+      "unique_endpoint_pairs": 2,
+      "protocol_counts": {
+        "tcp": 8,
+        "udp": 1,
+        "icmp": 2
+      },
+      "annotation_status": "none",
+      "class_0_count": 0,
+      "class_1_count": 0,
+      "null_label_count": 0,
+      "accept_for_training": false,
+      "rejection_reasons": [
+        "below_100_flows_minimum_split_guideline",
+        "missing_sibling_labels_json"
+      ]
+    },
+    {
+      "capture_alias": "private_zeek_11",
+      "category": "private_zeek_log",
+      "source_sha256": "f6d6b7b386f7b78abc2700f8f7694d0fa91129f19d67ddd9015fa67a8b08ffd8",
+      "duplicate_of_alias": null,
+      "byte_size": 2582,
+      "valid_zeek_conn_log": true,
+      "flow_count": 17,
+      "unique_endpoint_pairs": 2,
+      "protocol_counts": {
+        "tcp": 14,
+        "udp": 1,
+        "icmp": 2
+      },
+      "annotation_status": "none",
+      "class_0_count": 0,
+      "class_1_count": 0,
+      "null_label_count": 0,
+      "accept_for_training": false,
+      "rejection_reasons": [
+        "below_100_flows_minimum_split_guideline",
+        "missing_sibling_labels_json"
+      ]
+    },
+    {
+      "capture_alias": "private_zeek_12",
+      "category": "zeek_experiment_reviewed",
+      "source_sha256": "e8bd906e908fbb832f9731ecbe4df6fa5d1f320ef652191533aa9e4a42989825",
+      "duplicate_of_alias": null,
+      "byte_size": 2414,
+      "valid_zeek_conn_log": true,
+      "flow_count": 16,
+      "unique_endpoint_pairs": 1,
+      "protocol_counts": {
+        "tcp": 16
+      },
+      "annotation_status": "complete_single_file_unadjudicated",
+      "class_0_count": 4,
+      "class_1_count": 12,
+      "null_label_count": 0,
+      "accept_for_training": false,
+      "rejection_reasons": [
+        "below_100_flows_minimum_split_guideline",
+        "no_two_annotator_adjudication_chain",
+        "single_endpoint_pair_only_no_host_diversity"
+      ]
+    },
+    {
+      "capture_alias": "private_zeek_13",
+      "category": "zeek_experiment_staging",
+      "source_sha256": "749fa7ad1f5a585728bba8eafa87829d4bf6103242c14abec197c3d51e006728",
+      "duplicate_of_alias": null,
+      "byte_size": 718,
+      "valid_zeek_conn_log": true,
+      "flow_count": 2,
+      "unique_endpoint_pairs": 1,
+      "protocol_counts": {
+        "tcp": 2
+      },
+      "annotation_status": "template_all_null",
+      "class_0_count": 0,
+      "class_1_count": 0,
+      "null_label_count": 2,
+      "accept_for_training": false,
+      "rejection_reasons": [
+        "below_100_flows_minimum_split_guideline",
+        "single_endpoint_pair_only_no_host_diversity",
+        "unpopulated_null_annotation_template"
+      ]
+    },
+    {
+      "capture_alias": "private_zeek_14",
+      "category": "zeek_experiment_staging",
+      "source_sha256": "45b3ebc8d05f91f709a6f90045d25f0f491a6cbeb318393cd26f6de81dd6b7ed",
+      "duplicate_of_alias": null,
+      "byte_size": 2666,
+      "valid_zeek_conn_log": true,
+      "flow_count": 18,
+      "unique_endpoint_pairs": 2,
+      "protocol_counts": {
+        "tcp": 18
+      },
+      "annotation_status": "template_all_null",
+      "class_0_count": 0,
+      "class_1_count": 0,
+      "null_label_count": 18,
+      "accept_for_training": false,
+      "rejection_reasons": [
+        "below_100_flows_minimum_split_guideline",
+        "unpopulated_null_annotation_template"
+      ]
+    }
+  ],
+  "interpretation": "Anonymized readiness audit of offline private Zeek conn.log files. Raw file paths, IPs, Zeek UIDs and guest outputs are omitted. A single labeled file or benign Host-only snapshots cannot form host-disjoint TRAIN/VALIDATION/TEST splits for Blue Team training.",
+  "repo_raw_dataset_checks": [
+    {
+      "dataset_alias": "repo_raw_ctu13_scenario_07",
+      "relative_path": "data/raw/ctu13_scenario_07/capture20110816-2.binetflow",
+      "format_detected": "argus_binetflow_csv",
+      "compatible_with_zeek_v1": false,
+      "rejection_reasons": [
+        "not_zeek_ascii_conn_log",
+        "missing_zeek_uid_service_and_resp_pkts"
+      ],
+      "header_has_zeek_separator": false
+    },
+    {
+      "dataset_alias": "repo_raw_unsw_nb15",
+      "relative_path": "data/raw/unsw_nb15",
+      "csv_file_count": 2,
+      "format_detected": "unsw_nb15_tabular_csv",
+      "compatible_with_zeek_v1": false,
+      "rejection_reasons": [
+        "separate_42_feature_unsw_contract",
+        "missing_zeek_ascii_conn_headers_and_uid"
+      ],
+      "sample_column_count": 45
+    }
+  ]
+}
