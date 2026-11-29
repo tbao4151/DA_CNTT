@@ -272,3 +272,33 @@ Base `b1b6c31c82c01b9395a55fd44d2753043709f1aa` (short ID `b1b6c31`, see Git his
   - `.\.venv\Scripts\python.exe -m pytest -q tests/test_g6_experiment_toolkit.py tests/test_continuous_zeek.py tests/test_zeek_adjudicated_labels.py tests/test_zeek_annotation_agreement.py tests/test_zeek_final_label_verify.py` -> `PASS` (`53 passed, 1 warning`).
   - `powershell -ExecutionPolicy Bypass -File scripts/launch_local_demo.ps1 ... -ConfirmHostOnly -CheckOnly` -> `PASS` (`exit 0`, loopback ports `8000` & `3000` free).
 - **Next**: Increment V5-4 (P4 — G7 academic student/advisor lab guide `docs/DA005_LAB_EXPERIMENT_GUIDE.md`, final V5 + contract regression, CI check, and final handoff).
+
+## V5 · Increment V5-4 (P4 — G7): Academic Lab Guide, Final Verification & Gate Reconciliation (`cba03c5`)
+
+- **Master Plan version**: `v1.1` ([DA005_MASTER_PLAN.md](DA005_MASTER_PLAN.md)) on branch `codex/da005-integrated-20261129`, base SHA `cba03c5191c5630a731008da66ad28d7799e9e1b`.
+- **V5 checkpoint sequence**:
+  - `c10cc0c` (**V5-1 · P1 G1/G2**): Zeek NIC TX checksum offload diagnosis & guest fix (`redef ignore_checksums = T;`), 3 independent benign Host-only sessions (`45` post-fix flows, `0` checksum artifacts), and 8-method domain-adaptation/calibration/anomaly study (`reports/zeek_v5_domain_adaptation_20261129.json`, `docs/ZEEK_V5_DOMAIN_SHIFT_AND_ADAPTATION.md`).
+  - `a873a69` (**V5-2 · P2 G2/G4**): Hardened `CausalWindowState` (out-of-order safety, LRU host cap, flow cap, `to_state`/`from_state`), JSON-only v2 artifact (`causal_model_artifact.py`), and continuous `Journal` v2 integration gated by `DA005_ALLOW_EXPERIMENTAL_V2_MODEL=1` with v1 fallback preserved.
+  - `cba03c5` (**V5-3 · P3 G6**): Independent session protocol + clock-sync (`build_session_protocol`), blinded 2-annotator export excluding AI scores (`export_blinded_journal_annotations`), and post-session evaluator (`evaluate_continuous_journal_against_ground_truth`) with separated `pure_inference_ms`, `sensor_observed_to_alert_ms`, and `independent_detection_latency_ms` (`scripts/g6_experiment_toolkit.py`).
+  - **V5-4 · P4 G7**: Created academic lab guide [DA005_LAB_EXPERIMENT_GUIDE.md](DA005_LAB_EXPERIMENT_GUIDE.md) covering prerequisites, isolated architecture, startup/preflight, evidence collection, 2-human blinded ground-truth verification, post-session evaluation, G0–G7 criteria, and limitations.
+- **Verification after all V5 edits**:
+  - `.\.venv\Scripts\python.exe -m compileall -q app.py src scripts` -> `PASS` (`exit 0`).
+  - `.\.venv\Scripts\python.exe -m pytest -q tests/test_zeek_v5_domain_adaptation.py tests/test_causal_online_integration.py tests/test_g6_experiment_toolkit.py tests/test_continuous_zeek.py tests/test_zeek_g2_optimization.py tests/test_sentinel_status_contract.py tests/test_architecture_inventory.py tests/test_zeek_model_artifact.py tests/test_vmware_scoring_and_triage.py tests/test_vmware_api_sessions.py` -> `PASS` (`80 passed, 1 warning in 19.93s`).
+  - Unchanged `frontend/` tree: prior build + GitHub Actions `Next.js SOC frontend gates` (`46248269428`) = `PASS`; prior full Windows regression (`2277 passed, 16 skipped` on `9d6e446`) and Linux `Mini-SIEM quality gates` (`46249424733` on `c5c429f`) = `PASS`.
+
+### Updated Master Plan v1.1 G0–G7 Gate Status after V5
+
+| Gate | Status | V5 Evidence & Remaining Condition |
+|---|---|---|
+| G0 | PARTIAL | Master Plan v1.1, RQs, and academic Lab Guide documented; formal team/advisor sign-off pending. |
+| G1 | PARTIAL | CTU IoT-23 provenance, `8-1`, `Somfy-01`, and 3 clean Host-only benign sessions verified; multi-host G6 labeled attack captures remain `PENDING_STUDENT_EVIDENCE`. |
+| G2 | PARTIAL | Domain-shift root cause solved on sensor (`ignore_checksums`) + `lr_causal_window_13feat_domain_adapted` cut held-out VMware benign FP `6/16 -> 0/16` while beating baseline/RF/IsolationForest/rules on `eTEST`; v2 kept `experimental` until G6 attack validation. |
+| G3 | PASS | Continuous Zeek `conn.log` ingestion via least-privilege `/usr/local/sbin/da005-read-zeek-conn` + post-checksum clean telemetry verified live (`benign-cal-01..03`, `benign-heldout-03`). |
+| G4 | PASS (v1 default / v2 experimental) | Continuous Journal supports pinned v1 (default) and opt-in 13-feature causal v2 with atomic `window_state` checkpoint/rollback and offline-online parity. |
+| G5 | PASS | Continuous SOC UI, UID search, `Unclassified` triage, reload persistence, STOP, and SHA-256 verification verified in headless Chrome (`REAL_BENIGN_TELEMETRY_PASS`). |
+| G6 | READY_FOR_OPERATOR_EXECUTION / PENDING_STUDENT_EVIDENCE | Blinded 2-annotator export, `session_protocol.json` clock-sync, post-session metrics/detection-latency toolkit, and lab guide are implemented and verified; actual operator-controlled security experiments + 2-human labels remain pending. |
+| G7 | PARTIAL | V5 modules, 80 targeted V5/contract tests, launcher CheckOnly preflight, and lab guide verified; full CI check after V5-4 push, academic thesis report, and G6 demo remain pending. |
+
+- **Next actions for Codex / Students**:
+  1. Confirm GitHub Actions `Mini-SIEM quality gates` passes on the V5-4 commit (and run full `pytest -q tests` if desired before defense).
+  2. Execute operator-controlled benign + authorized security sessions under [DA005_LAB_EXPERIMENT_GUIDE.md](DA005_LAB_EXPERIMENT_GUIDE.md), run `g6_experiment_toolkit.py export-blinded` + 2-human adjudication + `evaluate-session`, then decide promotion of causal v2 from `experimental` to default.
