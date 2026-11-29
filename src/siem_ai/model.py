@@ -10,17 +10,18 @@ from tempfile import TemporaryDirectory
 import joblib
 import numpy as np
 import pandas as pd
-from sklearn.compose import ColumnTransformer
-from sklearn.ensemble import RandomForestClassifier
-from sklearn.impute import SimpleImputer
-from sklearn.metrics import average_precision_score, classification_report, confusion_matrix
-from sklearn.pipeline import Pipeline
-from sklearn.preprocessing import OneHotEncoder
 
 from .core import NON_FEATURE_FIELDS, REQUIRED_FEATURES
 
 
 def fit_and_evaluate(train: pd.DataFrame, test: pd.DataFrame):
+    from sklearn.compose import ColumnTransformer
+    from sklearn.ensemble import RandomForestClassifier
+    from sklearn.impute import SimpleImputer
+    from sklearn.metrics import average_precision_score, classification_report, confusion_matrix
+    from sklearn.pipeline import Pipeline
+    from sklearn.preprocessing import OneHotEncoder
+
     if "label" not in train or "label" not in test:
         raise ValueError("Train and test need binary label column")
     # A partial/missing target is not a valid supervised benchmark.  dropna()

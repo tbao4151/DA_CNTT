@@ -9,14 +9,13 @@ from __future__ import annotations
 
 import math
 from collections.abc import Mapping
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from sklearn.pipeline import Pipeline
 
 import numpy as np
 import pandas as pd
-from sklearn.compose import ColumnTransformer
-from sklearn.impute import SimpleImputer
-from sklearn.linear_model import LogisticRegression
-from sklearn.pipeline import Pipeline
-from sklearn.preprocessing import OneHotEncoder, StandardScaler
 
 from .features import (
     LAB_FEATURE_COLUMNS, LAB_FEATURE_SCHEMA_VERSION, ZEEK_MISSING_CATEGORY_TOKEN,
@@ -141,6 +140,12 @@ def _scores(labels: list[int], probabilities: np.ndarray, threshold: float) -> d
 
 def make_zeek_research_pipeline() -> Pipeline:
     """One shared train-only pipeline for evaluation and private JSON export."""
+    from sklearn.compose import ColumnTransformer
+    from sklearn.impute import SimpleImputer
+    from sklearn.linear_model import LogisticRegression
+    from sklearn.pipeline import Pipeline
+    from sklearn.preprocessing import OneHotEncoder, StandardScaler
+
     preprocessing = ColumnTransformer(
         transformers=[
             ("categorical", OneHotEncoder(handle_unknown="ignore", max_categories=32), list(CATEGORICAL)),

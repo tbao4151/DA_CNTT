@@ -22,7 +22,6 @@ from blue_team_ai.cross_split_overlap import screen_uid_independent_cross_split_
 from blue_team_ai.originator_split import screen_originator_ip_disjoint_splits
 from blue_team_ai.lab_scope import inspect_zeek_lab_scope
 from blue_team_ai.offline_baseline import evaluate_offline_zeek_baseline
-from blue_team_ai.port_ablation import evaluate_zeek_port_ablation
 from blue_team_ai.telemetry_quality import inspect_zeek_telemetry_quality
 from blue_team_ai.zeek import MAX_LOG_BYTES
 
@@ -356,10 +355,14 @@ def run_offline_experiment(
     ) if (require_telemetry_quality or require_zeek_types or event_window_start_utc is not None or event_window_end_utc is not None) else None
     if port_ablation and include_private_test_trace:
         raise ValueError("Port ablation cannot export individual test predictions")
-    report = (evaluate_zeek_port_ablation(dataset) if port_ablation else
-              evaluate_offline_zeek_baseline(
-                  dataset, include_private_test_trace=include_private_test_trace,
-              ))
+    if port_ablation:
+        from blue_team_ai.port_ablation import evaluate_zeek_port_ablation
+
+        report = evaluate_zeek_port_ablation(dataset)
+    else:
+        report = evaluate_offline_zeek_baseline(
+            dataset, include_private_test_trace=include_private_test_trace,
+        )
     return {
         **report,
         "input_manifest_sha256": manifest_sha256,
