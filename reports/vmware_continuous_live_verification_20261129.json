@@ -1,0 +1,73 @@
+{
+  "report_version": 1,
+  "status": "REAL_BENIGN_TELEMETRY_PASS",
+  "mode": "live_continuous_zeek_monitoring_benign_hostonly",
+  "route_statuses": {
+    "/": 200,
+    "/cyber-lab": 200,
+    "/red-team-lab": 200,
+    "/automated-lab": 200,
+    "/new-log-review": 200,
+    "/vmware-session": 200
+  },
+  "session_status_after_stop": "stopped",
+  "session_stages": [
+    "start",
+    "monitoring",
+    "stop_requested",
+    "stopped"
+  ],
+  "scored_flows": 5,
+  "research_candidates": 5,
+  "reviewed_unclassified_cases": 1,
+  "duplicates": 0,
+  "generation_changes_possible_loss": 0,
+  "model_lineage": {
+    "cidr": "RFC1918_host_only_cidr_verified",
+    "feature_version": 1,
+    "manifest_sha256": "940d97442723c0d9da1a3eb937ebf405d93bae0ebd9ff080922265637d07c087",
+    "model_sha256": "6b301da05c7c25a5b56df31018731b860788da8a184f7980afc4890849996fd3",
+    "origin": "public_corpus_research_domain_shift",
+    "threshold": 0.4
+  },
+  "latency_summary_from_journal": {
+    "sample_count": 5,
+    "median_inference_ms": 0.0785,
+    "max_inference_ms": 0.0915,
+    "median_observed_to_issued_ms": 30.508,
+    "excludes_independent_attack_event_clock": true
+  },
+  "paired_independent_benign_probe_latencies": [
+    {
+      "probe_index": 1,
+      "independent_connect_to_issued_ms": 1766,
+      "independent_close_to_issued_ms": 1753,
+      "zeek_event_start_to_observed_ms": 65378.065,
+      "sensor_observed_to_issued_ms": 31.337,
+      "pure_inference_duration_ms": 0.0633,
+      "candidate": true,
+      "verdict": null
+    },
+    {
+      "probe_index": 2,
+      "independent_connect_to_issued_ms": 5591,
+      "independent_close_to_issued_ms": 5580,
+      "zeek_event_start_to_observed_ms": 7400.138,
+      "sensor_observed_to_issued_ms": 29.575,
+      "pure_inference_duration_ms": 0.0915,
+      "candidate": true,
+      "verdict": null
+    }
+  ],
+  "ui_checks": {
+    "continuous_badge_visible": true,
+    "uid_search_verified": true,
+    "manual_unclassified_triage_verified": true,
+    "reload_persistence_verified": true,
+    "mobile_390x844_overflow": false,
+    "console_errors": [],
+    "page_errors": [],
+    "failed_requests": []
+  },
+  "scientific_disclaimer": "Verified continuous ingestion, pinned IoT-23 model scoring, manual Unclassified triage, and independent host-to-alert latency on 2 bounded benign TCP SSH connections inside VMware Host-only. Does NOT establish security-experiment attack detection accuracy on lab traffic (G6 PENDING_STUDENT_EVIDENCE)."
+}

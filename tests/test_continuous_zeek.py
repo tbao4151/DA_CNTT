@@ -168,12 +168,16 @@ def test_reader_refuses_cli_args_and_handles_missing_file_on_rotation(tmp_path, 
     assert first["status"] == "ok"
     cursor = first["cursor"]
     # Simulate open-handle rotation gap where current path disappears before reopen
-    monkeypatch.setattr(type(reader.path), "stat", lambda _self: (_ for _ in ()).throw(FileNotFoundError()))
+    class _MissingPath:
+        def stat(self):
+            raise FileNotFoundError()
+
+    monkeypatch.setattr(reader, "path", _MissingPath())
     assert reader.poll(cursor) == {"status": "source_missing"}
     monkeypatch.undo()
     reader.close()
-    # Once recreated, Reader resumes cleanly on the new file generation
-    path.unlink()
+    # Rename old log before writing replacement so Linux filesystems allocate a distinct inode
+    path.rename(tmp_path / "rotated-old")
     path.write_bytes(header)
     new_reader = Reader(path)
     try:

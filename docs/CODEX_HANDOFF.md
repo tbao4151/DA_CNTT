@@ -199,3 +199,32 @@ Base `b1b6c31c82c01b9395a55fd44d2753043709f1aa` (short ID `b1b6c31`, see Git his
 - **Changes**: Updated `frontend/src/components/VMwareMonitor.tsx` to display `LIVE CONTINUOUS · ZEEK CONN.LOG` mode badge, `reviewed_total` triage counter, `latency_summary` (median/max pure inference vs sensor-to-alert processing ms with explicit disclaimer), per-record candidate/normal badge, `correlation_group` 8-hex prefix, and individual `inference_duration_ms`, `observed_to_issued_ms`, and `event_start_to_observed_ms` values.
 - **Verification**: Frontend `npm.cmd run typecheck`, `npm.cmd run lint`, `npm.cmd run build` -> all `PASS` (`0` errors, 11 static pages compiled).
 - **Next**: Run full `pytest -q tests`, execute live Host-only continuous monitoring + Chrome headless E2E on `/vmware-session` with independent external TCP probe timestamps, inspect GitHub CI, and finalize `G0–G7` reconciliation.
+
+## P5 · G7 Final Verification, Live Continuous E2E & Master Plan v1.1 Reconciliation (`9d6e446`)
+
+- **Master Plan version**: `v1.1` ([DA005_MASTER_PLAN.md](DA005_MASTER_PLAN.md)) on branch `codex/da005-integrated-20261129`, base SHA `9d6e4466c9f8adef4b83491fb19e5037b31996d4`.
+- **Verification & builds**:
+  - Full Python regression on `9d6e446`: `.\.venv\Scripts\python.exe -m pytest -q tests` -> `PASS` (`2277 passed, 16 skipped, 3 warnings in 295.85s`).
+  - Targeted post-fix suite (`tests/test_continuous_zeek.py` Linux inode-reuse & instance-level stat fix + G2 optimization + static doc contracts `tests/test_sentinel_status_contract.py` & `tests/test_architecture_inventory.py`) -> `PASS` (`40 passed, 1 warning in 8.81s`).
+  - Frontend gates (`npm.cmd run typecheck`, `npm.cmd run lint`, `npm.cmd run build`) -> `PASS` (verified locally on `9d6e446` and in GitHub Actions `Next.js SOC frontend gates` run `46248269428`, conclusion `success`).
+  - Live continuous VMware Host-only + headless Chrome Playwright E2E -> `PASS` (`reports/vmware_continuous_live_verification_20261129.json`, `status: REAL_BENIGN_TELEMETRY_PASS`):
+    - All 6 frontend routes (`/`, `/cyber-lab`, `/red-team-lab`, `/automated-lab`, `/new-log-review`, `/vmware-session`) returned HTTP `200`, `0` console/page/request errors, and mobile `390x844` overflow `false`.
+    - Live guest reader `/usr/local/sbin/da005-read-zeek-conn` automatically ingested and scored `5` real Zeek flows (`candidates=5`, `reviewed_unclassified_cases=1`, `duplicates=0`, `generation_changes_possible_loss=0`), persisted state across reload, and stopped cleanly (`status: stopped`).
+    - Separated timing breakdown: pure ML inference median `0.0785 ms` (`max=0.0915 ms`), sensor-observed-to-issued median `30.508 ms`, and independent benign SSH probe host-to-alert latency `1766 ms` & `5591 ms` (`close->issued`: `1753 ms` & `5580 ms`) — showing Zeek connection-close flush & poll cadence dominate end-to-end detection latency rather than ML inference.
+
+### Master Plan v1.1 G0–G7 Gate Reconciliation
+
+| Gate | Status | Evidence & Remaining Condition |
+|---|---|---|
+| G0 | PARTIAL | Master Plan v1.1 and Research Questions documented; formal team and advisor sign-off pending. |
+| G1 | PARTIAL | CTU IoT-23 6-capture split, external capture `8-1`, and unseen benign `Somfy-01` provenance/cleaning verified; multi-host labeled VMware lab dataset remains `PENDING_STUDENT_EVIDENCE`. |
+| G2 | PARTIAL | `lr_causal_window_13feat_tuned` beat 9-feat LR, 7-feat portless LR, RF, and non-AI rules on held-out IoT-23 TEST (`docs/ZEEK_G2_MODEL_OPTIMIZATION.md`, `reports/zeek_g2_model_optimization_20261129.json`); VMware benign domain shift empirically quantified (`30–32/37` FPs); lab-adapted model awaits G6 labeled data. |
+| G3 | PASS | Continuous incremental Zeek `conn.log` ingestion via least-privilege `/usr/local/sbin/da005-read-zeek-conn` verified live on Ubuntu guest; checkpoint, rotation, restart, deduplication, and error recovery verified. |
+| G4 | PASS (RESEARCH_ONLY_DOMAIN_SHIFT) | Automatic live inference on unlabeled incoming Zeek rows with pinned JSON model (`model_sha256=6b301da...`) and evidence-linked candidate alerts persisted to SQLite; public-corpus domain-shift caveat kept explicit. |
+| G5 | PASS | Continuous SOC workflow (`LIVE CONTINUOUS · ZEEK CONN.LOG`, UID search, candidate filter, manual `Unclassified` triage, reload persistence, cooperative `STOP`, and SHA-256 report) verified in headless Chrome with zero errors. |
+| G6 | BLOCKED / PENDING_STUDENT_EVIDENCE | Live benign continuous telemetry and independent host probe latency verified (`REAL_BENIGN_TELEMETRY_PASS`); authorized operator-controlled security attack experiments and independent 2-human ground-truth adjudication remain required. |
+| G7 | PARTIAL | Full regression, Next.js build, live continuous and snapshot browser E2E, and CI checks verified; academic thesis report and G6 security experiment demo remain pending. |
+
+- **Unresolved blockers & next actions for students/advisor**:
+  1. Obtain formal team/advisor sign-off on Master Plan v1.1 (`G0`) and conduct operator-controlled security attack experiments alongside normal Host-only sessions (`G6`), preserving independent ground truth without feeding labels into the detector.
+  2. Complete 2-human independent adjudication (`annotator_a.json` / `annotator_b.json`) on captured lab logs to enable domain-adapted calibration/evaluation (`G1`/`G2`/`G6`) before thesis defense (`G7`).
