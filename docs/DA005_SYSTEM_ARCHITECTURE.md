@@ -1,6 +1,6 @@
 # DA005 · Kiến trúc Hệ thống SENTINEL LAB (Mini-SIEM & SOC)
 
-Tài liệu mô tả kiến trúc kỹ thuật thực tế, luồng dữ liệu, nguồn gốc mô hình (model lineage), chất lượng cảm biến, giới hạn an toàn và cấu trúc độ trễ của nguyên mẫu **SENTINEL LAB** thuộc đề tài nghiên cứu **DA005** ([Kế hoạch tổng thể v1.1](DA005_MASTER_PLAN.md)).
+Tài liệu mô tả luồng dữ liệu, nguồn gốc mô hình, chất lượng cảm biến và cách đo độ trễ của nguyên mẫu **SENTINEL LAB** theo [Kế hoạch tổng thể v1.2](DA005_MASTER_PLAN.md).
 
 ---
 
@@ -76,5 +76,7 @@ flowchart LR
   2. `observed_to_issued_ms` tính từ lúc reader nhận log đến `issued_ns` của cảnh báo được lưu trong journal. Mốc này được lấy ngay trước INSERT. Thời gian commit SQLite và hiển thị UI chưa được đo riêng.
   3. `independent_detection_latency_ms` tính từ mốc sự kiện độc lập đến `issued_ns` của TP liên kết. Với hồ sơ niêm phong V8, liên kết phải đơn nghĩa theo UID hoặc nhóm tương quan. Báo cáo thêm `event_to_first_linked_alert_ms` và số sự kiện có liên kết. Các phép đo SSH lành tính cũ chỉ mô tả đường xử lý của cảm biến.
 - **Ranh giới an toàn**: Mọi thao tác đọc log dùng binary/script tối thiểu quyền; phạm vi IP luôn kiểm chứng RFC1918 `/24` trở xuống; không có đường truyền nhãn từ Red Team hay evaluator vào Blue Team detector.
+
+Mỗi lần đọc báo cáo, SQLite trả tổng số flow, ứng viên và triage của phiên cùng tối đa 50 bản ghi khớp truy vấn. Nhật ký thô của các dòng trên trang là đầu vào tính chất lượng telemetry. Khi xuất JSON, giao diện ghép các trang theo ID tăng dần và tính lại latency từ toàn bộ bản ghi. Trường `summary_scope` mô tả phạm vi từng thống kê. `page_summary_range` xác định trang cuối theo khoảng ID mở bên trái, đóng bên phải và số dòng thực tế. Bộ lọc cụm trong trình duyệt chỉ áp dụng trên trang đang xem.
 
 G6 V8 đọc journal bằng SQLite `mode=ro`. Sau STOP, `seal-session` kiểm tra metadata phiên, khung thời gian, CIDR và khóa hash theo thứ tự của các bản ghi. Bộ đánh giá đối chiếu nguồn của nhãn, hai phiếu gốc, worksheet và điểm live trước khi chấm v1/v2 trên cùng dữ liệu. Các phương án V8 chỉ chạy trong phép so sánh ngoại tuyến. [Quy trình và giới hạn đo](DA005_G6_OPERATOR_WORKSHEET.md)

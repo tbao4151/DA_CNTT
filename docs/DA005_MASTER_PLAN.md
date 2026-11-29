@@ -299,6 +299,8 @@ Tài liệu tham khảo:
 
 Nguồn bằng chứng dự án (nhánh tích hợp):
 
+- [Hồ sơ kết quả thực nghiệm và hình giao diện V9](DA005_RESEARCH_REPORT_V8.md) và [ma trận nghiệm thu hiện hành](DA005_ACCEPTANCE_MATRIX.md).
+
 - Handoff: https://github.com/tbao4151/DA_CNTT/blob/caf1e41b2e2f7149836e9d38e1243610c322f66f/docs/CODEX_HANDOFF.md
 - Benchmark IoT-23: https://github.com/tbao4151/DA_CNTT/blob/caf1e41b2e2f7149836e9d38e1243610c322f66f/reports/zeek_iot23_offline_benchmark_20261129.json
 - Red/Blue offline handoff: https://github.com/tbao4151/DA_CNTT/blob/caf1e41b2e2f7149836e9d38e1243610c322f66f/reports/red_blue_offline_handoff_verification_20261129.json

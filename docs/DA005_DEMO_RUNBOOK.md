@@ -81,6 +81,8 @@ Tài liệu chuẩn hóa quy trình kiểm tra môi trường, khởi chạy th�
 
 ## 4. Hậu kiểm G6
 
+**Đọc JSON khi demo.** Bộ lọc UID và ứng viên chọn tối đa 50 bản ghi mới nhất khớp truy vấn. Nút cụm chỉ lọc tiếp trong trang đó. Số trên nút đếm ứng viên, điểm max cũng tính trên ứng viên. Khi STOP, bản tải xuống chứa mọi bản ghi của phiên, kể cả các dòng ngoài bộ lọc. `summary_scope.latency_summary = all_exported_records`; `summary_scope.telemetry_health = page_summary_range`. Ví dụ fixture 55 dòng có ID từ 1 đến 55 cho latency trên 55 dòng và telemetry trên 5 dòng có ID từ 51 đến 55. Nếu triage thay đổi làm số đếm không khớp giữa các trang, tải lại báo cáo sau khi triage hoàn tất.
+
 Trước START, khóa mục đích calibration hoặc acceptance, model, đồng hồ và hash hồ sơ. Sau STOP, niêm phong sự kiện thực tế bằng `seal-session`, xuất hai phiếu mù, khóa kết quả hòa giải rồi đánh giá v1/v2 trên cùng journal. Các lệnh PowerShell và điều kiện dừng được ghi trong [phiếu thực nghiệm G6](DA005_G6_OPERATOR_WORKSHEET.md).
 
 Khi G6 chưa đủ nhãn, trình chiếu [kết quả capture giữ kín và giới hạn](DA005_RESEARCH_REPORT_V8.md). Kiểm tra kỹ thuật có thể lặp bằng `node scripts/continuous-sensor-smoke.mjs MODEL_SHA` tại `frontend/` sau tiền kiểm và khởi chạy với thư mục phiên mới. Script mở Chrome, quan sát lưu lượng SSH kiểm tra sức khỏe cảm biến, tải lại, dừng và kiểm tra báo cáo.

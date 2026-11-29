@@ -2,7 +2,7 @@
 
 **Dự án CNTT · Trường Đại học Tôn Đức Thắng · GVHD Trương Đình Tú**
 
-Hồ sơ kết quả V8, ngày 29/11/2026, đối chiếu Master Plan v1.1.
+Hồ sơ kết quả V8 và xác minh tích hợp V9-3, cập nhật ngày 30/11/2026 theo Master Plan v1.2.
 
 ## Tóm tắt
 
@@ -54,6 +54,18 @@ V8 chạy hai phiên kiểm tra kỹ thuật riêng qua Chrome. Mỗi phiên ghi
 Khi chấm lại ba flow đã lưu từ hai phiên kỹ thuật V8.5, v1 tạo một ứng viên và v2 tạo 0. Ba flow chưa có nhãn độc lập, nên chỉ đếm được khác biệt dự đoán. Trong một phiên calibration mới, một client riêng ghi thời điểm UTC và thông tin kết nối của hai lần đọc đồng hồ guest qua SSH. Sau STOP, đối chiếu log mù theo giao thức, địa chỉ và cổng hai đầu cho thấy mỗi giao dịch khớp duy nhất một trong bốn flow Zeek. Cả hai flow đều bắt đầu trong khoảng UTC của giao dịch với dung sai ±2 giây đã định trước. Kết quả 2/2 cho biết nhóm có thể truy vết hai giao dịch lành tính mà client đã ghi nhận. Cả hai phiếu gắn nhãn còn trống. Attack recall và thời gian phát hiện sự kiện an ninh vẫn chưa đo được.
 
 Với hai giao dịch đã ghép, từ lúc client Windows ghi nhận lệnh SSH hoàn tất đến mốc `processing_ns` của backend trước suy luận là **6,262–6,632 giây** (min–max, n = 2). Hai mốc dùng đồng hồ của cùng máy Windows. Khoảng này bao gồm thời gian chờ bản ghi Zeek, chu kỳ đọc và chuyển dữ liệu. Chưa có căn cứ tách riêng từng thành phần hoặc suy rộng từ hai mẫu.
+
+## Kết quả V9 dùng cho chương thực nghiệm
+
+**Mục 4.5 · IoT-23.** Khi chấm lại capture 34-1 theo thứ tự gốc, hai mô hình đóng băng tái lập toàn bộ số đếm của bốn nhóm trong bảng phân tích lỗi phía trên, gồm cả nhóm lành tính. Sự khác biệt giữa C&C và DDoS giải thích vì sao một chỉ số trung bình có thể che khuất các lỗi vận hành khác nhau. Đây là kết quả trên cùng capture đã khảo sát.
+
+**Mục 4.6 · Replay và fixture.** Một vòng replay chạy qua giao diện và API thật ghi sáu sự kiện, gồm hai sự kiện hệ thống và bốn bước Red, Zeek, Blue, SOC. Năm flow tổng hợp được phát lại. Phép kiểm thử dương tính riêng dùng mô hình chấm fixture và xác minh chuỗi ứng viên → hàng đợi → hồ sơ thủ công `Unclassified` → chứng cứ đọc lại từ SQLite. Trong fixture trình duyệt 55 dòng, chỉ hai trong ba cụm ứng viên xuất hiện trên trang 50 dòng. JSON tải khi đang chọn cụm vẫn chứa 55 dòng, 55 mẫu latency và telemetry của năm dòng cuối. [Kết quả tổng hợp](../reports/vmware_v93_verification.json)
+
+![Giao diện replay sau một vòng, năm flow tổng hợp và không có cảnh báo AI xác minh](figures/v93-replay.png)
+
+**Mục 4.6–4.7 · VMware Host-only.** Phiên kỹ thuật V9 trước đó có hai flow, một ứng viên v1, trung vị suy luận 0,0566 ms và trung vị từ reader tới kết quả 30,36 ms. Trong phiên V9-3 mới, v1 chấm hai flow và tạo hai ứng viên. Hai số trung vị tương ứng là 0,1051 ms và 24,658 ms. Reload, STOP, xuất JSON và đối chiếu từng dòng với journal đều đạt. Chấm lại v1 cho sai lệch điểm lớn nhất bằng 0; chấm v2 ngoại tuyến trên cùng hai flow cho 0 ứng viên. Mỗi phiên chỉ có hai flow và chưa có phán quyết độc lập. Việc đầu dò sức khỏe dùng SSH cũng tạo lưu lượng quan sát được. Các mẫu này chưa đủ để ước lượng FPR, recall hay độ trễ phát hiện sự kiện an ninh. [Handoff V9](CODEX_HANDOFF.md) · [Tổng hợp V9-3 và hash hiện vật riêng](../reports/vmware_v93_verification.json)
+
+![Giao diện VMware thực sau STOP, cảm biến khỏe và hai ứng viên chưa triage](figures/v93-monitor.png)
 
 ## Nghiệm thu và bàn giao cho hội đồng
 

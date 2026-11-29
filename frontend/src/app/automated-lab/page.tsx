@@ -321,7 +321,7 @@ export default function AutomatedLabPage() {
           <p className="mt-2 text-xs leading-6 text-amber-100/80">
             Chế độ này chạy một vòng điều phối sự kiện trên fixture Zeek tổng hợp.
             Red Team chỉ chọn nhãn kịch bản; không điều khiển VMware, không phát lưu lượng.
-            Blue Team chưa suy luận trên Zeek nên không có cảnh báo AI hoặc độ chính xác thật.
+            Bước Blue Team ở chế độ này chỉ ghi sự kiện mô phỏng. Để xem suy luận trên conn.log thực, mở Giám sát VMware.
             Timeline được nhận liên tục qua SSE từ FastAPI, không phải hoạt ảnh giả.
           </p>
         </section>
@@ -474,8 +474,7 @@ export default function AutomatedLabPage() {
             )}
           </div>
           <p className="mt-3 text-xs text-slate-400">
-            Đường kiểm thử VMware giai đoạn 1 chạy riêng bằng CLI read-only; không nhập kết quả SSH/SCP hoặc research scoring vào phiên SSE synthetic này.
-            Xem docs/VMWARE_ZEEK_RESEARCH_BRIDGE.md.
+            Phiên VMware có journal và báo cáo riêng tại /vmware-session.
           </p>
         </section>
 

@@ -7,6 +7,8 @@
 
 ## Sentinel Lab: Mini-SIEM + AI + SOC Workflow (Prototype)
 
+Bản demo V9-3 dùng Next.js và FastAPI trên loopback. Tại `/vmware-session`, Zeek gửi flow từ VMware Host-only để Blue Team chấm điểm bằng v1 (ngưỡng 0,40). SOC xem ứng viên, ghi triage và xuất chứng cứ sau STOP. V2 (0,15) dành cho thử nghiệm opt-in. Chế độ Dataset và các hướng dẫn Streamlit bên dưới phục vụ phân tích ngoại tuyến. [Khởi động và demo](docs/DA005_DEMO_RUNBOOK.md) · [Số liệu và hình cho báo cáo](docs/DA005_RESEARCH_REPORT_V8.md) · [Nghiệm thu G0–G7](docs/DA005_ACCEPTANCE_MATRIX.md).
+
 Nhóm lựa chọn **Network Flow Logs**, thiết kế một **bản mô phỏng Mini-SIEM** với AI phát hiện tấn công và quy trình SOC Analyst. Sản phẩm chạy cục bộ, đọc tệp lưu lượng mạng lịch sử UNSW-NB15, cho phép phân tích tương tác, tạo cảnh báo từ mô hình đã huấn luyện và theo dõi hồ sơ điều tra.
 
 **Phân biệt quan trọng:** Đây là prototype nghiên cứu, không phải SIEM/SOC vận hành thật; bản UNSW-NB15 train/test không cung cấp IP nguồn/đích và thời gian sự kiện gốc. Không được diễn giải thứ tự dòng là timeline thời gian. Các nhãn `label` / `attack_cat` chỉ là ground truth, **không phải input AI**.

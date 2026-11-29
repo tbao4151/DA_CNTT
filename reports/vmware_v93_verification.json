@@ -1,0 +1,50 @@
+{
+  "plan_version": "1.2",
+  "base_commit": "92450f9ea57d838d232ff5634e3e95d5ad7a55b7",
+  "live_benign_technical_session": {
+    "model_sha256": "6b301da05c7c25a5b56df31018731b860788da8a184f7980afc4890849996fd3",
+    "threshold": 0.4,
+    "sensor": "Zeek 8.0.11",
+    "sensor_health": "healthy",
+    "session_status": "stopped",
+    "scored": 2,
+    "candidates": 2,
+    "duplicates": 0,
+    "reviewed_total": 0,
+    "median_inference_ms": 0.1051,
+    "max_inference_ms": 0.1123,
+    "median_observed_to_issued_ms": 24.658,
+    "page_errors": 0,
+    "journal_sha256": "612af524dc56b17d27a58c9c96d4af0efd31f84218e844819aa2f3bd83f7530f",
+    "browser_export_sha256": "9cac1b3ce111de887e5e74e0a12ca2611b7c8bace593d0cb500b212c6293a705",
+    "export_matches_verified_journal_records": true,
+    "offline_v1_max_absolute_score_difference": 0.0,
+    "offline_v2_candidates_on_same_rows": 0,
+    "independent_event_to_alert_ms": null,
+    "independent_attack_recall": null
+  },
+  "browser_fixture": {
+    "export_rows": 55,
+    "latency_samples": 55,
+    "telemetry_page_rows": 5,
+    "telemetry_after_id": 50,
+    "telemetry_through_id": 55,
+    "latest_query_rows": 50,
+    "candidate_groups_in_query": 2,
+    "candidate_groups_in_export": 3
+  },
+  "synthetic_replay_browser": {
+    "rounds": 1,
+    "fixture_flows": 5,
+    "events_including_system": 6,
+    "real_network_flows": 0,
+    "verified_ai_alerts": 0
+  },
+  "offline_corpus": {
+    "capture": "IoT-23 34-1",
+    "ordered_flows_per_model": 23145,
+    "matched_publisher_strata_per_model": 4,
+    "reference": "zeek_v8_34_1_error_by_label.json"
+  },
+  "g6": "PENDING_STUDENT_EVIDENCE"
+}

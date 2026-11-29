@@ -21,6 +21,8 @@ Tài liệu đối chiếu trung thực hiện trạng đề tài **DA005 — SE
 
 ## 2. Kết quả Benchmark Ngoại tuyến & Kiểm chứng Live Bình thường
 
+**Đối chiếu V9-3 (30/11/2026).** G2 `PARTIAL`: chấm lại 23.145 flow IoT-23 34-1 bằng từng artifact đóng băng tái lập bốn nhóm nhãn của cả v1 và v2. G5 `PASS`: fixture 55 dòng chứng minh phạm vi lọc của trang, export toàn phiên, telemetry trang cuối và từ chối bản xuất lệch số triage. G7 `PARTIAL`: 35 kiểm thử Python có trọng tâm, TypeScript, lint, build 11/11, Chrome fixture, replay tổng hợp và phiên VMware lành tính đã kiểm tra. Phiên mới có hai ứng viên trên hai flow; chưa có nhãn độc lập. G6 `PENDING_STUDENT_EVIDENCE`. [Số đếm, phép đo và hash](../reports/vmware_v93_verification.json) · [Hình và diễn giải dùng cho báo cáo](DA005_RESEARCH_REPORT_V8.md).
+
 ### 2.1. So sánh mô hình trên tập chuẩn IoT-23 & tập VMware giữ kín ([zeek_v5_domain_adaptation_20261129.json](../reports/zeek_v5_domain_adaptation_20261129.json))
 
 *Lưu ý: Tập `eTEST` (`4.660` flow, `14` Attack) từng được xem ở giai đoạn V3 nên được đánh dấu là `exploratory_previously_inspected_test`. Tập `benign-heldout-03` (`16` flow), `External 8-1` (`10.403` flow) và `Somfy-01` (`130` flow) giữ kín hoàn toàn khi huấn luyện và chọn ngưỡng.*

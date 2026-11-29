@@ -95,7 +95,7 @@ function summarizeExportLatency(records: Evidence[]): LatencySummary {
   return {
     sample_count: infVals.length,
     median_inference_ms: medInf === null ? null : Number(medInf.toFixed(4)),
-    max_inference_ms: infVals.length === 0 ? null : Number(Math.max(...infVals).toFixed(4)),
+    max_inference_ms: infVals.length === 0 ? null : Number(infVals.reduce((a, b) => Math.max(a, b)).toFixed(4)),
     median_observed_to_issued_ms: medProc === null ? null : Number(medProc.toFixed(3)),
     excludes_independent_attack_event_clock: true,
   };
@@ -239,10 +239,13 @@ export function VMwareMonitor() {
         index = records.at(-1)?.id ?? 0;
       } while (page.records.length > 0 && records.length < expected);
       if (records.length !== expected) throw new Error("Số bản ghi không khớp báo cáo.");
-      // Recompute session-wide latency across all paginated pages; telemetry_health reflects the latest fetched page.
+      if (page.reviewed_total != null && records.filter(r => r.verdict === "Unclassified").length !== page.reviewed_total) {
+        throw new Error("Triage đã thay đổi trong lúc xuất. Vui lòng tải lại báo cáo.");
+      }
       const latency_summary = summarizeExportLatency(records);
       const page_summary_range = {after_id: pageAfter, through_id: index, count: page.records.length};
-      const url = URL.createObjectURL(new Blob([JSON.stringify({...page, latency_summary, records, page_summary_range}, null, 2)], {type: "application/json"}));
+      const summary_scope = {latency_summary: "all_exported_records", telemetry_health: "page_summary_range"};
+      const url = URL.createObjectURL(new Blob([JSON.stringify({...page, latency_summary, records, page_summary_range, summary_scope}, null, 2)], {type: "application/json"}));
       const link = document.createElement("a");
       link.href = url; link.download = "zeek-monitor-" + session?.session_id + ".json"; link.click();
       setTimeout(() => URL.revokeObjectURL(url), 1000);
@@ -297,7 +300,7 @@ export function VMwareMonitor() {
       </p>
       {report.telemetry_health && report.telemetry_health.warnings.length > 0 && (
         <p className="rounded border border-amber-700/60 bg-amber-950/30 px-2.5 py-1 text-xs text-amber-200">
-          Cảnh báo chất lượng telemetry: {report.telemetry_health.warnings.join(", ")} (bad_resp_checksum={report.telemetry_health.bad_resp_checksum_flows})
+          Chất lượng telemetry trên trang hiện tại · {report.telemetry_health.warnings.join(", ")} (bad_resp_checksum={report.telemetry_health.bad_resp_checksum_flows})
         </p>
       )}
       {report.window_state_summary && (
@@ -307,7 +310,7 @@ export function VMwareMonitor() {
       )}
       {report.latency_summary && report.latency_summary.median_inference_ms !== null && (
         <p className="text-xs text-slate-300">
-          Trung vị suy luận AI: {report.latency_summary.median_inference_ms.toFixed(3)} ms (tối đa {report.latency_summary.max_inference_ms?.toFixed(3) ?? "—"} ms)
+          Trung vị suy luận AI trên trang hiện tại · {report.latency_summary.median_inference_ms.toFixed(3)} ms (tối đa {report.latency_summary.max_inference_ms?.toFixed(3) ?? "—"} ms)
           {report.latency_summary.median_observed_to_issued_ms !== null && ` · Reader tới kết quả AI: ${report.latency_summary.median_observed_to_issued_ms.toFixed(1)} ms`}
           {" · Chỉ là độ trễ xử lý phần mềm sau khi Zeek ghi bản ghi."}
         </p>
@@ -322,7 +325,7 @@ export function VMwareMonitor() {
       </form>
       {correlationGroups.length > 0 && (
         <div className="flex flex-wrap items-center gap-1.5 text-xs" role="group" aria-label="Lọc theo cụm tương quan">
-          <span className="text-slate-400">Cụm tương quan:</span>
+          <span className="text-slate-400">Cụm trong {report.records.length} bản ghi mới nhất khớp truy vấn (tối đa 50) · số ứng viên và điểm cao nhất</span>
           {correlationGroups.map(g => {
             const selected = activeGroupFilter === g.group;
             return (

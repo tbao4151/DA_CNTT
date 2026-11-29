@@ -114,7 +114,7 @@ def create_live_router(synthetic_zeek_fixture: bytes) -> APIRouter:
                     return
                 emit(
                     session, "blue",
-                    "Blue Team chưa chạy suy luận trên Zeek; không phát sinh dự đoán hay cảnh báo.",
+                    "Bước Blue Team của replay chỉ ghi sự kiện mô phỏng.",
                     details={"model_inference": False, "alerts": 0, "round": round_number},
                 )
                 await asyncio.sleep(0.65)
@@ -227,7 +227,7 @@ def create_live_router(synthetic_zeek_fixture: bytes) -> APIRouter:
             "verified_ai_alerts": 0,
             "limitations": [
                 "Đây là timeline synthetic replay, không phải tấn công hoặc thu log VMware thật.",
-                "Chưa có pipeline inference đã được kiểm chứng cho Zeek conn.log.",
+                "Phiên replay chỉ ghi sự kiện mô phỏng. Suy luận trên conn.log thực thuộc chế độ giám sát VMware.",
                 "UCB1 chưa nhận feedback AI có ground truth: không tuyên bố đã học thích nghi.",
             ],
         }
