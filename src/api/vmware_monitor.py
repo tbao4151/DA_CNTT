@@ -19,9 +19,15 @@ HELPER = Path(__file__).resolve().parents[2] / "scripts/guest/read_current_conn.
 
 @asynccontextmanager
 async def guest_source(profile):
-    # Only checked-in reader code enters the fixed command. Cursor data uses stdin.
-    script = base64.b64encode(HELPER.read_bytes()).decode("ascii")
-    command = "python3 -I -u -c \"import base64;exec(base64.b64decode('" + script + "'))\""
+    # Prefer the root-owned least-privilege reader when authorized; otherwise fall
+    # back to checked-in incremental reader source over pinned SSH transport.
+    script = base64.b64encode(HELPER.read_bytes().replace(b"\r\n", b"\n")).decode("ascii")
+    command = (
+        "if sudo -n -l /usr/local/sbin/da005-read-zeek-conn </dev/null >/dev/null 2>&1; then "
+        "exec sudo -n /usr/local/sbin/da005-read-zeek-conn; "
+        "fi; "
+        "exec python3 -I -u -c \"import base64;exec(base64.b64decode('" + script + "'))\""
+    )
     proc = await asyncio.create_subprocess_exec(*capture.guest_ssh(profile), command,
         stdin=asyncio.subprocess.PIPE, stdout=asyncio.subprocess.PIPE,
         stderr=asyncio.subprocess.DEVNULL, limit=128 * 1024)

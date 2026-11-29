@@ -1,3 +1,4 @@
+#!/usr/bin/python3 -I
 """Read-only incremental Zeek source. The SSH protocol accepts only a cursor."""
 import base64
 import hashlib
@@ -93,7 +94,11 @@ class Reader:
         if not end and not initial and not changed:
             # Drain the old open descriptor before switching path. On restart
             # only the current generation can be reopened; flag possible loss.
-            current = self.path.stat()
+            try:
+                current = self.path.stat()
+            except FileNotFoundError:
+                self.close()
+                return {"status": "source_missing"}
             if (current.st_dev, current.st_ino) != tuple(map(int, self.identity.split(":"))):
                 self.close()
                 return self.poll(cursor)
@@ -106,6 +111,8 @@ class Reader:
 
 
 def serve():
+    if len(sys.argv) != 1:
+        return 64
     reader = Reader()
     try:
         while request := sys.stdin.buffer.readline(2049):

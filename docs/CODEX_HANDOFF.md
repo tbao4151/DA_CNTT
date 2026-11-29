@@ -166,3 +166,16 @@ Base `b1b6c31c82c01b9395a55fd44d2753043709f1aa` (short ID `b1b6c31`, see Git his
   - `.\.venv\Scripts\python.exe -m pytest -q tests/test_continuous_zeek.py tests/test_vmware_scoring_and_triage.py tests/test_vmware_api_sessions.py tests/test_api_v1.py` -> `PASS` (`31 passed, 1 warning`).
   - Frontend (`frontend/`): `npm.cmd run typecheck` -> `PASS`, `npm.cmd run lint` -> `PASS`, `npm.cmd run build` -> `PASS` (11 static pages compiled).
   - Live guest continuous ingestion: `BLOCKED` on guest `Permission denied` (`drwxrws--- root:zeek` on `/opt/zeek/logs`); addressed in next increment via least-privilege root-owned read-only helper.
+
+## P1/P2 · G3/G4 Least-Privilege Guest Reader, Rotation Handling & Separated Timing Provenance
+
+- **Base commit**: `fd7b646` (Master Plan v1.1). Target gates: `G3` (Continuous Zeek ingestion) & `G4` (Live continuous inference & evidence-linked alerts).
+- **Least-privilege Ubuntu guest installation (`192.168.77.20`)**:
+  - Hardened `scripts/guest/read_current_conn.py` (`#!/usr/bin/python3 -I` shebang, strict zero-CLI-arg check returning exit `64`, safe `FileNotFoundError` handling during mid-rotation stat, exact `sha256=ee6b87ca8b6dff81ba3096b2f483ce314ce9391b577cf7f98df972d5dbf9504b`). Added reproducible installer reference `scripts/guest/install_read_current_conn_helper.sh`.
+  - Installed root-owned `0755` `/usr/local/sbin/da005-read-zeek-conn` and `/etc/sudoers.d/da005-zeek-read` (`0440`, validated via `visudo -cf`: `da005 ALL=(root) NOPASSWD: /usr/local/sbin/da005-read-zeek-conn ""`). Kept `/opt/zeek/logs` strictly `2770 root:zeek` and kept `da005` outside group `zeek`.
+  - Verified on Ubuntu guest: `sudo -n /usr/local/sbin/da005-read-zeek-conn` returned `{"status":"ok", ...}` (zero `Permission denied`); passing any CLI argument (`/etc/shadow`) was refused (`rc=1`).
+- **Continuous pipeline & timing provenance**:
+  - `src/api/vmware_monitor.py`: `guest_source()` automatically uses `sudo -n /usr/local/sbin/da005-read-zeek-conn` when authorized via `sudo -n -l`, preserving checked-in fallback for unprivileged mock tests.
+  - `src/blue_team_ai/continuous_zeek.py`: Added `event_start_to_observed_ms`, `observed_to_issued_ms`, `inference_duration_ms`, `reviewed_total`, and `latency_summary` (`excludes_independent_attack_event_clock=True`) to evidence records and `Journal.view()`.
+- **Verification**: `.\.venv\Scripts\python.exe -m pytest -q tests/test_continuous_zeek.py tests/test_vmware_scoring_and_triage.py tests/test_vmware_api_sessions.py` -> `PASS` (`25 passed, 1 warning`).
+- **Next**: P3 (`G2` model optimization with causal 60s temporal-window features, class imbalance & external capture `8-1` + domain-shift comparison), then P4/P5 (`G5`/`G6`/`G7` UI upgrade & live continuous browser/Host-only telemetry E2E).

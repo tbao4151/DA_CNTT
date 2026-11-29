@@ -148,3 +148,104 @@ def test_api_monitor_scores_new_rows_and_stops(tmp_path, monkeypatch, threshold,
         assert client.post(url + "/stop", headers=operator).status_code == 200
         until(lambda r: r["session"]["status"] == "stopped")
         assert client.post(url + "/resume", headers=operator).status_code == 409
+
+
+def test_reader_refuses_cli_args_and_handles_missing_file_on_rotation(tmp_path, monkeypatch):
+    import subprocess
+    import sys
+
+    proc = subprocess.run(
+        [sys.executable, str(monitor.HELPER), "--unexpected"],
+        capture_output=True, text=True, check=False,
+    )
+    assert proc.returncode == 64
+
+    path = tmp_path / "conn.log"
+    header = _zeek_conn_log([])
+    path.write_bytes(header)
+    reader = Reader(path)
+    first = reader.poll(None)
+    assert first["status"] == "ok"
+    cursor = first["cursor"]
+    # Simulate open-handle rotation gap where current path disappears before reopen
+    monkeypatch.setattr(type(reader.path), "stat", lambda _self: (_ for _ in ()).throw(FileNotFoundError()))
+    assert reader.poll(cursor) == {"status": "source_missing"}
+    monkeypatch.undo()
+    reader.close()
+    # Once recreated, Reader resumes cleanly on the new file generation
+    path.unlink()
+    path.write_bytes(header)
+    new_reader = Reader(path)
+    try:
+        assert new_reader.poll(cursor)["generation_changed"] is True
+    finally:
+        new_reader.close()
+
+
+def test_api_monitor_resume_after_permission_denied_and_separated_timings(tmp_path, monkeypatch):
+    env = _synthetic_private_env(tmp_path, monkeypatch, threshold=0.000001)
+    path = tmp_path / "conn.log"
+    header = _zeek_conn_log([])
+    path.write_bytes(header)
+    monkeypatch.setattr(monitor.capture, "network_preflight", lambda *_a, **_kw: "fixture")
+
+    deny = {"value": True}
+
+    @asynccontextmanager
+    async def source(_profile):
+        reader = Reader(path)
+        async def poll(cursor):
+            if deny["value"]:
+                return {"status": "permission_denied"}
+            return reader.poll(cursor)
+        try:
+            yield poll
+        finally:
+            reader.close()
+
+    monkeypatch.setattr(monitor, "guest_source", source)
+    app = FastAPI()
+    app.include_router(monitor.create_monitor_router())
+    prefix = "/api/v1/vmware-monitor"
+    with TestClient(app, base_url="http://127.0.0.1:8000", client=("127.0.0.1", 40000)) as client:
+        operator = {"X-DA005-Operator": "1"}
+        sid = client.post(prefix, headers=operator).json()["session_id"]
+        deadline = time.monotonic() + 10
+        while time.monotonic() < deadline:
+            rep = client.get(f"{prefix}/{sid}/report").json()
+            if rep["session"]["status"] == "failed":
+                break
+            time.sleep(0.05)
+        assert rep["session"]["events"][-1]["stage"] == "sensor_permission_denied"
+
+        deny["value"] = False
+        resumed = client.post(f"{prefix}/{sid}/resume", headers=operator)
+        assert resumed.status_code == 202
+        # Wait until live reader attaches to current conn.log EOF before writing live flow
+        until_stage = time.monotonic() + 10
+        while time.monotonic() < until_stage:
+            rep = client.get(f"{prefix}/{sid}/report").json()
+            if rep["session"]["events"][-1]["stage"] == "monitoring":
+                break
+            time.sleep(0.05)
+        assert rep["session"]["events"][-1]["stage"] == "monitoring"
+        append(path, env["snapshot_raw"][len(header):].splitlines(keepends=True)[1])
+        deadline = time.monotonic() + 10
+        while time.monotonic() < deadline:
+            rep = client.get(f"{prefix}/{sid}/report").json()
+            if rep.get("scored") == 1:
+                break
+            time.sleep(0.05)
+        assert rep["scored"] == 1
+        rec = rep["records"][0]
+        assert rec["inference_duration_ms"] >= 0
+        assert rec["observed_to_issued_ms"] >= 0
+        assert rec["event_start_to_observed_ms"] >= 0
+        assert rep["latency_summary"]["excludes_independent_attack_event_clock"] is True
+        assert rep["reviewed_total"] == 0
+        assert client.post(f"{prefix}/{sid}/stop", headers=operator).status_code == 200
+        deadline = time.monotonic() + 10
+        while time.monotonic() < deadline:
+            if client.get(f"{prefix}/{sid}/report").json()["session"]["status"] == "stopped":
+                break
+            time.sleep(0.05)

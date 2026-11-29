@@ -4,8 +4,10 @@ import hashlib
 import json
 import re
 import sqlite3
+import statistics
 import time
 from contextlib import closing, contextmanager
+from datetime import datetime, timezone
 
 from .features import extract_zeek_features
 from .flow_identity import flow_identity
@@ -21,6 +23,13 @@ def digest(data):
 
 def encode(value):
     return json.dumps(value, sort_keys=True, separators=(",", ":"), allow_nan=False)
+
+
+def _event_start_ns(iso_utc: str) -> int:
+    parsed = datetime.fromisoformat(iso_utc)
+    if parsed.tzinfo is None:
+        parsed = parsed.replace(tzinfo=timezone.utc)
+    return int(parsed.timestamp() * 1_000_000_000)
 
 
 class Journal:
@@ -108,13 +117,19 @@ class Journal:
                     started = time.perf_counter_ns()
                     result, = score_zeek_research_rows(model, [features])
                     elapsed = time.perf_counter_ns() - started
+                    issued = time.time_ns()
+                    observed = int(packet["observed_ns"])
+                    event_ns = _event_start_ns(flow["event_time_utc"])
                     evidence = encode({**lineage, "uid": flow["uid"], "event_start": flow["event_time_utc"],
                                        "source_sha256": digest(source), "offset": offset,
-                                       "generation": after["generation"], "observed_ns": str(packet["observed_ns"]),
+                                       "generation": after["generation"], "observed_ns": str(observed),
                                        "processing_ns": str(received), "inference_duration_ns": elapsed,
-                                       "issued_ns": str(time.time_ns()), "score": result["attack_probability"],
+                                       "inference_duration_ms": round(elapsed / 1_000_000, 4),
+                                       "event_start_to_observed_ms": round(max(0, observed - event_ns) / 1_000_000, 3),
+                                       "observed_to_issued_ms": round(max(0, issued - observed) / 1_000_000, 3),
+                                       "issued_ns": str(issued), "score": result["attack_probability"],
                                        "correlation_group": digest(encode([flow["src_ip"], flow["dst_ip"],
-                                           packet["observed_ns"] // 60_000_000_000]).encode()),
+                                           observed // 60_000_000_000]).encode()),
                                        "candidate": result["predicted_attack"]})
                     db.execute("INSERT INTO records(uid,raw,evidence,sha,candidate) VALUES(?,?,?,?,?)",
                                (flow["uid"], source, evidence, digest(evidence.encode()), result["predicted_attack"]))
@@ -146,14 +161,27 @@ class Journal:
             cursor, lineage, changes, duplicates = db.execute(
                 "SELECT cursor,lineage,changes,duplicates FROM state").fetchone()
             total, alerts = db.execute("SELECT COUNT(*),COALESCE(SUM(candidate),0) FROM records").fetchone()
+            reviewed_total = db.execute("SELECT COUNT(*) FROM review").fetchone()[0]
             order = "DESC" if latest else "ASC"
             rows = db.execute(f"""SELECT r.*, v.reviewed_ns FROM records r LEFT JOIN review v USING(id)
                 WHERE r.id>? AND r.candidate>=? AND (?='' OR r.uid=?) ORDER BY r.id {order} LIMIT ?""",
                 (after_id, int(candidates), uid, uid, limit))
+            verified = [self.verify(row) for row in rows]
+            inf_vals = [float(r["inference_duration_ms"]) for r in verified if "inference_duration_ms" in r]
+            proc_vals = [float(r["observed_to_issued_ms"]) for r in verified if "observed_to_issued_ms" in r]
+            latency_summary = {
+                "sample_count": len(inf_vals),
+                "median_inference_ms": round(statistics.median(inf_vals), 4) if inf_vals else None,
+                "max_inference_ms": round(max(inf_vals), 4) if inf_vals else None,
+                "median_observed_to_issued_ms": round(statistics.median(proc_vals), 3) if proc_vals else None,
+                "excludes_independent_attack_event_clock": True,
+            }
             return {"cursor": json.loads(cursor) if cursor else None, "model": json.loads(lineage) if lineage else None,
                     "scored": total if lineage else None, "candidates": alerts if lineage else None,
+                    "reviewed_total": reviewed_total if lineage else None,
                     "generation_changes_possible_loss": changes, "duplicates": duplicates,
-                    "records": [self.verify(row) for row in rows]}
+                    "latency_summary": latency_summary,
+                    "records": verified}
 
     def review(self, index):
         with self.db() as db:
