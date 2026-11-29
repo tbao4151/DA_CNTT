@@ -18,6 +18,7 @@ from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, ConfigDict, StrictBool
 from triage_zeek_new_log import create_ui_candidate_case
 from blue_team_ai.new_log_review import MAX_NEW_LOG_REPORT_BYTES
+from blue_team_ai.research_alerts import MAX_RESEARCH_ALERT_BUNDLE_BYTES
 
 from . import vmware_capture as capture
 
@@ -79,6 +80,8 @@ class Sessions:
                 lease = self.lease()
                 if lease is not None:
                     with closing(lease):
+                        s["model_status"] = "not_run"
+                        s["model_reason"] = "Tiến trình thu thập đã dừng trước khi hoàn tất."
                         self.record(db, s, "failed", "interrupted", {"reason": "Tiến trình thu thập đã dừng."})
             return s
 
@@ -90,13 +93,16 @@ class Sessions:
             with self.db() as db:
                 old = self.fetch(db)
                 if old and old["status"] in ACTIVE:
+                    old["model_status"] = "not_run"
+                    old["model_reason"] = "Phiên trước bị gián đoạn trước khi hoàn tất."
                     self.record(db, old, "failed", "interrupted")
                 if old and time.time() - datetime.fromisoformat(old["started_at"]).timestamp() < 60:
                     raise HTTPException(429, "Mỗi phút chỉ được bắt đầu một phiên VMware.")
                 sid = uuid4().hex
                 s = {"session_id": sid, "source": SOURCE, "started_at": utc(), "finished_at": None,
-                     "events": [], "evidence": None, "model_status": "unvalidated", "scored": 0,
-                     "research_candidates": 0, "analyst_confirmed": 0}
+                     "events": [], "evidence": None, "model_status": "not_run",
+                     "model_reason": "Đang thu thập snapshot trước bước chấm điểm.",
+                     "scored": 0, "research_candidates": 0, "analyst_confirmed": 0}
                 self.record(db, s, "preflight", "start")
             threading.Thread(target=self.work, args=(sid, lease), name="da005-capture", daemon=False).start()
             return s
@@ -143,12 +149,39 @@ class Sessions:
                 state, details = "failed", {"reason": "Kiểm tra log, khóa phiên và quyền xuất snapshot trên máy chủ."}
             with self.db() as db:
                 s = self.fetch(db, sid)
-                if s["status"] == "stopping":
+                if s["status"] == "stopping" or state == "stopped":
                     state, details, evidence = "stopped", {}, None
-                s["evidence"] = evidence
-                if evidence and evidence.get("research"):
+                    s.update(
+                        model_status="not_run",
+                        model_reason="Phiên đã dừng trước khi hoàn tất chấm điểm.",
+                        scored=0, research_candidates=0, analyst_confirmed=0,
+                    )
+                elif state == "failed":
+                    s.update(
+                        model_status="not_run",
+                        model_reason="Phiên thất bại trước bước chấm điểm.",
+                        scored=0, research_candidates=0, analyst_confirmed=0,
+                    )
+                elif evidence and evidence.get("research"):
                     r = evidence["research"]
-                    s.update(model_status="research_only", scored=r["scored"], research_candidates=len(r["candidates"]))
+                    s.update(
+                        model_status="research_only", model_reason=None,
+                        scored=r["scored"], research_candidates=len(r["candidates"]),
+                        analyst_confirmed=0,
+                    )
+                elif evidence and evidence.get("model_status"):
+                    s.update(
+                        model_status=evidence["model_status"],
+                        model_reason=evidence.get("model_reason"),
+                        scored=0, research_candidates=0, analyst_confirmed=0,
+                    )
+                else:
+                    s.update(
+                        model_status="unvalidated",
+                        model_reason="Hồ sơ hiện tại chưa gắn model Zeek đã xác thực.",
+                        scored=0, research_candidates=0, analyst_confirmed=0,
+                    )
+                s["evidence"] = evidence
                 self.record(db, s, state, state, details)
 
     def report(self, sid):
@@ -162,7 +195,13 @@ class Sessions:
                 if len(raw) != evidence["bytes"]:
                     raise ValueError
                 if evidence.get("research"):
-                    self.checked_file(sid, "predictions.json", evidence["research"]["report_sha256"], MAX_NEW_LOG_REPORT_BYTES)
+                    research = evidence["research"]
+                    self.checked_file(sid, "predictions.json", research["report_sha256"], MAX_NEW_LOG_REPORT_BYTES)
+                    if research.get("bundle_sha256"):
+                        self.checked_file(
+                            sid, "research-alerts.json", research["bundle_sha256"],
+                            MAX_RESEARCH_ALERT_BUNDLE_BYTES,
+                        )
             except (ValueError, OSError) as exc:
                 raise HTTPException(409, "Snapshot đã mất hoặc SHA-256 thay đổi.") from exc
         return s
@@ -180,13 +219,25 @@ class Sessions:
     def triage(self, sid, index, consent):
         if not all((consent.analyst_confirmed, consent.authorized, consent.new_capture)):
             raise HTTPException(422, "Cần xác nhận nguồn, phân hoạch và việc mở hồ sơ.")
+        if type(index) is not int or not 0 <= index < 500:
+            raise HTTPException(422, "Chỉ được mở hồ sơ cho dòng đầu tiên trong phạm vi 0..499.")
         s = self.report(sid)
+        if s.get("status") != "completed" or s.get("model_status") != "research_only":
+            raise HTTPException(409, "Phiên chưa hoàn tất chấm điểm nghiên cứu hợp lệ.")
         e = s.get("evidence") or {}
         research = e.get("research") or {}
-        if not any(row["index"] == index for row in research.get("candidates", [])):
+        cand = next((row for row in research.get("candidates", []) if row["index"] == index), None)
+        if cand is None:
             raise HTTPException(409, "Flow không nằm trong danh sách ứng viên của phiên.")
         try:
             profile = capture.configuration()
+            bundle_kwargs = {}
+            if research.get("bundle_sha256") and cand.get("alert_ref"):
+                bundle_kwargs = {
+                    "research_alert_bundle_path": self.root / sid / "research-alerts.json",
+                    "expected_research_alert_bundle_sha256": research["bundle_sha256"],
+                    "research_alert_ref": cand["alert_ref"],
+                }
             case = create_ui_candidate_case(
                 db_path=self.root / "review-cases.sqlite3", model_path=profile["model_path"],
                 manifest_path=Path(os.environ["DA005_ZEEK_MANIFEST"]), expected_manifest_sha256=research["manifest_sha256"],
@@ -195,13 +246,25 @@ class Sessions:
                 expected_log_sha256=e["sha256"], expected_model_sha256=research["model_sha256"],
                 lab_cidrs=[profile["cidr"]], record_index=index, analyst_confirmed=True,
                 operator_confirmed_authorized=True, operator_confirmed_new_capture=True,
+                **bundle_kwargs,
             )
         except (TypeError, ValueError, KeyError, RuntimeError, OSError, sqlite3.Error) as exc:
             raise HTTPException(409, "Không thể xác minh chứng cứ hoặc lưu hồ sơ SOC.") from exc
         with self.db() as db:
             s = self.fetch(db, sid)
-            if not any(e["stage"] == "triage" and e["details"]["case_id"] == case for e in s["events"]):
-                self.record(db, s, s["status"], "triage", {"case_id": case, "index": index, "verdict": "Unclassified"})
+            if not any(
+                ev["stage"] == "triage"
+                and (ev["details"].get("case_id") == case or ev["details"].get("index") == index)
+                for ev in s["events"]
+            ):
+                s["events"].append({
+                    "seq": len(s["events"]) + 1, "session_id": s["session_id"],
+                    "source": SOURCE, "utc": utc(), "stage": "triage",
+                    "details": {"case_id": case, "index": index, "uid": cand["uid"], "verdict": "Unclassified"},
+                })
+            s["analyst_confirmed"] = sum(1 for ev in s["events"] if ev["stage"] == "triage")
+            db.execute("INSERT INTO sessions VALUES (?,?) ON CONFLICT(id) DO UPDATE SET snapshot=excluded.snapshot",
+                       (s["session_id"], json.dumps(s, allow_nan=False)))
             return s
 
 

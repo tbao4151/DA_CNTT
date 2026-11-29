@@ -21,3 +21,14 @@ Previous checkpoint: `aa652ce`. Run `.\.venv\Scripts\python.exe scripts/start_vm
   - `npm.cmd run typecheck` in `frontend/` -> exit 0.
   - Full `tests/` regression & browser live verification: `NOT_RUN` at this checkpoint (scheduled in P1–P3).
 - Next steps (WIP): complete P1 conditional Zeek scoring failure boundaries + triage deduplication/idempotency + unit tests, P2 UI provenance & non-zero-fake KPIs, and P3 Windows suite fixes + full regression + localhost/VMware browser verification.
+
+## Antigravity · Increment 1 (P1 completed: conditional Zeek scoring, failure boundaries & SOC triage)
+
+- Base checkpoint: `4cdd7f2`.
+- Updated `src/api/vmware_research.py`, `src/api/vmware_capture.py`, `src/api/vmware_sessions.py`, and `scripts/start_vmware_demo.py`:
+  - Classified conditional Zeek scoring failures explicitly (`missing_model`, `hash_mismatch`, `schema_mismatch`, `invalid_model`, `library_error`, `scoring_refused`, `unvalidated`, `not_run`) with sanitized `model_reason` while preserving the verified Zeek snapshot and UID correlation when scoring is unavailable or refused.
+  - Emitted verified `predictions.json` + `research-alerts.json` (with `alert_ref` and `bundle_sha256`), preserved cooperative STOP cancellation during scoring without leaving partial files, checked evidence digests on `/report` and `/case`, kept analyst confirmation strictly manual (`Unclassified`), and updated `analyst_confirmed` idempotently.
+  - Checked `E:\DA005_Private\zeek-experiment` metadata: only 16 labeled flows in `reviewed-scan-001` (`independent_ground_truth_verified=False`, 4 normal / 12 scan) plus unreviewed `staging-normal-001` (2) and `staging-scan-001` (18), which does not satisfy the 3-split host-disjoint TRAIN/VALIDATION/TEST contract (`build_labeled_lab_dataset`). No synthetic labels were fabricated as real ground truth; scientific evaluation awaits real multi-host labeled splits.
+- Verification after Increment 1 edits:
+  - `.\.venv\Scripts\python.exe -m pytest -q tests/test_vmware_api_sessions.py tests/test_vmware_scoring_and_triage.py tests/test_zeek_new_log_ui_partition.py tests/test_zeek_new_log_triage.py` -> exit 0 (55 passed, synthetic fixtures).
+- Next steps: Increment 2 (P2 UI provenance, model status display, non-zero-fake KPIs, and JSON report viewer on `/vmware-session`) and Increment 3 (P3 Windows suite fixes, full `tests/` regression, and browser/VMware verification).

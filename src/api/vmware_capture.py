@@ -99,10 +99,14 @@ def collect(directory, publish, stopped):
     with profiles._exclusive_session_lock(Path(profile["output_dir"])):
         if cancelled():
             raise stepwise.stimulus.OperatorStopRequested()
+        prepared = None
+        research_error = None
         try:
             prepared = vmware_research.prepare(profile)
-        except (ValueError, OSError) as exc:
-            raise CaptureFailure("Mô hình hoặc dữ liệu phân hoạch không khớp SHA-256 và hợp đồng Zeek.") from exc
+        except vmware_research.ResearchFailure as exc:
+            research_error = exc
+        except ImportError as exc:
+            research_error = vmware_research.classify_failure(exc)
         version = network_preflight(profile)
         proposal = choose_scenario([], strategy="ucb1", seed=42)
         publish("starting", "guest", {"zeek_version": version, "scenario": "connection_shift",
@@ -134,11 +138,42 @@ def collect(directory, publish, stopped):
         rows = [extract_zeek_features(flow) for flow in parse_zeek_conn_log(raw) if flow["uid"] in uids]
         if not rows or len(rows) != len(uids):
             raise CaptureFailure("Không đối chiếu đủ UID của phiên.")
+        if cancelled():
+            raise stepwise.stimulus.OperatorStopRequested()
+
         research = None
-        if prepared is not None:
+        if profile["model_path"] is None:
+            model_status = "unvalidated"
+            model_reason = "Hồ sơ vận hành chưa gắn model Zeek riêng đã xác thực; chỉ thu thập telemetry."
+        elif research_error is not None:
+            model_status = research_error.status
+            model_reason = research_error.reason
+            publish("running", "research", {"stage_status": "skipped", "reason": model_reason})
+        else:
             publish("running", "research", {"stage_status": "running"})
-            research = vmware_research.score(prepared, profile, raw, digest, uids, directory)
+            try:
+                research = vmware_research.score(
+                    prepared, profile, raw, digest, uids, directory, stopped=cancelled,
+                )
+            except vmware_research.ResearchFailure as exc:
+                model_status = exc.status
+                model_reason = exc.reason
+                publish("running", "research", {"stage_status": "skipped", "reason": model_reason})
+            except ImportError as exc:
+                failure = vmware_research.classify_failure(exc)
+                model_status = failure.status
+                model_reason = failure.reason
+                publish("running", "research", {"stage_status": "skipped", "reason": model_reason})
+            else:
+                model_status = "research_only"
+                model_reason = None
+                publish("running", "research", {
+                    "stage_status": "completed",
+                    "scored_flows": research["scored"],
+                    "research_candidate_count": len(research["candidates"]),
+                })
         return {"file": log.name, "sha256": digest, "bytes": len(raw), "research": research,
+                "model_status": model_status, "model_reason": model_reason,
                 "snapshot_flows": result["captured_log_flow_count"], "linked_flows": len(rows),
                 "feature_contract": "Zeek v1", "features_per_flow": len(rows[0]),
                 "source": "guest_zeek_snapshot", "zeek_version": version}

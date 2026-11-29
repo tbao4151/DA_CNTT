@@ -112,3 +112,5 @@ def test_local_authority_and_sse_report_contract(tmp_path, monkeypatch):
         report = client.get(f"{url}/{sid}/report").json()
         assert report == client.get(url + "/current").json()
         assert report["status"] == "completed" and report["scored"] == 0
+        assert report["model_status"] == "unvalidated"
+        assert report["analyst_confirmed"] == 0
