@@ -127,3 +127,22 @@ Previous checkpoint: `aa652ce`. Run `.\.venv\Scripts\python.exe scripts/start_vm
   - `.\.venv\Scripts\python.exe -m pytest -q tests/test_vmware_scoring_and_triage.py tests/test_vmware_api_sessions.py tests/test_zeek_new_log_ui_soc.py tests/test_red_blue_offline_handoff.py` -> exit 0 (`47 passed`).
   - Frontend (`frontend/`): `npm.cmd run typecheck` -> exit 0; `npm.cmd run lint` -> exit 0; `npm.cmd run build` -> exit 0 (11 routes compiled).
 - Next steps (Increment V3-4): run full `pytest -q tests`, run headless Chrome Playwright E2E across all routes including offline positive candidate -> manual `Unclassified` SOC case on `/new-log-review` and live VMware capture + STOP with pinned IoT-23 research model on `/vmware-session`, inspect GitHub Actions CI runs, and finalize `docs/V3_ACCEPTANCE_AND_RUNBOOK_20261129.md`.
+
+## V3-4 · Master Plan v1.1 · 2026-11-29
+
+Base `61997691b3afc01f9f6b97710c77f9b1c4522786`. Windows regression `.\.venv\Scripts\python.exe -m pytest -q tests` returned 0 with 2269 passed, 16 skipped, 3 warnings in 310.00 s. Next.js typecheck, lint and production build returned 0. GitHub Actions runs 46224699374 (Python) and 46224699481 (frontend) succeeded on technical base `caf1e41`. No run returned for documentation SHA `6199769`.
+
+Headless Chrome with fresh private session storage exercised the production UI on both loopback servers. Six other page routes returned HTTP 200. The offline fixture on /new-log-review verified one candidate and created an Unclassified case in a separate database. The live benign VMware session completed with Zeek 8.0.11, 5 snapshot flows, 2 linked and 2 linked candidates at threshold 0.40. One Unclassified triage persisted after reload. Verified report source digest 5949be22bc54f0808edc4784c998c9bbe7f74e12d26549a7c22caa778afabadd. Second browser START/STOP returned stopped with null evidence. No browser page exceptions in either exercise. Session took 132797.4 ms including a configured 125 s wait. The legacy inference_ms of 820.26 ms includes exclusion checks, batch scoring and bundle reverification. Pure model time and event-to-alert latency were not measured.
+
+The original private IoT-23 profile had a misplaced STOP path. A separate private copy with canonical marker in the original lock directory passed profile, SSH/clock, scope, manifest, corpus and JSON model verification. Windows script execution policy blocked the PowerShell wrapper. Used its Python and npm entry points directly. Wrapper now quotes paths and starts background processes hidden; syntax checked only. See [acceptance runbook](V3_ACCEPTANCE_AND_RUNBOOK_20261129.md).
+
+| Gate | Status on base | Evidence and next condition |
+|---|---|---|
+| G0 | PARTIAL | v1.1 scope, sources and RQs recorded; team sign-off pending. |
+| G1 | PARTIAL | Pinned six-capture manifest and audit; complete cleaning and endpoint-overlap accounting. |
+| G2 | PARTIAL | IoT-23 regression and port ablation; pre-specified additional transfer comparison in runbook. |
+| G3 | BLOCKED on guest | Snapshot export works. Direct unprivileged open of the fixed current conn.log after export returned permission denied. Implement and test incremental reader independently. |
+| G4 | PARTIAL | Pinned research-only VMware snapshot scores; verify independent scoring and persistence on new records. |
+| G5 | PARTIAL | Browser case, reload and digest-checked snapshot report verified. Continuous-mode workflow pending. |
+| G6 | BLOCKED | PENDING_STUDENT_EVIDENCE. Independent operator security sessions, adjudication and event times required. |
+| G7 | PARTIAL | Local regression/build/browser verified for snapshot; continuous-mode regression and final demo pending. |

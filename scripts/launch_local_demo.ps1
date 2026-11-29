@@ -89,6 +89,6 @@ if ($CheckOnly) {
     exit 0
 }
 
-Start-Process -FilePath $PythonExe -ArgumentList $backendArgs -WorkingDirectory $RepoRoot | Out-Null
-Start-Process -FilePath "npm.cmd" -ArgumentList @("run", "start", "--", "--hostname", "127.0.0.1", "--port", "3000") -WorkingDirectory $FrontendDir | Out-Null
+Start-Process -WindowStyle Hidden -FilePath $PythonExe -ArgumentList ($backendArgs | ForEach-Object { '"' + $_ + '"' }) -WorkingDirectory $RepoRoot | Out-Null
+Start-Process -WindowStyle Hidden -FilePath "npm.cmd" -ArgumentList @("run", "start", "--", "--hostname", "127.0.0.1", "--port", "3000") -WorkingDirectory $FrontendDir | Out-Null
 Write-Host "Started DA005 backend (http://127.0.0.1:8000) and frontend (http://127.0.0.1:3000/vmware-session)."
