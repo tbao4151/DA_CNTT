@@ -140,9 +140,9 @@ def convert_iot23_labeled_conn_log(
             continue
         if line.startswith("#fields\t") or line.startswith("#fields "):
             tokens = line.split()[1:]
-            if len(tokens) < 23 or tuple(tokens[:21]) != EXPECTED_ZEEK_FIELDS:
+            if len(tokens) != 23 or tuple(tokens[:21]) != EXPECTED_ZEEK_FIELDS:
                 raise ValueError("Unexpected IoT-23 #fields header")
-            if tokens[21] != "label" or tokens[22] != "detailed-label":
+            if tokens[21] != "label" or tokens[22] not in ("detailed-label", "det_label"):
                 raise ValueError("Missing label/detailed-label columns in IoT-23 #fields")
             out_lines.append("#fields\t" + "\t".join(tokens[:21]))
             seen_fields = True
