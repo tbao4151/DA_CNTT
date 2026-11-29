@@ -533,3 +533,25 @@ G6 technical calibration PASS. The existing v1 service passed the Python launche
   - Prior-agent V9 logs preserved in local operator directory (not re-run unless edited in V9-2): `typecheck`, `lint`, `next build` (`11/11` routes) `PASS`, and `80 passed, 1 warning in 28.27s` targeted pytest.
 - **Gate status**: `G0`/`G1`/`G2`/`G7` `PARTIAL`; `G3`/`G4`/`G5` `PASS`; `G6` `PENDING_STUDENT_EVIDENCE` (keep `v1` default, `v2` experimental opt-in).
 - **Next**: Increment V9-2 (`VMwareMonitor.tsx` session-wide latency aggregation across multi-page exports + `correlation_group` chip filter, extended browser smoke regression, frontend typecheck/lint/build + live verification).
+
+## V9-2 · Multi-page export latency aggregation & correlation-group SOC filter (`809839c`)
+
+- **Base commit**: `809839c5951d91c985e897a12257335b7e515e33` on branch `codex/da005-integrated-20261129` (Master Plan `v1.2`).
+- **Changes**:
+  - `frontend/src/components/VMwareMonitor.tsx`:
+    - Added `computeMedian` + `summarizeExportLatency(records)` and wired `latency_summary: summarizeExportLatency(records)` into `download()`, ensuring exported reports spanning multiple `50`-record pages aggregate `sample_count`, `median_inference_ms`, `max_inference_ms`, and `median_observed_to_issued_ms` across all exported session records rather than only the final fetched page (`excludes_independent_attack_event_clock: true` preserved).
+    - Added derived `correlation_group` candidate chip bar (`Cụm tương quan`) with 8-hex group prefix, candidate count, max score, active toggle (`aria-pressed`), and `Tất cả cụm` reset so SOC operators can isolate correlated candidate bursts without altering scores or manual verdicts.
+  - `frontend/scripts/monitor-controls-smoke.mjs`:
+    - Preserved all V9-1 assertions and added a `55`-record multi-page export + `correlation_group` chip filter Playwright browser test (`MONITOR_URL` configurable, default `http://127.0.0.1:3000/vmware-session`).
+- **Verification**:
+  - `npm.cmd run typecheck` (`tsc --noEmit`) -> `PASS` (`exit 0`).
+  - `npm.cmd run lint` (`next lint`) -> `PASS` (`No ESLint warnings or errors`).
+  - `npm.cmd run build` (`next build`) -> `PASS` (`11/11` routes compiled).
+  - `node scripts/monitor-controls-smoke.mjs` against freshly built `next start` on `http://127.0.0.1:3000/vmware-session` -> `PASS`:
+    - `PASS: STOP despite report failure, degraded/zero-candidate indicators, full-page export`
+    - `PASS: multi-page session latency aggregation & correlation-group chip filter`
+  - Confirmed private V9 SQLite journal SHA-256 unchanged (`a69d170867615e9426971ada878ef8b4c8c336a0805cd4b84ed0b144896c4b22`).
+- **Remaining tasks before 04/12/2026**:
+  1. Obtain formal team & advisor sign-off on Master Plan `v1.2` scope and acceptance thresholds (`G0`).
+  2. Execute isolated Host-only G6 benign + authorized security sessions with external operator UTC timestamps, run `export-blinded`, complete 2-human blind annotation & adjudication, and execute `evaluate-session --compare-models` (`G1`/`G2`/`G6`).
+  3. Finalize draft slides, poster, filtered evidence figures, and defense thesis report (`G7`).

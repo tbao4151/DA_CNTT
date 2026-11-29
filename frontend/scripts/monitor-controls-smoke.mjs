@@ -4,6 +4,7 @@ import { readFile } from "node:fs/promises";
 import { chromium } from "playwright-core";
 
 const browser = await chromium.launch({ channel: "chrome", executablePath: process.env.CHROME_PATH });
+const baseUrl = process.env.MONITOR_URL || "http://127.0.0.1:3000/vmware-session";
 try {
   const page = await browser.newPage();
   const session = { session_id: "1".repeat(32), status: "running", events: [{ stage: "monitoring" }] };
@@ -40,7 +41,7 @@ try {
     }
     return route.fulfill({ json: null });
   });
-  await page.goto("http://127.0.0.1:3000/vmware-session");
+  await page.goto(baseUrl);
   const panel = page.getByRole("heading", { name: "Giám sát liên tục · Zeek conn.log" }).locator("xpath=ancestor::section[1]");
   await panel.getByText("FastAPI · HTTP 409", { exact: true }).waitFor();
   const stop = panel.getByRole("button", { name: "Dừng giám sát", exact: true });
@@ -58,6 +59,84 @@ try {
   assert.equal(exported.latency_summary.sample_count, 50);
   assert.equal(emptyExportPages, 0);
   console.log("PASS: STOP despite report failure, degraded/zero-candidate indicators, full-page export");
+
+  // Second test: multi-page export (55 records across 2 pages) aggregates latency session-wide, and correlation_group chips filter records.
+  const page2 = await browser.newPage();
+  const session2 = { session_id: "2".repeat(32), status: "stopped", events: [{ stage: "monitoring" }, { stage: "stopped" }] };
+  const grpA = "aaaa1111" + "0".repeat(56);
+  const grpB = "bbbb2222" + "0".repeat(56);
+  const records55 = Array.from({ length: 55 }, (_, i) => ({
+    id: i + 1,
+    uid: "multi-" + (i + 1),
+    score: i < 2 ? 0.85 : i === 2 ? 0.65 : 0.05,
+    candidate: i < 3,
+    verdict: null,
+    event_start: "fixture",
+    inference_duration_ns: i < 50 ? 10_000 : 500_000,
+    inference_duration_ms: i < 50 ? 0.01 : 0.5,
+    observed_to_issued_ms: i < 50 ? 10 : 40,
+    correlation_group: i < 2 ? grpA : i === 2 ? grpB : grpB,
+    sha256: "3".repeat(64),
+    source_sha256: "4".repeat(64),
+  }));
+  await page2.route("**/api/v1/**", async route => {
+    const url = new URL(route.request().url());
+    const path = url.pathname;
+    if (path === "/api/v1/vmware-monitor/current") return route.fulfill({ json: session2 });
+    if (path === "/api/v1/vmware-monitor/sensor-health") {
+      return route.fulfill({ json: { health_status: "healthy", zeek_running: true, zeek_version: "8.0.11", reader_authorized: true, clock_skew_s: 0.1, ignore_checksums_enabled: true, tx_checksumming_on: false, blockers: [], warnings: [], ignore_checksums_tradeoff: "" } });
+    }
+    if (path === "/api/v1/vmware-monitor/" + session2.session_id + "/report") {
+      if (url.searchParams.get("latest") === "true") {
+        const latestRows = records55.slice(-5);
+        return route.fulfill({
+          json: {
+            session: session2, scored: 55, candidates: 3, duplicates: 0,
+            records: [records55[0], records55[1], records55[2], ...latestRows.slice(0, 2)],
+            model: null,
+            latency_summary: { sample_count: 5, median_inference_ms: 0.5, max_inference_ms: 0.5, median_observed_to_issued_ms: 40, excludes_independent_attack_event_clock: true },
+          },
+        });
+      }
+      const after = Number(url.searchParams.get("after_id") || 0);
+      const rows = records55.filter(r => r.id > after).slice(0, 50);
+      const inf = rows.map(r => r.inference_duration_ms).sort((a, b) => a - b);
+      const mid = Math.floor(inf.length / 2);
+      const medInf = inf.length ? (inf.length % 2 ? inf[mid] : (inf[mid - 1] + inf[mid]) / 2) : null;
+      return route.fulfill({
+        json: {
+          session: session2, scored: 55, candidates: 3, duplicates: 0, records: rows, model: null,
+          latency_summary: {
+            sample_count: rows.length,
+            median_inference_ms: medInf,
+            max_inference_ms: inf.length ? Math.max(...inf) : null,
+            median_observed_to_issued_ms: rows.length ? rows[0].observed_to_issued_ms : null,
+            excludes_independent_attack_event_clock: true,
+          },
+        },
+      });
+    }
+    return route.fulfill({ json: null });
+  });
+  await page2.goto(baseUrl);
+  const panel2 = page2.getByRole("heading", { name: "Giám sát liên tục · Zeek conn.log" }).locator("xpath=ancestor::section[1]");
+  await panel2.getByText(/Flow đã chấm 55/).waitFor();
+  const [download2] = await Promise.all([
+    page2.waitForEvent("download"),
+    panel2.getByRole("button", { name: "Tải báo cáo giám sát" }).click(),
+  ]);
+  const exported2 = JSON.parse(await readFile(await download2.path(), "utf8"));
+  assert.equal(exported2.records.length, 55);
+  assert.equal(exported2.latency_summary.sample_count, 55);
+  assert.equal(exported2.latency_summary.median_inference_ms, 0.01);
+  assert.equal(exported2.latency_summary.max_inference_ms, 0.5);
+  assert.equal(exported2.latency_summary.median_observed_to_issued_ms, 10);
+  await panel2.getByRole("button", { name: /aaaa1111 · 2 · max 0\.85/ }).click();
+  await panel2.getByText("multi-1 · fixture").waitFor();
+  assert.equal(await panel2.getByText("multi-3 · fixture").count(), 0);
+  await panel2.getByRole("button", { name: "Tất cả cụm" }).click();
+  await panel2.getByText("multi-3 · fixture").waitFor();
+  console.log("PASS: multi-page session latency aggregation & correlation-group chip filter");
 } finally {
   await browser.close();
 }

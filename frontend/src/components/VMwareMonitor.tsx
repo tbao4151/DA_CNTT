@@ -76,6 +76,31 @@ const stages: Record<string, string> = {
   scoring_refused: "Từ chối chấm điểm", library_error: "Thư viện suy luận không khả dụng",
 };
 
+function computeMedian(values: number[]): number | null {
+  if (values.length === 0) return null;
+  const sorted = [...values].sort((a, b) => a - b);
+  const mid = Math.floor(sorted.length / 2);
+  return sorted.length % 2 === 1 ? sorted[mid] : (sorted[mid - 1] + sorted[mid]) / 2;
+}
+
+function summarizeExportLatency(records: Evidence[]): LatencySummary {
+  const infVals = records
+    .map(r => r.inference_duration_ms ?? r.inference_duration_ns / 1e6)
+    .filter((v): v is number => typeof v === "number" && Number.isFinite(v));
+  const procVals = records
+    .map(r => r.observed_to_issued_ms)
+    .filter((v): v is number => typeof v === "number" && Number.isFinite(v));
+  const medInf = computeMedian(infVals);
+  const medProc = computeMedian(procVals);
+  return {
+    sample_count: infVals.length,
+    median_inference_ms: medInf === null ? null : Number(medInf.toFixed(4)),
+    max_inference_ms: infVals.length === 0 ? null : Number(Math.max(...infVals).toFixed(4)),
+    median_observed_to_issued_ms: medProc === null ? null : Number(medProc.toFixed(3)),
+    excludes_independent_attack_event_clock: true,
+  };
+}
+
 async function request<T>(path: string, method = "GET"): Promise<T> {
   const res = await fetch(base + path, {method, cache: "no-store", signal: AbortSignal.timeout(10000),
     headers: method === "POST" ? {"X-DA005-Operator": "1"} : {}});
@@ -93,6 +118,7 @@ export function VMwareMonitor() {
   const [onlyCandidates, filter] = useState(false);
   const [uid, setUid] = useState("");
   const [search, setSearch] = useState("");
+  const [groupFilter, setGroupFilter] = useState("");
   const [sensor, setSensor] = useState<SensorHealth | null>(null);
   const [sensorBusy, setSensorBusy] = useState(false);
   const [sensorError, setSensorError] = useState("");
@@ -164,6 +190,24 @@ export function VMwareMonitor() {
     {n: 8, label: "STOP", done: session?.status === "stopped"},
     {n: 9, label: "Sẵn sàng xuất", done: session?.status === "stopped" && !!report},
   ];
+  const groupMap = new Map<string, {group: string; count: number; maxScore: number}>();
+  for (const r of report?.records ?? []) {
+    if (!r.candidate || !r.correlation_group) continue;
+    const cur = groupMap.get(r.correlation_group);
+    if (cur) {
+      cur.count += 1;
+      cur.maxScore = Math.max(cur.maxScore, r.score);
+    } else {
+      groupMap.set(r.correlation_group, {group: r.correlation_group, count: 1, maxScore: r.score});
+    }
+  }
+  const correlationGroups = [...groupMap.values()].sort(
+    (a, b) => b.count - a.count || b.maxScore - a.maxScore || a.group.localeCompare(b.group)
+  );
+  const activeGroupFilter = groupMap.has(groupFilter) ? groupFilter : "";
+  const visibleRecords = activeGroupFilter
+    ? (report?.records ?? []).filter(r => r.correlation_group === activeGroupFilter)
+    : (report?.records ?? []);
   const sensorTone = sensor?.health_status === "healthy"
     ? "border-emerald-700/60 bg-emerald-950/30 text-emerald-200"
     : sensor?.health_status === "degraded"
@@ -195,9 +239,10 @@ export function VMwareMonitor() {
         index = records.at(-1)?.id ?? 0;
       } while (page.records.length > 0 && records.length < expected);
       if (records.length !== expected) throw new Error("Số bản ghi không khớp báo cáo.");
-      // These two API summaries describe the last fetched page. Counts describe the session.
+      // Recompute session-wide latency across all paginated pages; telemetry_health reflects the latest fetched page.
+      const latency_summary = summarizeExportLatency(records);
       const page_summary_range = {after_id: pageAfter, through_id: index, count: page.records.length};
-      const url = URL.createObjectURL(new Blob([JSON.stringify({...page, records, page_summary_range}, null, 2)], {type: "application/json"}));
+      const url = URL.createObjectURL(new Blob([JSON.stringify({...page, latency_summary, records, page_summary_range}, null, 2)], {type: "application/json"}));
       const link = document.createElement("a");
       link.href = url; link.download = "zeek-monitor-" + session?.session_id + ".json"; link.click();
       setTimeout(() => URL.revokeObjectURL(url), 1000);
@@ -275,7 +320,35 @@ export function VMwareMonitor() {
         <button className={button}>Tìm UID</button>
         <label><input type="checkbox" checked={onlyCandidates} onChange={e => filter(e.target.checked)}/> Chỉ ứng viên</label>
       </form>
-      {report.records.map(r => {
+      {correlationGroups.length > 0 && (
+        <div className="flex flex-wrap items-center gap-1.5 text-xs" role="group" aria-label="Lọc theo cụm tương quan">
+          <span className="text-slate-400">Cụm tương quan:</span>
+          {correlationGroups.map(g => {
+            const selected = activeGroupFilter === g.group;
+            return (
+              <button
+                key={g.group}
+                type="button"
+                aria-pressed={selected}
+                onClick={() => setGroupFilter(cur => (cur === g.group ? "" : g.group))}
+                className={`rounded border px-2 py-0.5 font-mono ${selected ? "border-cyan-500 bg-cyan-950/60 text-cyan-200" : "border-slate-700 bg-slate-950/60 text-slate-300"}`}
+              >
+                {g.group.slice(0, 8)} · {g.count} · max {g.maxScore.toFixed(2)}
+              </button>
+            );
+          })}
+          {activeGroupFilter && (
+            <button
+              type="button"
+              onClick={() => setGroupFilter("")}
+              className="rounded border border-slate-700 px-2 py-0.5 text-slate-300"
+            >
+              Tất cả cụm
+            </button>
+          )}
+        </div>
+      )}
+      {visibleRecords.map(r => {
         const infMs = r.inference_duration_ms ?? (r.inference_duration_ns / 1e6);
         return <div key={r.id} className="space-y-1 border-t border-slate-800 pt-2">
           <div className="flex flex-wrap items-center gap-2">
