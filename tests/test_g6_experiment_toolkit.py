@@ -312,6 +312,70 @@ def test_g6_full_blinded_adjudication_and_separated_detection_latency(tmp_path: 
     assert json.loads(eval_res.stdout)["status"] == "evaluation_complete"
     assert json.loads(cli_report.read_text(encoding="utf-8"))["metrics"]["recall"] == 1.0
 
+    # Matching UIDs alone cannot bind adjudication to the journal's flow evidence.
+    wrong_source = json.dumps({**final_doc, "source_sha256": "0" * 64}).encode()
+    with pytest.raises(ValueError, match="different blinded source"):
+        evaluate_continuous_journal_against_ground_truth(
+            live_journal.path, wrong_source, expected_labels_sha256=hashlib.sha256(wrong_source).hexdigest(),
+        )
+    with pytest.raises(FileExistsError):
+        export_blinded_journal_annotations(live_journal.path, exp_dir)
+    assert (exp_dir / "annotator_b.json").read_bytes() == b_bytes
+
+    def evaluate_protocol(document):
+        content = json.dumps(document).encode()
+        return evaluate_continuous_journal_against_ground_truth(
+            live_journal.path, final_bytes, expected_labels_sha256=final_sha,
+            protocol_bytes=content, expected_protocol_sha256=hashlib.sha256(content).hexdigest(),
+        )
+
+    bad_clock = {**proto["clock_sync"], "guest_utc": "2026-11-29T10:00:05Z"}
+    timing = evaluate_protocol({**proto, "clock_sync": bad_clock})["timing_breakdown_ms"]
+    assert timing["detection_latency_status"] == "NOT_MEASURED_CLOCK_SKEW"
+    assert timing["event_to_first_linked_alert_ms"] is None
+    duplicate_link = {**proto["independent_events"][0], "event_id": "second-event"}
+    ambiguous = evaluate_protocol({**proto, "independent_events": [*proto["independent_events"], duplicate_link]})
+    assert ambiguous["independent_event_count"] == 2
+    assert ambiguous["timing_breakdown_ms"]["linked_independent_events"] == 0
+    assert ev["timing_breakdown_ms"]["event_to_first_linked_alert_ms"]["count"] == 1
+
+    # Synthetic stopped-session metadata exercises the V8 sealed assessment path.
+    import shutil
+    import sqlite3
+    from g6_experiment_toolkit import main as toolkit
+    prep_dir = tmp_path / "protocol"
+    toolkit(["init-session", "--session-dir", str(prep_dir), "--session-id", "synthetic-seal",
+             "--purpose", "acceptance", "--experiment-type", "authorized_security_experiment",
+             "--operator-id", "fixture", "--authorized-cidr", profile["cidr"],
+             "--host-utc", event_start_iso, "--guest-utc", event_start_iso])
+    monitor = tmp_path / "continuous" / "synthetic-monitor"
+    monitor.mkdir(parents=True)
+    cloned = monitor / "records.sqlite3"
+    shutil.copyfile(live_journal.path, cloned)
+    with sqlite3.connect(monitor.parent / "sessions.sqlite3") as db:
+        db.execute("CREATE TABLE sessions (id TEXT PRIMARY KEY, snapshot TEXT)")
+        snapshot = dict(session_id=monitor.name, source="guest_zeek_incremental", status="stopped",
+                        started_at=event_start_iso, finished_at=event_end_iso)
+        db.execute("INSERT INTO sessions VALUES (?, ?)", (monitor.name, json.dumps(snapshot)))
+    events_path = prep_dir / "events.json"
+    events_path.write_text(json.dumps(proto["independent_events"]))
+    def file_sha(path):
+        return hashlib.sha256(path.read_bytes()).hexdigest()
+    pre = prep_dir / "session_protocol.json"
+    seal = prep_dir / "sealed.json"
+    toolkit(["seal-session", "--protocol", str(pre), "--expected-protocol-sha256", file_sha(pre),
+             "--journal", str(cloned), "--events-json", str(events_path), "--output", str(seal)])
+    sealed_report = prep_dir / "report.json"
+    toolkit(["evaluate-session", "--journal", str(cloned), "--protocol", str(seal),
+             "--expected-protocol-sha256", file_sha(seal), "--final-labels", str(exp_dir / "final_labels.json"),
+             "--expected-labels-sha256", fin_cli_sha, "--review-sha256", a_cli_sha, b_cli_sha, ws_cli_sha,
+             "--output-report", str(sealed_report)])
+    checked = json.loads(sealed_report.read_text())
+    assert checked["review_chain"]["chain_consistency_verified"]
+    assert checked["review_chain"]["ground_truth_verified"] is False
+    assert checked["purpose"] == "acceptance"
+    assert checked["confusion_matrix"] == ev["confusion_matrix"]
+
     # Tampered SQLite record must fail closed
     with live_journal.db() as conn:
         conn.execute("UPDATE records SET raw=? WHERE id=1", (b"tampered",))

@@ -40,7 +40,7 @@ def load_models(v1_path, v2_path, protocol):
     return models
 
 
-def compare_flows(flows, labels_by_uid, models):
+def compare_flows(flows, labels_by_uid, models, *, journal_records=None):
     """Score the same label-free ordered flows, then join ground truth for metrics."""
     v1, v2 = models
     base, context = _features_from_flows(flows, v2["window_seconds"])
@@ -55,6 +55,18 @@ def compare_flows(flows, labels_by_uid, models):
         "higher_threshold": (p2, 0.25), "flow_corroborated_v8_1": (confirmed, 0.15),
         "singleton_window": (single, 0.15),
     }
+    if journal_records is not None:
+        pins = load_protocol()["models"]
+        for flow, rec, a, b in zip(flows, journal_records, p1, p2, strict=True):
+            if rec["model_sha256"] == pins["v1"]["sha256"]:
+                score, threshold = a, pins["v1"]["threshold"]
+            elif rec["model_sha256"] == pins["v2"]["sha256"]:
+                score, threshold = b, pins["v2"]["threshold"]
+            else:
+                raise ValueError("Live model differs from both registered models")
+            if (flow["uid"] != rec["uid"] or threshold != rec["threshold"]
+                    or abs(score - rec["score"]) > 1e-12 or (score >= threshold) != rec["candidate"]):
+                raise ValueError("Offline reconstruction differs from the recorded live prediction")
     if set(labels_by_uid) != {row["uid"] for row in flows}:
         raise ValueError("Capture and annotation UID sets differ")
     labels = [labels_by_uid[row["uid"]] for row in flows]
@@ -62,6 +74,9 @@ def compare_flows(flows, labels_by_uid, models):
     for name, (scores, threshold) in policies.items():
         predicted = [p >= threshold for p in scores]
         result = _eval_binary(labels, scores, predicted, threshold)
+        if len(set(labels)) < 2:
+            result["pr_auc_average_precision"] = None
+            result["roc_auc"] = None
         paired = list(zip(labels, (p >= 0.15 for p in p2), predicted, strict=True))
         result["changes_vs_v2"] = {
             "fp_removed": sum(y == 0 and old and not new for y, old, new in paired),

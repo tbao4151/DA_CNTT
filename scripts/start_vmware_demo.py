@@ -21,6 +21,8 @@ def main():
                         help="Allow a pinned public-corpus Zeek training manifest while keeping Host-only CIDR enforcement on every live capture")
     parser.add_argument("--allow-experimental-v2-model", action="store_true",
                         help="Opt in to the experimental 13-feature causal-window v2 continuous model (default keeps v1 fallback).")
+    parser.add_argument("--check-only", action="store_true",
+                        help="Validate profile, configured model, isolation and live sensor without starting a session.")
     parser.add_argument("--confirm-hostonly", required=True, action="store_true",
                         help="Operator has checked the Ubuntu NIC and VMware Host-only configuration.")
     args = parser.parse_args()
@@ -39,10 +41,23 @@ def main():
     os.environ["DA005_ALLOW_EXPERIMENTAL_V2_MODEL"] = "1" if args.allow_experimental_v2_model else "0"
     os.environ.update(DA005_VMWARE_PROFILE=str(args.profile), DA005_PROFILE_SHA256=args.profile_sha256,
                       DA005_SESSION_DIR=str(args.sessions), DA005_HOSTONLY_CONFIRMED="1")
-    from api.vmware_capture import CaptureFailure, configuration
+    from api.vmware_capture import CaptureFailure, configuration, inspect_guest_sensor_health, network_preflight
+    from api.vmware_research import ResearchFailure, prepare
+    from blue_team_ai.sensor_health import assess_sensor_health
     try:
-        configuration()
-    except CaptureFailure as exc:
+        profile = configuration()
+        if args.check_only:
+            if Path(profile["stop_file"]).exists():
+                parser.error("Operator stop marker is active")
+            prepared = prepare(profile)
+            network_preflight(profile, snapshot_export=False)
+            health = assess_sensor_health(**inspect_guest_sensor_health(profile))
+            if health["health_status"] != "healthy":
+                parser.error("Sensor preflight: " + ", ".join(health["blockers"] + health["warnings"]))
+            model = f"schema v{prepared[0]['feature_schema_version']}" if prepared else "unconfigured"
+            print(f"Host-only preflight passed. Sensor healthy. Model: {model}.")
+            return
+    except (CaptureFailure, ResearchFailure) as exc:
         parser.error(str(exc))
     args.sessions.mkdir(parents=True, exist_ok=True, mode=0o700)
     import uvicorn

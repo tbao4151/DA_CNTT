@@ -43,7 +43,7 @@ if (-not $ConfirmHostOnly) {
 if (-not (Test-Path -LiteralPath $PythonExe)) {
     throw "Missing virtualenv Python at $PythonExe"
 }
-if (-not (Test-Path -LiteralPath (Join-Path $FrontendDir ".next"))) {
+if (-not (Test-Path -LiteralPath (Join-Path $FrontendDir ".next/BUILD_ID") -PathType Leaf)) {
     throw "Frontend production build missing in frontend/.next; run 'npm.cmd run build' first."
 }
 if (-not (Test-Path -LiteralPath $ProfilePath)) {
@@ -88,10 +88,10 @@ if ($AllowExperimentalV2Model) {
     $backendArgs += "--allow-experimental-v2-model"
 }
 
-Write-Host "Preflight passed: 127.0.0.1:8000 and 127.0.0.1:3000 are free."
+Write-Host "Loopback ports 8000 and 3000 are free."
 if ($CheckOnly) {
-    Write-Host "CheckOnly requested; no background services started."
-    exit 0
+    & $PythonExe @backendArgs --check-only
+    exit $LASTEXITCODE
 }
 
 Start-Process -WindowStyle Hidden -FilePath $PythonExe -ArgumentList ($backendArgs | ForEach-Object { '"' + $_ + '"' }) -WorkingDirectory $RepoRoot | Out-Null
