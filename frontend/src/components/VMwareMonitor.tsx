@@ -84,6 +84,7 @@ async function request<T>(path: string, method = "GET"): Promise<T> {
 }
 
 export function VMwareMonitor() {
+  const [session, setSession] = useState<Session | null>(null);
   const [report, setReport] = useState<Report | null>(null);
   const [ready, setReady] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -116,20 +117,30 @@ export function VMwareMonitor() {
     let closed = false;
     let timer: ReturnType<typeof setTimeout>;
     async function load() {
+      let currentRead = false;
       try {
         const session = await request<Session | null>("/current");
+        if (closed) return;
+        if (session && !/^[0-9a-f]{32}$/.test(session.session_id)) throw new Error("Mã phiên không hợp lệ.");
+        currentRead = true;
+        setSession(session);
+        setReady(true);
+        setReport(previous => previous?.session.session_id === session?.session_id ? previous : null);
         let next: Report | null = null;
         if (session) {
-          if (!/^[0-9a-f]{32}$/.test(session.session_id)) throw new Error("Mã phiên không hợp lệ.");
           const params = new URLSearchParams({candidates: String(onlyCandidates), latest: "true", uid: search});
           next = await request<Report>("/" + session.session_id + "/report?" + params);
           if (next.session.session_id !== session.session_id || !Array.isArray(next.records)) {
             throw new Error("Báo cáo không khớp phiên.");
           }
         }
-        if (!closed) { setReport(next); setReady(true); setError(""); }
+        if (!closed) { setReport(next); setError(""); }
       } catch (e) {
-        if (!closed) { setError(e instanceof Error ? e.message : "Mất kết nối"); setReady(false); }
+        if (!closed) {
+          setReport(null);
+          setReady(currentRead);
+          setError(e instanceof Error ? e.message : "Mất kết nối");
+        }
       } finally {
         if (!closed) timer = setTimeout(load, 2500);
       }
@@ -138,7 +149,6 @@ export function VMwareMonitor() {
     return () => { closed = true; clearTimeout(timer); };
   }, [sync, onlyCandidates, search]);
 
-  const session = report?.session;
   const path = session ? "/" + session.session_id : "";
   const active = !!session && ["preflight", "starting", "running", "stopping"].includes(session.status);
   const stage = session?.events.at(-1)?.stage;
@@ -146,13 +156,13 @@ export function VMwareMonitor() {
   const demoSteps = [
     {n: 1, label: "START", done: !!session},
     {n: 2, label: "Preflight môi trường", done: stageList.includes("monitoring")},
-    {n: 3, label: "Sensor Health Check", done: !!sensor && sensor.health_status !== "unhealthy"},
+    {n: 3, label: "Sensor Health Check", done: sensor?.health_status === "healthy"},
     {n: 4, label: "Continuous Monitoring", done: stage === "monitoring" || stageList.includes("monitoring")},
     {n: 5, label: "Lưu lượng thực tế", done: (report?.scored ?? 0) > 0},
     {n: 6, label: "Blue AI suy luận", done: (report?.scored ?? 0) > 0},
-    {n: 7, label: "SOC cảnh báo & chứng cứ", done: (report?.scored ?? 0) > 0},
+    {n: 7, label: "Ứng viên vượt ngưỡng", done: (report?.candidates ?? 0) > 0},
     {n: 8, label: "STOP", done: session?.status === "stopped"},
-    {n: 9, label: "Báo cáo & G6", done: session?.status === "stopped" && (report?.scored ?? 0) > 0},
+    {n: 9, label: "Sẵn sàng xuất", done: session?.status === "stopped" && !!report},
   ];
   const sensorTone = sensor?.health_status === "healthy"
     ? "border-emerald-700/60 bg-emerald-950/30 text-emerald-200"
@@ -166,21 +176,28 @@ export function VMwareMonitor() {
     finally { setBusy(false); }
   }
   async function download() {
+    if (!session || !report || active) return;
     setBusy(true);
     try {
       let index = 0;
       const records: Evidence[] = [];
       let page: Report;
+      const expected = report.scored ?? 0;
+      let pageAfter: number;
       do {
+        pageAfter = index;
         page = await request<Report>(path + "/report?after_id=" + index);
-        if (page.session.session_id !== session?.session_id || page.records.some(r => r.id <= index)) {
+        if (page.session.session_id !== session.session_id || page.session.status !== session.status ||
+            page.scored !== report.scored || page.records.some((r, i, rows) => r.id <= (i ? rows[i - 1].id : index))) {
           throw new Error("Phân trang chứng cứ không hợp lệ.");
         }
         records.push(...page.records);
         index = records.at(-1)?.id ?? 0;
-      } while (page.records.length === 50);
-      if (records.length !== (page.scored ?? 0)) throw new Error("Báo cáo thiếu bản ghi.");
-      const url = URL.createObjectURL(new Blob([JSON.stringify({...page, records}, null, 2)], {type: "application/json"}));
+      } while (page.records.length > 0 && records.length < expected);
+      if (records.length !== expected) throw new Error("Số bản ghi không khớp báo cáo.");
+      // These two API summaries describe the last fetched page. Counts describe the session.
+      const page_summary_range = {after_id: pageAfter, through_id: index, count: page.records.length};
+      const url = URL.createObjectURL(new Blob([JSON.stringify({...page, records, page_summary_range}, null, 2)], {type: "application/json"}));
       const link = document.createElement("a");
       link.href = url; link.download = "zeek-monitor-" + session?.session_id + ".json"; link.click();
       setTimeout(() => URL.revokeObjectURL(url), 1000);
@@ -195,17 +212,17 @@ export function VMwareMonitor() {
         LIVE CONTINUOUS · ZEEK CONN.LOG
       </span>
     </div>
-    <p role="status">{stage ? stages[stage] ?? stage : ready ? "Chưa có phiên giám sát" : "Đang kết nối FastAPI…"}</p>
+    <p role="status">{stage ? (ready ? "" : "Trạng thái gần nhất · ") + (stages[stage] ?? stage) : ready ? "Chưa có phiên giám sát" : "Đang kết nối FastAPI…"}</p>
     <div className="flex flex-wrap gap-2">
       <button className={button} disabled={!ready || busy || active} onClick={() => void action("")}>Bắt đầu giám sát</button>
       <button className={button} disabled={!active || busy} onClick={() => void action(path + "/stop")}>Dừng giám sát</button>
       <button className={button} disabled={sensorBusy} onClick={() => void checkSensorHealth()}>{sensorBusy ? "Đang kiểm tra cảm biến…" : "Kiểm tra cảm biến"}</button>
       {session?.status === "failed" && <button className={button} disabled={busy} onClick={() => void action(path + "/resume")}>Tiếp tục từ checkpoint</button>}
-      {session && !active && <button className={button} disabled={busy} onClick={() => void download()}>Tải báo cáo giám sát</button>}
+      {session && !active && <button className={button} disabled={busy || !report} onClick={() => void download()}>Tải báo cáo giám sát</button>}
     </div>
     <div className="grid grid-cols-3 gap-1.5 text-[11px] sm:grid-cols-5 lg:grid-cols-9">
       {demoSteps.map(step => (
-        <div key={step.n} className={`rounded border px-2 py-1 ${step.done ? "border-emerald-700/60 bg-emerald-950/30 text-emerald-200" : "border-slate-800 bg-slate-950/60 text-slate-400"}`}>
+        <div key={step.n} data-complete={step.done} className={`rounded border px-2 py-1 ${step.done ? "border-emerald-700/60 bg-emerald-950/30 text-emerald-200" : "border-slate-800 bg-slate-950/60 text-slate-400"}`}>
           {step.n}. {step.label}
         </div>
       ))}
@@ -246,7 +263,7 @@ export function VMwareMonitor() {
       {report.latency_summary && report.latency_summary.median_inference_ms !== null && (
         <p className="text-xs text-slate-300">
           Trung vị suy luận AI: {report.latency_summary.median_inference_ms.toFixed(3)} ms (tối đa {report.latency_summary.max_inference_ms?.toFixed(3) ?? "—"} ms)
-          {report.latency_summary.median_observed_to_issued_ms !== null && ` · Cảm biến tới cảnh báo: ${report.latency_summary.median_observed_to_issued_ms.toFixed(1)} ms`}
+          {report.latency_summary.median_observed_to_issued_ms !== null && ` · Reader tới kết quả AI: ${report.latency_summary.median_observed_to_issued_ms.toFixed(1)} ms`}
           {" · Chỉ là độ trễ xử lý phần mềm sau khi Zeek ghi bản ghi."}
         </p>
       )}
@@ -263,7 +280,7 @@ export function VMwareMonitor() {
         return <div key={r.id} className="space-y-1 border-t border-slate-800 pt-2">
           <div className="flex flex-wrap items-center gap-2">
             <span className={`rounded px-1.5 py-0.5 text-[11px] font-semibold ${r.candidate ? "bg-amber-900/60 text-amber-200" : "bg-slate-800 text-slate-300"}`}>
-              {r.candidate ? "Ứng viên" : "Bình thường"}
+              {r.candidate ? "Ứng viên" : "Dưới ngưỡng"}
             </span>
             <p className="break-all">
               {r.uid} · {r.event_start} · Điểm {r.score.toFixed(4)} · Suy luận {infMs.toFixed(3)} ms
@@ -272,7 +289,7 @@ export function VMwareMonitor() {
             </p>
           </div>
           <p className="break-all text-xs text-slate-400">
-            SHA-256 chứng cứ {r.source_sha256}
+            SHA-256 chứng cứ {r.sha256}
             {r.correlation_group ? ` · Nhóm tương quan ${r.correlation_group.slice(0, 8)}` : ""}
           </p>
           {r.candidate && (r.verdict ? <span className="text-xs text-emerald-300">Đã ghi triage · {r.verdict}</span> :

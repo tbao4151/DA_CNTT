@@ -35,11 +35,25 @@ Capture 34-1 có **23.145 flow**, gồm **1.923 lành tính** và **21.222 độ
 
 Quy tắc TCP đơn giản đạt F1 cao nhất trong sáu phương án trên 34-1. Nhãn công khai của IoT-23 được xây dựng với sự hỗ trợ của quy tắc phân tích flow. Kết quả của một quy tắc trên corpus này cần được kiểm chứng lại bằng chứng cứ độc lập trong lab. Với tương quan sự kiện, có thể giữ lịch sử host làm thông tin điều tra, rồi đo số sự kiện bắt được và thời gian tới cảnh báo đầu tiên. Capture có nhãn theo flow chưa cung cấp mẫu số sự kiện độc lập cho phép đo đó. [Phương pháp gắn nhãn IoT-23](https://www.stratosphereips.org/datasets-iot23)
 
+**Phân tích lỗi theo nhãn chi tiết của IoT-23.** Trong 16.000 flow độc hại mà v2 bỏ sót trên 34-1, 14.320 flow (89,50%) mang nhãn `DDoS`. Với `C&C`, v2 phát hiện 5.102 flow, còn v1 phát hiện 4. Bảng ghi số TP chia cho số flow của từng nhóm, theo nhãn của tác giả bộ dữ liệu.
+
+| Nhãn chi tiết trên 34-1 | Số flow | v1 phát hiện | v2 phát hiện |
+|---|---:|---:|---:|
+| C&C | 6.706 | 4 (0,06%) | 5.102 (76,08%) |
+| DDoS | 14.394 | 14.264 (99,10%) | 74 (0,51%) |
+| PartOfAHorizontalPortScan | 122 | 0 (0,00%) | 46 (37,70%) |
+
+Hai model đã ghim chấm toàn bộ 23.145 flow theo thứ tự gốc. Việc ghép nhãn chi tiết diễn ra sau suy luận để giữ nguyên lịch sử 60 giây của v2. Cộng các nhóm tái lập đúng ma trận V8 của cả hai model, gồm 88 FP của v1 và 897 FP của v2 trên 1.923 flow lành tính. Đây là phân tích mô tả sau khi đã xem kết quả của một capture. Recall theo nhóm ở đây chưa xác lập hiệu quả trên sự kiện VMware độc lập. [Số đếm theo nhãn và pin nguồn](../reports/zeek_v8_34_1_error_by_label.json)
+
 ## RQ3 và RQ4 · Chuyển miền và độ trễ vận hành
 
 Trên cùng 16 flow nền VMware giữ kín của V7, v1 có 6 FP, v2 có 0 FP. Trên 14 flow nền live V6, số ứng viên tương ứng là 14 và 0. Với 0/16, cận trên Wilson hai phía 95% của tỷ lệ FP xấp xỉ 19,4%; cùng host còn làm giảm khả năng suy rộng. Ngưỡng của artifact v2 được ghim ở 0,15. [Đánh giá trực tiếp artifact đóng băng](../reports/zeek_v2_frozen_artifact_eval_20261129.json)
 
 V8 chạy hai phiên kiểm tra kỹ thuật riêng qua Chrome. Mỗi phiên ghi được một flow từ lệnh đọc sức khỏe cảm biến qua SSH. Tại v1, flow tạo một ứng viên với thời gian suy luận 0,0859 ms. Tại v2, flow không tạo ứng viên và thời gian suy luận là 0,1280 ms. Trên cả hai journal, chấm lại bằng model live cho sai lệch điểm bằng 0. Hai phiếu gắn nhãn của mỗi phiên đều còn null. Lượt kiểm tra này xác nhận đường thu, suy luận, lưu và xuất chứng cứ. Hiện chưa có ước lượng Recall, FPR hay detection latency của tấn công VMware đã được hai người xác minh. [Bằng chứng live V8](../reports/vmware_v8_readiness.json)
+
+Khi chấm lại ba flow đã lưu từ hai phiên kỹ thuật V8.5, v1 tạo một ứng viên và v2 tạo 0. Ba flow chưa có nhãn độc lập, nên chỉ đếm được khác biệt dự đoán. Trong một phiên calibration mới, một client riêng ghi thời điểm UTC và thông tin kết nối của hai lần đọc đồng hồ guest qua SSH. Sau STOP, đối chiếu log mù theo giao thức, địa chỉ và cổng hai đầu cho thấy mỗi giao dịch khớp duy nhất một trong bốn flow Zeek. Cả hai flow đều bắt đầu trong khoảng UTC của giao dịch với dung sai ±2 giây đã định trước. Kết quả 2/2 cho biết nhóm có thể truy vết hai giao dịch lành tính mà client đã ghi nhận. Cả hai phiếu gắn nhãn còn trống. Attack recall và thời gian phát hiện sự kiện an ninh vẫn chưa đo được.
+
+Với hai giao dịch đã ghép, từ lúc client Windows ghi nhận lệnh SSH hoàn tất đến mốc `processing_ns` của backend trước suy luận là **6,262–6,632 giây** (min–max, n = 2). Hai mốc dùng đồng hồ của cùng máy Windows. Khoảng này bao gồm thời gian chờ bản ghi Zeek, chu kỳ đọc và chuyển dữ liệu. Chưa có căn cứ tách riêng từng thành phần hoặc suy rộng từ hai mẫu.
 
 ## Nghiệm thu và bàn giao cho hội đồng
 

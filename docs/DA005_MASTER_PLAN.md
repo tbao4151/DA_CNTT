@@ -2,7 +2,7 @@
 
 **Đề tài:** Ứng dụng AI trong phân tích nhật ký hệ thống và phát hiện tấn công  
 **Tên sản phẩm đề xuất:** SENTINEL LAB — AI-Powered Mini-SIEM & SOC Cybersecurity Platform  
-**Phiên bản:** 1.1 | **Ngày cập nhật:** 29/11/2026  
+**Phiên bản:** 1.2 | **Ngày cập nhật:** 29/11/2026
 **Học phần:** Dự án CNTT — Trường Đại học Tôn Đức Thắng  
 **GVHD:** Trương Đình Tú | **Nhóm:** 2 sinh viên  
 **Repository:** https://github.com/tbao4151/DA_CNTT  
@@ -100,15 +100,18 @@ Ground truth chỉ được kết hợp ở giai đoạn đánh giá sau khi d�
 | Red Team nghiên cứu | Tổ chức fixture offline và hồ sơ thực nghiệm; không điều khiển tấn công tự động |
 | Evaluator | Đối chiếu dự đoán với ground truth độc lập, tính chỉ số và giới hạn |
 
-### Ba chế độ sản phẩm phải phân biệt rõ
+### Chế độ vận hành và thiết kế đánh giá
 
-| Chế độ | Nguồn | Vai trò |
+| Chế độ | Nguồn | Phép kiểm chứng |
 |---|---|---|
-| Dataset / Offline | Dữ liệu chuẩn có nhãn | Huấn luyện và benchmark có thể tái lập |
-| Live Monitoring | Nhật ký Zeek mới từ hoạt động mạng thực tế | Chứng minh ingestion và inference hoạt động tự động |
-| Cyber Lab Evaluation | Phiên thực nghiệm được cấp phép, ground truth độc lập | Đánh giá khả năng phát hiện và cảnh báo trong môi trường lab |
+| Dataset / Offline | Corpus có provenance và nhãn nghiên cứu | Benchmark và truy lỗi trên các phân hoạch đã khóa |
+| Synthetic Replay | Fixture được chỉ định và gắn nguồn mô phỏng | Kiểm thử lựa chọn kịch bản, luồng SOC và tính tái lập |
+| Snapshot | Một lô log của phiên được phép | Chấm điểm khi lô dữ liệu đã sẵn sàng |
+| Live Continuous | Bản ghi mới sinh từ Zeek, đọc tăng dần | Theo dõi ingestion, suy luận tự động, ứng viên vượt ngưỡng và journal |
 
-Synthetic replay hoặc PCAP fixture vẫn hữu ích cho regression, nhưng phải ghi nhãn riêng; không được thay thế bằng chứng live. Snapshot là chế độ fallback/batch, không được gọi là streaming nếu vẫn chờ toàn bộ phiên mới xử lý.
+Red Team AI chọn kịch bản từ danh mục bằng UCB1 hoặc baseline ngẫu nhiên có seed. Người có thẩm quyền kiểm soát hoạt động trong lab. Kết quả chọn kịch bản đi vào hồ sơ thực nghiệm. Blue Team suy luận từ đặc trưng Zeek và lịch sử khả dụng tại thời điểm quan sát. Khi điểm đạt ngưỡng của artifact, hệ thống lưu ứng viên cùng chứng cứ để SOC tra cứu, triage và xuất báo cáo. Một phiên có thể kết thúc với 0 ứng viên.
+
+G6 là thiết kế đánh giá độc lập trên các phiên được cấp phép. Nhãn và sự kiện được đối chiếu sau STOP. Trong khi chờ G6, nhóm tiếp tục hoàn thiện sản phẩm, phân tích dữ liệu công khai và chuẩn bị bản gửi GVHD.
 
 ## 5. Nguồn nhật ký và chiến lược dataset
 
@@ -212,6 +215,15 @@ Kế hoạch được tổ chức theo các cổng nghiệm thu. Mỗi giai đo�
 
 Thứ tự ưu tiên tiếp theo là hoàn thiện kiểm thử hồi quy, cải thiện chất lượng dữ liệu và mô hình, triển khai tiếp nhận nhật ký liên tục, tích hợp suy luận và cảnh báo tự động, đánh giá độc lập trong lab và nghiệm thu tổng thể. Phát triển giao diện phục vụ trực tiếp việc quan sát, điều tra và kiểm chứng hệ thống.
 
+### Mốc hoàn thiện trước khi nộp
+
+| Thời điểm | Công việc và đầu ra |
+|---|---|
+| 29–30/11/2026 | Khóa baseline, sửa lỗi ảnh hưởng tới demo, đối chiếu kết quả offline và telemetry thật với nguồn chứng cứ. |
+| Trước tối 01/12/2026 | Chuẩn bị bản sản phẩm, báo cáo cập nhật, ảnh minh chứng đã lọc, bản nháp slide và poster để GVHD góp ý. |
+| 02–03/12/2026 | Tiếp nhận góp ý, diễn tập demo, rà lại bảng số liệu, quyền công bố và hồ sơ nộp. Ghi riêng phần G6 còn thiếu. |
+| 04/12/2026 | Hạn nộp chính thức. Nhóm xác nhận bản cuối và thực hiện nộp theo quy định học phần. |
+
 ## 9. Tiêu chí nghiệm thu cuối cùng (Definition of Done)
 
 Chỉ đánh dấu sản phẩm đạt mục tiêu khi tất cả tiêu chí bắt buộc có bằng chứng:
@@ -273,6 +285,8 @@ Mã nguồn, tài liệu và báo cáo tổng hợp được quản lý phiên b
 
 Các bản tích hợp cần được rà soát trước khi hợp nhất. Hồ sơ tiến độ duy trì liên kết giữa phiên bản mã nguồn, hạng mục nghiên cứu, kết quả kiểm thử, giới hạn và công việc tiếp theo. Trạng thái nghiệm thu được xác định trên cơ sở minh chứng thay vì số lượng tính năng hoặc thay đổi mã nguồn.
 
+Nhánh tích hợp trên GitHub là nguồn checkpoint chính thức của nhóm. Mỗi milestone đã kiểm chứng được ghi trong handoff, rà soát diff và dữ liệu được phép công bố, rồi commit và push đúng nhánh tích hợp trong phạm vi đã được giao. Đối chiếu SHA local/remote và trạng thái CI giúp truy xuất phiên bản dùng để viết báo cáo.
+
 ## 13. Tài liệu nghiên cứu và nguồn bằng chứng
 
 Tài liệu tham khảo:
@@ -297,6 +311,7 @@ Khảo sát tài liệu tiếp theo tập trung vào hệ thống phát hiện x
 |---|---|---|
 | 1.0 | 29/11/2026 | Xác lập phạm vi Mini-SIEM, AI, SOC, nhật ký mạng, phát hiện trực tiếp và tiêu chí nghiệm thu. |
 | 1.1 | 29/11/2026 | Chuẩn hóa văn phong học thuật, tách quy trình triển khai nội bộ khỏi kế hoạch nghiên cứu; giữ nguyên mục tiêu và tiêu chí đánh giá. |
+| 1.2 | 29/11/2026 | Theo yêu cầu triển khai V9 của nhóm, làm rõ vai trò Red/Blue/SOC, bốn chế độ vận hành, bằng chứng live, checkpoint và mốc gửi bản góp ý trước hạn nộp. Giữ tiêu chí G0–G7. Phạm vi thực nghiệm, mục tiêu định lượng và nghiệm thu cuối còn cần nhóm/GVHD xác nhận. |
 
 Mỗi lần đổi phạm vi, câu hỏi nghiên cứu hoặc tiêu chí nghiệm thu, ghi quyết định, lý do, người xác nhận và tác động. Trạng thái triển khai được cập nhật trong hồ sơ tiến độ; mục tiêu nghiên cứu chỉ thay đổi khi có quyết định được ghi nhận.
 
