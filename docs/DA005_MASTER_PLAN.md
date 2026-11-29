@@ -1,34 +1,24 @@
-# DA005 — MASTER PLAN & PROJECT CHARTER
+# DA005 — KẾ HOẠCH TỔNG THỂ NGHIÊN CỨU VÀ PHÁT TRIỂN
 
 **Đề tài:** Ứng dụng AI trong phân tích nhật ký hệ thống và phát hiện tấn công  
 **Tên sản phẩm đề xuất:** SENTINEL LAB — AI-Powered Mini-SIEM & SOC Cybersecurity Platform  
-**Phiên bản:** 1.0 | **Ngày chốt định hướng:** 29/11/2026  
+**Phiên bản:** 1.1 | **Ngày cập nhật:** 29/11/2026  
 **Học phần:** Dự án CNTT — Trường Đại học Tôn Đức Thắng  
 **GVHD:** Trương Đình Tú | **Nhóm:** 2 sinh viên  
 **Repository:** https://github.com/tbao4151/DA_CNTT  
-**Tính chất:** Tài liệu định hướng nội bộ; chưa phải đề cương được GVHD phê duyệt.
+**Trạng thái:** Đề xuất nghiên cứu và kế hoạch triển khai; các nội dung đề xuất cần được xác nhận trong quá trình hướng dẫn.
 
 ---
 
-## 0. Cách sử dụng tài liệu
+## 0. Mục đích tài liệu
 
-Đây là tài liệu gốc (Single Source of Truth) về mục tiêu, phạm vi, kiến trúc đích và tiêu chí hoàn thành của DA005. Khi tiếp tục phát triển bằng Codex, Antigravity, Gemini hoặc công cụ khác, đọc tài liệu này trước, sau đó đọc `docs/CODEX_HANDOFF.md` và kiểm tra trạng thái Git thực tế.
+Tài liệu xác lập mục tiêu nghiên cứu, phạm vi, kiến trúc, phương pháp thực nghiệm, kế hoạch triển khai và tiêu chí đánh giá của DA005. Đây là cơ sở thống nhất để theo dõi tiến độ và đánh giá mức độ đáp ứng đề tài. Kết quả thực nghiệm được phân biệt với mục tiêu dự kiến; mọi thay đổi về phạm vi và tiêu chí đánh giá được quản lý theo phiên bản.
 
-- Master Plan quy định **phải xây dựng cái gì và vì sao**; handoff ghi lại **đã làm gì, bằng chứng nào có, tiếp theo làm gì**.
-- Các prompt theo phiên chỉ là kế hoạch thực thi, không thay thế mục tiêu tổng thể.
-- Khi phát hiện mâu thuẫn, ưu tiên tên đề tài và yêu cầu GVHD đã được xác nhận, sau đó cập nhật Master Plan có ghi lịch sử thay đổi; không tự ý đổi mục tiêu để phù hợp với chức năng đang có.
-- Không đưa mật khẩu, khóa SSH, token, private profile hoặc dữ liệu thực nghiệm nhạy cảm vào tài liệu này.
-- Các kết quả tại mục 11 là ảnh chụp tiến độ ngày 29/11/2026, không mặc nhiên là trạng thái hiện hành ở những phiên sau.
+## 1. Cơ sở và lý do lựa chọn hướng nghiên cứu
 
-## 1. Căn cứ và lý do chọn hướng nghiên cứu
+### 1.1. Cơ sở xác định phạm vi
 
-### 1.1. Yêu cầu của giảng viên
-
-Yêu cầu Tuần 1 được nhóm cung cấp: xác định rõ loại nhật ký cần phân tích (Windows Event Logs, Linux Syslog, Web Server Logs hoặc Network Logs); tiếp cận các dataset chuẩn thế giới; chọn ít nhất một bộ dữ liệu sạch và hiểu cấu trúc từng dòng log.
-
-Định hướng bổ sung từ GVHD: “Các em đọc nghiên cứu SIEM, SOC và rồi suy nghĩ tự đưa ra ý tưởng xem mình cần làm gì? Phải chủ động đọc tài liệu và tự nghiên cứu chứ không phải chờ Thầy cầm tay chỉ việc”.
-
-Các phát biểu trên là căn cứ định hướng do nhóm cung cấp, không phải xác nhận rằng GVHD đã phê duyệt kiến trúc, thuật toán hay chỉ tiêu trong tài liệu này.
+Nghiên cứu tập trung vào quản lý thông tin và sự kiện an ninh (SIEM), vận hành an ninh (SOC), giám sát mạng và phát hiện xâm nhập dựa trên học máy. Phạm vi ban đầu gồm xác định nguồn nhật ký phù hợp, khảo sát bộ dữ liệu chuẩn, phân tích cấu trúc bản ghi và đánh giá chất lượng dữ liệu. Các kết quả khảo sát là cơ sở lựa chọn phương pháp và thiết kế hệ thống.
 
 ### 1.2. Bài toán nghiên cứu
 
@@ -58,13 +48,13 @@ Xây dựng hệ thống Mini-SIEM có khả năng tự động tiếp nhận, c
 8. Đo Precision, Recall, F1, FPR, PR-AUC và độ trễ từ sự kiện tới cảnh báo; nêu rõ giới hạn.
 9. Cung cấp quy trình demo tái lập, tài liệu kỹ thuật, mã nguồn và báo cáo khoa học.
 
-### 2.3. Nguyên tắc không được đánh đổi
+### 2.3. Nguyên tắc thiết kế và đánh giá
 
 - Mục tiêu cuối là phát hiện từ **lưu lượng mạng phát sinh thực tế**, không chỉ nạp file log có sẵn. Log là đầu vào hợp lệ và bắt buộc của đề tài; điều quan trọng là nguồn gốc, tính tự động và sự độc lập của phép thử.
 - AI phải thực sự suy luận trên đặc trưng đầu vào. Không gán nhãn trước cho Blue Team, không dùng kết quả từ bộ điều phối thực nghiệm để làm tín hiệu dự đoán.
 - Một lần bấm START có thể khởi động giám sát và thu thập; việc thực hiện thí nghiệm an ninh do người có thẩm quyền kiểm soát riêng. Không thiết kế AI tự động khai thác mục tiêu hoặc tự mở rộng phạm vi kiểm thử.
 - Cảnh báo tự động là nghi vấn do hệ thống phát hiện, không đồng nghĩa sự cố đã được chuyên viên xác nhận.
-- Không báo hoàn thành chỉ vì giao diện đẹp, code có nhiều test hoặc baseline có Recall cao.
+- Mức độ hoàn thành được xác định bằng kết quả thực nghiệm và tiêu chí nghiệm thu; chất lượng giao diện, số lượng kiểm thử hoặc Recall riêng lẻ không đủ để kết luận hiệu quả phát hiện.
 
 ## 3. Phạm vi và thứ tự ưu tiên
 
@@ -75,7 +65,7 @@ Xây dựng hệ thống Mini-SIEM có khả năng tự động tiếp nhận, c
 | P2 — Mở rộng | Nguồn Zeek bổ sung (DNS/HTTP/SSH nếu phù hợp), giải thích mô hình, giao diện nâng cao, nghiên cứu policy lựa chọn fixture offline |
 | Ngoài phạm vi | SIEM cấp doanh nghiệp, bảo đảm phát hiện mọi loại tấn công, SOC đầy đủ nhân sự/quy trình 24/7, khai thác tự động, malware thực thi, tấn công ngoài lab, phản ứng tự động gây gián đoạn |
 
-Tỷ trọng định hướng nguồn lực (đề xuất, không phải tiến độ): 60% Blue Team AI/Mini-SIEM, 25% SOC và vận hành, 15% hạ tầng/thực nghiệm. Điều chỉnh nếu GVHD yêu cầu, nhưng luôn giữ phát hiện tấn công là trọng tâm.
+Nguồn lực được ưu tiên cho mô hình phát hiện, chất lượng dữ liệu và pipeline xử lý nhật ký; chức năng hỗ trợ SOC và hạ tầng thực nghiệm được triển khai tương ứng với nhu cầu kiểm chứng.
 
 ## 4. Kiến trúc đích
 
@@ -150,7 +140,7 @@ Phải đọc schema thực tế của từng nguồn/phiên bản Zeek; bảng 
 | Lab Zeek | Đánh giá domain shift và thực nghiệm triển khai | Hiện thiếu ground truth và các nhóm độc lập đủ số lượng |
 | Synthetic fixture | Unit/integration test, replay có kiểm soát | Không phải bằng chứng chất lượng phát hiện thực tế |
 
-Có dataset chuẩn không đồng nghĩa đã có dataset sạch. Hồ sơ Tuần 1 cần tối thiểu: nguồn và phiên bản, giấy phép, từ điển trường, mẫu dòng log đã chú thích, thống kê thiếu/trùng/nhãn sai/schema, quy trình làm sạch và báo cáo số dòng trước/sau. Nếu phát hiện lỗi hoặc không rõ nhãn thì ghi nhận, không tự suy diễn nhãn.
+Tính chuẩn hóa của nguồn dữ liệu không đồng nghĩa với việc dữ liệu đã được làm sạch. Hồ sơ khảo sát và tiền xử lý cần tối thiểu: nguồn và phiên bản, giấy phép, từ điển trường, mẫu dòng log đã chú thích, thống kê thiếu/trùng/nhãn sai/schema, quy trình làm sạch và báo cáo số dòng trước/sau. Nếu phát hiện lỗi hoặc không rõ nhãn thì ghi nhận, không tự suy diễn nhãn.
 
 ### 5.3. Quy tắc khoa học bắt buộc
 
@@ -171,11 +161,11 @@ Có dataset chuẩn không đồng nghĩa đã có dataset sạch. Hồ sơ Tu�
 - RQ3: Mô hình học từ dữ liệu công khai suy giảm thế nào khi chuyển sang VMware lab, và phương án thích nghi có cải thiện kết quả trên tập lab độc lập không?
 - RQ4: Hệ thống ingestion và inference tự động có độ trễ, độ ổn định và chất lượng cảnh báo ra sao?
 
-Đây là câu hỏi đề xuất để nhóm thảo luận với GVHD, chưa phải giả thuyết đã được xác nhận.
+Các câu hỏi nghiên cứu là cơ sở xây dựng giả thuyết, thiết kế thí nghiệm và đánh giá kết quả.
 
 ### 6.2. Phương pháp
 
-Duy trì baseline Logistic Regression và baseline đơn giản không AI (ví dụ ngưỡng/rule do nhóm xác định để so sánh). Cân nhắc Random Forest hoặc mô hình phù hợp với dữ liệu có cấu trúc; không mặc định mô hình phức tạp hơn sẽ tốt hơn. So sánh đặc trưng từng flow với đặc trưng tổng hợp theo cửa sổ thời gian, kiểm tra ablation và độ nhạy ngưỡng. Chỉ dùng đặc trưng có thể tính được lúc suy luận, không dùng dữ liệu tương lai. Đánh giá mất cân bằng, hiệu chỉnh điểm dự đoán nếu cần, phân tích lỗi và domain shift. Không sử dụng API AI trả phí làm điều kiện hoạt động của detector.
+Duy trì baseline Logistic Regression và baseline đơn giản không AI (ví dụ ngưỡng/rule do nhóm xác định để so sánh). Cân nhắc Random Forest hoặc mô hình phù hợp với dữ liệu có cấu trúc; không mặc định mô hình phức tạp hơn sẽ tốt hơn. So sánh đặc trưng từng flow với đặc trưng tổng hợp theo cửa sổ thời gian, kiểm tra ablation và độ nhạy ngưỡng. Chỉ dùng đặc trưng có thể tính được lúc suy luận, không dùng dữ liệu tương lai. Đánh giá mất cân bằng, hiệu chỉnh điểm dự đoán nếu cần, phân tích lỗi và domain shift. Ưu tiên mô hình suy luận cục bộ, có khả năng tái lập và không phụ thuộc vào dịch vụ AI thương mại.
 
 ### 6.3. Chỉ số báo cáo
 
@@ -195,11 +185,11 @@ Báo confusion matrix, support mỗi lớp, đơn vị phân tích (flow/window/
 
 ### 6.4. Mục tiêu định lượng tham khảo
 
-Chưa có ngưỡng chất lượng bắt buộc do GVHD chốt. Đề xuất để thảo luận: ưu tiên cải thiện rõ ràng Precision và F1 so với baseline IoT-23 hiện tại, không đánh đổi Recall một cách thiếu kiểm soát; đo FPR và độ trễ thực tế. Có thể đề xuất ngưỡng nghiệm thu sau khi xác định đủ dữ liệu và chi phí cảnh báo sai. Không được thay ngưỡng sau khi xem TEST rồi công bố như kết quả độc lập. Không dùng kết quả UNSW-NB15 để chứng minh chất lượng model Zeek.
+Các ngưỡng định lượng sẽ được xác lập theo thiết kế thực nghiệm và điều kiện dữ liệu. Định hướng ban đầu: ưu tiên cải thiện rõ ràng Precision và F1 so với baseline IoT-23 hiện tại, không đánh đổi Recall một cách thiếu kiểm soát; đo FPR và độ trễ thực tế. Có thể đề xuất ngưỡng nghiệm thu sau khi xác định đủ dữ liệu và chi phí cảnh báo sai. Không được thay ngưỡng sau khi xem TEST rồi công bố như kết quả độc lập. Không dùng kết quả UNSW-NB15 để chứng minh chất lượng model Zeek.
 
 ## 7. Hạ tầng, kiểm thử và an toàn
 
-Hạ tầng hiện biết: Windows 11, Python 3.12, VMware, Ubuntu 24.04, Zeek 8.0.11, FastAPI và Next.js. Repo làm việc `E:\DA_CNTT`, dữ liệu riêng `E:\DA005_Private`. Lab VMnet2 Host-only, host `192.168.77.1`, guest `192.168.77.20`, interface `ens33`, nguồn log `/opt/zeek/logs/current/conn.log`. Đây là cấu hình tham chiếu; phải kiểm tra lại ở mỗi máy/phiên. Không đưa thông tin xác thực vào Git.
+Hạ tầng tham chiếu gồm Windows 11, Python 3.12, VMware, Ubuntu 24.04, Zeek 8.0.11, FastAPI và Next.js. Môi trường thử nghiệm sử dụng mạng Host-only cô lập. Các tham số triển khai cụ thể được quản lý trong hồ sơ cấu hình riêng; điều kiện môi trường được xác minh trước mỗi thực nghiệm.
 
 Mọi thử nghiệm an ninh giới hạn trong môi trường do nhóm sở hữu và được phép. Kiểm tra cô lập mạng, không có route ra mục tiêu ngoài lab, giữ quyền tối thiểu, không vô hiệu hóa cơ chế bảo mật máy, không chạy malware hay tác vụ phá hoại. Người có thẩm quyền kiểm soát việc thực hiện thí nghiệm; phần mềm tự động hóa tập trung vào quan sát, phân tích, cảnh báo và đánh giá. Khi mất điều kiện an toàn, dừng phiên, bảo toàn chứng cứ và ghi blocker.
 
@@ -207,7 +197,7 @@ Kiểm thử bắt buộc gồm parser/schema, missing values, model artifact, s
 
 ## 8. Roadmap theo cổng nghiệm thu
 
-Không gắn thời hạn giả định. Mỗi giai đoạn chỉ hoàn thành khi có bằng chứng; có thể làm song song các việc không phụ thuộc nhau.
+Kế hoạch được tổ chức theo các cổng nghiệm thu. Mỗi giai đoạn được đánh giá dựa trên đầu ra và minh chứng tương ứng; các công việc độc lập có thể được triển khai song song.
 
 | Gate | Nội dung | Đầu ra tối thiểu |
 |---|---|---|
@@ -220,7 +210,7 @@ Không gắn thời hạn giả định. Mỗi giai đoạn chỉ hoàn thành k
 | G6 | Đánh giá lab độc lập | Phiên bình thường và thực nghiệm được phép, ground truth độc lập, metrics và latency |
 | G7 | Nghiệm thu hệ thống | Regression/CI/build, browser E2E, launcher, runbook, báo cáo và demo |
 
-Ưu tiên từ checkpoint hiện tại: kiểm tra full regression V3 chưa xác nhận; củng cố data pipeline và chất lượng model; xây ingestion liên tục; tích hợp inference/alert trên log mới; kiểm chứng trong lab độc lập; hoàn thiện SOC và nghiệm thu. Không tiếp tục mở rộng UI nếu G2–G4 chưa đạt, trừ việc cần để quan sát và kiểm chứng.
+Thứ tự ưu tiên tiếp theo là hoàn thiện kiểm thử hồi quy, cải thiện chất lượng dữ liệu và mô hình, triển khai tiếp nhận nhật ký liên tục, tích hợp suy luận và cảnh báo tự động, đánh giá độc lập trong lab và nghiệm thu tổng thể. Phát triển giao diện phục vụ trực tiếp việc quan sát, điều tra và kiểm chứng hệ thống.
 
 ## 9. Tiêu chí nghiệm thu cuối cùng (Definition of Done)
 
@@ -239,7 +229,7 @@ Chỉ đánh dấu sản phẩm đạt mục tiêu khi tất cả tiêu chí b�
 - [ ] Có launcher/runbook tái lập, full regression và CI có kết quả ghi rõ; skip có lý do.
 - [ ] Có báo cáo học thuật, giới hạn, tài liệu tham khảo, minh chứng và phân công nhóm.
 
-Không dùng checkbox đã hoàn thành trong tài liệu này để thay bằng chứng. Mỗi gate cần commit SHA, lệnh/điều kiện kiểm thử, kết quả, đường dẫn chứng cứ phù hợp, thời gian, người/agent xác nhận và blocker. Nếu thiếu thì dùng `PARTIAL`, `NOT_RUN`, `BLOCKED` hoặc `UNVERIFIED`, không dùng `PASS`.
+Mỗi tiêu chí nghiệm thu cần có minh chứng truy xuất được: phiên bản mã nguồn, phương pháp và điều kiện kiểm thử, kết quả, nguồn chứng cứ, thời điểm và người xác nhận. Các hạng mục chưa đủ bằng chứng được ghi nhận là chưa hoàn thành hoặc chưa xác minh.
 
 ## 10. Kịch bản trình bày trước hội đồng
 
@@ -251,16 +241,16 @@ Không dùng checkbox đã hoàn thành trong tài liệu này để thay bằng
 6. Dừng phiên, xuất báo cáo và đối chiếu với hồ sơ ground truth độc lập; giải thích cả cảnh báo sai và bỏ sót.
 7. Trình bày đóng góp, kết quả nghiên cứu và giới hạn. Nếu demo live lỗi, có thể dùng bằng chứng phiên thật đã lưu hoặc replay được ghi nhãn rõ ràng; không tuyên bố replay là live.
 
-## 11. Checkpoint tiến độ ghi nhận ngày 29/11/2026
+## 11. Kết quả bước đầu tại ngày 29/11/2026
 
 **Nhánh tích hợp:** `codex/da005-integrated-20261129`  
 **SHA được kiểm tra:** `caf1e41b2e2f7149836e9d38e1243610c322f66f`  
-**Nguồn:** GitHub `docs/CODEX_HANDOFF.md` và hai báo cáo trong `reports/` tại nhánh trên. Trạng thái là bằng chứng được ghi trong repository/nhật ký agent, không phải một lần kiểm thử độc lập mới trên laptop.
+**Nguồn:** GitHub `docs/CODEX_HANDOFF.md` và hai báo cáo trong `reports/` tại nhánh trên. Các kết quả dưới đây được tổng hợp từ hồ sơ kiểm thử và báo cáo tại phiên bản mã nguồn nêu trên; chưa phải kết quả tái kiểm chứng độc lập.
 
-- V2: 2.259 Python test passed, 16 skipped; Next.js typecheck/lint/build pass; Chrome E2E START/STOP/reload/report với lưu lượng lành tính được ghi nhận. Đây là kết quả trước V3, không áp dụng mặc nhiên cho code mới.
-- V3: đã chuẩn bị IoT-23, export Logistic Regression JSON-only và tích hợp model nghiên cứu vào đường VMware; test nhóm 92 passed và 47 passed; frontend build được ghi nhận pass. Full regression sau V3, GitHub Actions và VMware E2E với model mới chưa được xác nhận.
+- Giai đoạn tích hợp ban đầu: 2.259 Python test passed, 16 skipped; Next.js typecheck/lint/build pass; Chrome E2E START/STOP/reload/report với lưu lượng lành tính được ghi nhận. Đây là kết quả trước V3, không áp dụng mặc nhiên cho code mới.
+- Giai đoạn huấn luyện và tích hợp mô hình: đã chuẩn bị IoT-23, export Logistic Regression JSON-only và tích hợp model nghiên cứu vào đường VMware; test nhóm 92 passed và 47 passed; frontend build được ghi nhận pass. Kiểm thử hồi quy toàn bộ sau tích hợp, CI và kiểm thử end-to-end trên VMware với mô hình mới chưa được xác nhận.
 - Pipeline hiện vẫn có snapshot chờ Zeek flush 125 giây. Chưa chứng minh continuous detection, chưa đo detection latency thật.
-- Handoff Red/Blue V3 dùng fixture offline; `execution_enabled=false`, không phải phiên tấn công thật.
+- Kiểm thử liên kết hai phân hệ sử dụng dữ liệu kiểm thử offline; chưa xác nhận khả năng phát hiện từ thực nghiệm an ninh trực tiếp.
 - Dữ liệu lab riêng: 83 flow duy nhất được audit; 16 flow có nhãn chưa adjudicate độc lập (4 Normal, 12 Attack), 20 flow trong template nhãn null. Chưa đủ căn cứ đánh giá lab độc lập.
 
 ### Benchmark hiện có (offline, không phải chất lượng live)
@@ -275,25 +265,17 @@ Không dùng checkbox đã hoàn thành trong tài liệu này để thay bằng
 
 IoT-23 subset: 12.984 flow trên 6 capture; TRAIN 4.663 (32 Attack), VALIDATION 3.661 (16 Attack), TEST 4.660 (14 Attack). Model 9 feature đánh dấu cả 3 flow lành tính trong một snapshot VMware là ứng viên cần xem xét. Đây là dấu hiệu domain shift đáng nghiên cứu, không phải ước lượng FPR tổng thể của lab. Không suy luận rằng dataset nào tốt hơn chỉ từ so sánh chỉ số giữa các corpus.
 
-Tóm tắt: **đúng hướng đề tài, phần mềm nền tảng đã tiến triển, nhưng AI live detection và nghiệm thu thực nghiệm chưa hoàn thành.** Không sử dụng tỷ lệ phần trăm tiến độ tùy ý thay cho các gate có bằng chứng.
+Kết quả bước đầu cho thấy các thành phần phần mềm nền tảng đã được tích hợp. Chất lượng mô hình trên tập Zeek, khả năng phát hiện trực tiếp và đánh giá thực nghiệm độc lập vẫn là các vấn đề cần giải quyết.
 
-## 12. Quy trình làm việc với agent và quản lý Git
+## 12. Quản lý cấu hình và bảo đảm chất lượng
 
-1. Đọc Master Plan, handoff, trạng thái Git và commit remote; xác minh các thay đổi local trước khi tiếp quản.
-2. Chọn nhiệm vụ theo gate chưa đạt, xác định điều kiện hoàn thành trước khi sửa code.
-3. Sử dụng nhánh tích hợp hiện có hoặc nhánh được nhóm phê duyệt; chỉ một agent sửa cùng worktree tại một thời điểm. Không overwrite code đang làm dở.
-4. Kiểm thử phạm vi thay đổi, kiểm tra diff và bí mật trước commit. Commit nhỏ có nội dung rõ, push checkpoint thường xuyên; không force push, không tự merge main, không xóa nhánh/dữ liệu.
-5. Cập nhật `docs/CODEX_HANDOFF.md` sau mỗi increment: base SHA, thay đổi, test, bằng chứng, trạng thái gate, blocker và việc tiếp theo. Không đưa thông tin xác thực vào prompt chung hay log commit.
-6. Khi bị giới hạn quota hoặc lỗi môi trường, bảo toàn checkpoint đã kiểm tra; nhiệm vụ chưa xong ghi rõ. Không hạ tiêu chuẩn test để tạo PASS.
-7. Chỉ merge khi nhóm duyệt, CI và tiêu chí nghiệm thu phù hợp đã được xác nhận. Không phát sinh chi phí nếu chưa được người dùng đồng ý.
+Mã nguồn, tài liệu và báo cáo tổng hợp được quản lý phiên bản nhằm bảo đảm khả năng truy xuất và tái lập. Mỗi thay đổi cần xác định phạm vi, kiểm thử tương ứng và ghi nhận kết quả. Các dữ liệu nhạy cảm, thông tin xác thực và chứng cứ thô được quản lý riêng, không công bố trong repository.
 
-### Đoạn lệnh dùng khi chuyển phiên (không chứa bí mật)
-
-> Đọc `docs/DA005_MASTER_PLAN.md` và `docs/CODEX_HANDOFF.md`, kiểm tra Git local/remote, tiếp tục gate chưa đạt có ưu tiên cao nhất. Bảo toàn tiến độ và chạy kiểm thử tương ứng; commit/push checkpoint nhỏ sau khi kiểm tra diff và cập nhật handoff. Không thay đổi mục tiêu nghiên cứu, không đánh đồng synthetic/offline với live, không khai báo kết quả thiếu chứng cứ. Giữ nguyên ranh giới thực nghiệm an toàn và không phát sinh chi phí.
+Các bản tích hợp cần được rà soát trước khi hợp nhất. Hồ sơ tiến độ duy trì liên kết giữa phiên bản mã nguồn, hạng mục nghiên cứu, kết quả kiểm thử, giới hạn và công việc tiếp theo. Trạng thái nghiệm thu được xác định trên cơ sở minh chứng thay vì số lượng tính năng hoặc thay đổi mã nguồn.
 
 ## 13. Tài liệu nghiên cứu và nguồn bằng chứng
 
-Nguồn chính thống đã tra cứu ngày 29/11/2026:
+Tài liệu tham khảo:
 
 1. NIST, *Guide to Computer Security Log Management*, SP 800-92, 2006 (bản final): https://csrc.nist.gov/pubs/sp/800/92/final — nền tảng quản lý nhật ký; DOI https://doi.org/10.6028/NIST.SP.800-92.
 2. MITRE, *11 Strategies of a World-Class Cybersecurity Operations Center*, 2022: https://www.mitre.org/news-insights/publication/11-strategies-world-class-cybersecurity-operations-center — chức năng, con người, quy trình và vận hành SOC.
@@ -307,14 +289,15 @@ Nguồn bằng chứng dự án (nhánh tích hợp):
 - Benchmark IoT-23: https://github.com/tbao4151/DA_CNTT/blob/caf1e41b2e2f7149836e9d38e1243610c322f66f/reports/zeek_iot23_offline_benchmark_20261129.json
 - Red/Blue offline handoff: https://github.com/tbao4151/DA_CNTT/blob/caf1e41b2e2f7149836e9d38e1243610c322f66f/reports/red_blue_offline_handoff_verification_20261129.json
 
-Các nguồn trên là điểm xuất phát để nhóm tự đọc, ghi chú và tổng hợp trích dẫn trong báo cáo; không thay thế việc đọc tài liệu hoặc khảo sát nghiên cứu liên quan về ML-IDS, class imbalance, concept/domain shift và đánh giá hệ thống.
+Khảo sát tài liệu tiếp theo tập trung vào hệ thống phát hiện xâm nhập dựa trên học máy (ML-IDS), mất cân bằng lớp, dịch chuyển phân phối dữ liệu và phương pháp đánh giá hệ thống.
 
 ## 14. Quản lý phiên bản Master Plan
 
 | Phiên bản | Ngày | Thay đổi |
 |---|---|---|
-| 1.0 | 29/11/2026 | Chốt định hướng Mini-SIEM/AI/SOC, Network Logs, live detection, tiêu chí nghiệm thu và checkpoint V3; chờ nhóm/GVHD xác nhận các mục tiêu đề xuất |
+| 1.0 | 29/11/2026 | Xác lập phạm vi Mini-SIEM, AI, SOC, nhật ký mạng, phát hiện trực tiếp và tiêu chí nghiệm thu. |
+| 1.1 | 29/11/2026 | Chuẩn hóa văn phong học thuật, tách quy trình triển khai nội bộ khỏi kế hoạch nghiên cứu; giữ nguyên mục tiêu và tiêu chí đánh giá. |
 
-Mỗi lần đổi phạm vi, câu hỏi nghiên cứu hoặc tiêu chí nghiệm thu, ghi quyết định, lý do, người xác nhận và tác động. Trạng thái công việc cập nhật ở handoff thay vì sửa lại mục tiêu để khớp tiến độ.
+Mỗi lần đổi phạm vi, câu hỏi nghiên cứu hoặc tiêu chí nghiệm thu, ghi quyết định, lý do, người xác nhận và tác động. Trạng thái triển khai được cập nhật trong hồ sơ tiến độ; mục tiêu nghiên cứu chỉ thay đổi khi có quyết định được ghi nhận.
 
-**Tiêu chuẩn xuyên suốt:** Nhật ký thực tế được thu thập tự động; AI phân tích độc lập; cảnh báo có chứng cứ; thực nghiệm an ninh được phép; hiệu quả được đánh giá trung thực. Đó là sản phẩm mà DA005 cần hướng tới.
+**Kết luận:** DA005 hướng đến một nguyên mẫu Mini-SIEM có khả năng tự động thu thập nhật ký mạng thực tế, phân tích độc lập bằng AI, phát cảnh báo có chứng cứ và hỗ trợ điều tra. Hiệu quả của hệ thống được đánh giá thông qua dữ liệu chuẩn và thực nghiệm an ninh được cấp phép, với phương pháp và giới hạn được trình bày minh bạch.
