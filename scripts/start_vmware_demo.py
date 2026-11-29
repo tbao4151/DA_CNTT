@@ -19,6 +19,8 @@ def main():
                         help="Independently recorded SHA-256 of the private Zeek manifest")
     parser.add_argument("--public-corpus-manifest", action="store_true",
                         help="Allow a pinned public-corpus Zeek training manifest while keeping Host-only CIDR enforcement on every live capture")
+    parser.add_argument("--allow-experimental-v2-model", action="store_true",
+                        help="Opt in to the experimental 13-feature causal-window v2 continuous model (default keeps v1 fallback).")
     parser.add_argument("--confirm-hostonly", required=True, action="store_true",
                         help="Operator has checked the Ubuntu NIC and VMware Host-only configuration.")
     args = parser.parse_args()
@@ -34,6 +36,7 @@ def main():
         os.environ["DA005_ZEEK_MANIFEST"] = str(args.manifest)
         os.environ["DA005_MANIFEST_SHA256"] = args.manifest_sha256
     os.environ["DA005_MANIFEST_PUBLIC_CORPUS"] = "1" if args.public_corpus_manifest else "0"
+    os.environ["DA005_ALLOW_EXPERIMENTAL_V2_MODEL"] = "1" if args.allow_experimental_v2_model else "0"
     os.environ.update(DA005_VMWARE_PROFILE=str(args.profile), DA005_PROFILE_SHA256=args.profile_sha256,
                       DA005_SESSION_DIR=str(args.sessions), DA005_HOSTONLY_CONFIRMED="1")
     from api.vmware_capture import CaptureFailure, configuration

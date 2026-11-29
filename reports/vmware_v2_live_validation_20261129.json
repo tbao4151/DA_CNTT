@@ -1,0 +1,64 @@
+{
+  "report_version": 1,
+  "status": "REAL_BENIGN_TELEMETRY_PASS",
+  "mode": "live_continuous_zeek_v2_experimental_vs_v1",
+  "fail_closed_guard_verified": true,
+  "restart_persistence_verified": true,
+  "v2_default_promotion": "NOT_PROMOTED_PENDING_G6",
+  "live_session_flow_count": 5,
+  "duplicates": 0,
+  "generation_changes_possible_loss": 0,
+  "offline_online_parity_max_abs_diff": 0.0,
+  "v2_lineage": {
+    "model_sha256": "05cde0495e589d77f1efc9105a76497b9d31784c54068979f445440213803731",
+    "manifest_sha256": "940d97442723c0d9da1a3eb937ebf405d93bae0ebd9ff080922265637d07c087",
+    "feature_schema_version": 2,
+    "model_maturity": "experimental_causal_window_v2",
+    "selected_threshold": 0.15,
+    "target_calibration_source_sha256": [
+      "0131d713b379720a2a8973cbb661a969259ce292c30dc9caef87778ab56ecd0e",
+      "ebb63c89131db112bc0d395e8c61c0a5c733ea99427ff291d815c7dde1c5365b"
+    ]
+  },
+  "v1_vs_v2_live_benign_comparison": {
+    "v1_fallback": {
+      "model_sha256": "6b301da05c7c25a5b56df31018731b860788da8a184f7980afc4890849996fd3",
+      "threshold": 0.4,
+      "flows": 5,
+      "candidate_alerts": 5,
+      "verified_benign_false_positives": 5,
+      "score_distribution": {
+        "min": 0.743482,
+        "median": 0.765657,
+        "p95": 0.992025,
+        "max": 0.992645
+      }
+    },
+    "v2_experimental_causal_domain_adapted": {
+      "model_sha256": "05cde0495e589d77f1efc9105a76497b9d31784c54068979f445440213803731",
+      "threshold": 0.15,
+      "flows": 5,
+      "candidate_alerts": 0,
+      "verified_benign_false_positives": 0,
+      "score_distribution": {
+        "min": 0.002762,
+        "median": 0.004425,
+        "p95": 0.006419,
+        "max": 0.010137
+      },
+      "median_inference_ms": 0.0966,
+      "max_inference_ms": 0.1854,
+      "median_sensor_observed_to_alert_ms": 31.001,
+      "max_sensor_observed_to_alert_ms": 31.999
+    }
+  },
+  "causal_window_runtime": {
+    "tracked_hosts": 1,
+    "buffered_flows": 5,
+    "out_of_order_count": 0,
+    "window_state_json_bytes": 436,
+    "journal_sqlite_bytes": 36864,
+    "offline_scoring_tracemalloc_peak_bytes": 18600
+  },
+  "scientific_disclaimer": "Measured on real live VMware Host-only benign traffic after enabling Zeek ignore_checksums. Compares v1 vs experimental v2 false-positive burden and latency on normal flows only; Attack Recall in VMware lab remains PENDING_STUDENT_EVIDENCE (G6)."
+}

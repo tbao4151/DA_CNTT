@@ -302,3 +302,19 @@ Base `b1b6c31c82c01b9395a55fd44d2753043709f1aa` (short ID `b1b6c31`, see Git his
 - **Next actions for Codex / Students**:
   1. Confirm GitHub Actions `Mini-SIEM quality gates` passes on the V5-4 commit (and run full `pytest -q tests` if desired before defense).
   2. Execute operator-controlled benign + authorized security sessions under [DA005_LAB_EXPERIMENT_GUIDE.md](DA005_LAB_EXPERIMENT_GUIDE.md), run `g6_experiment_toolkit.py export-blinded` + 2-human adjudication + `evaluate-session`, then decide promotion of causal v2 from `experimental` to default.
+
+## V6 · Increment V6-1 (P0 + P1): Full Regression, Domain-Adapted v2 Export & Live VMware Continuous Validation (`379c355`)
+
+- **Base commit**: `379c35545973c511490b771898e053d1ef3f7968` on branch `codex/da005-integrated-20261129` (Master Plan `v1.1`).
+- **P0 synchronization & post-V5 baseline**:
+  - Verified GitHub Actions `Mini-SIEM quality gates` run `46251719369` (`cba03c5`) = `completed / success`.
+  - Executed full Windows Python regression after V5: `.\.venv\Scripts\python.exe -m pytest -q tests` -> **`2282 passed, 16 skipped, 3 warnings in 302.68s` (`exit 0`)**.
+- **P1 domain-adapted v2 export & live VMware validation**:
+  - Extended `src/blue_team_ai/causal_model_artifact.py` with optional target-domain benign calibration (`target_benign_logs`, weighted re-balancing + constrained validation threshold selection + disjoint `target_calibration_source_sha256` provenance). Added reproducible exporter `scripts/export_zeek_causal_v2_model.py` and `--allow-experimental-v2-model` flag to `scripts/start_vmware_demo.py` (v1 remains sole default fallback).
+  - Exported pinned domain-adapted v2 JSON model (`model_sha256=05cde0495e589d77f1efc9105a76497b9d31784c54068979f445440213803731`, `selected_threshold=0.15`, `manifest_sha256=940d974...`, `test_scored=False`) using IoT-23 TRAIN/VALIDATION + `benign-cal-01`/`02` outside Git.
+  - Verified live continuous Host-only monitoring (`status=REAL_BENIGN_TELEMETRY_PASS`, `reports/vmware_v2_live_validation_20261129.json`) with real SSH/UDP-DNS/TCP benign flows, clean FastAPI restart persistence, and exact offline-online parity (`max_abs_diff = 0.0`):
+    - **v1 fallback (`6b301da...`, threshold `0.40`) on `5` live benign flows**: `5/5` candidate alerts (`5` benign FPs, score `[0.7435..0.9926]`, median `0.7657`).
+    - **v2 experimental causal domain-adapted (`05cde049...`, threshold `0.15`) on exact same `5` live benign flows**: **`0/5` candidate alerts (`0` benign FPs)**, score `[0.0028..0.0101]` (median `0.0044`), median pure inference `0.0966 ms` (`max=0.1854 ms`), median sensor-observed-to-alert `31.001 ms`, `tracked_hosts=1`, `buffered_flows=5`, `out_of_order_count=0`, `window_state_json_bytes=436 B`, `journal_sqlite_bytes=36,864 B`, `tracemalloc` peak `18,600 B`.
+  - Kept `v2_default_promotion = NOT_PROMOTED_PENDING_G6` pending G6 operator-controlled security attack validation.
+- **Verification**: `.\.venv\Scripts\python.exe -m pytest -q tests/test_causal_v2_export.py tests/test_causal_online_integration.py tests/test_continuous_zeek.py` -> `PASS` (`9 passed, 1 warning`).
+- **Next**: Increment V6-2 (`P2` Zeek sensor health check module, backend preflight/API/Journal telemetry health & unit tests).

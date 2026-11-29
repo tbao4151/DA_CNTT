@@ -6,6 +6,7 @@ evidence confirms target operational calibration; v1 stays the default fallback.
 """
 from __future__ import annotations
 
+import hashlib
 import math
 from collections.abc import Mapping, Sequence
 
@@ -13,6 +14,7 @@ import numpy as np
 import pandas as pd
 
 from .features import LAB_FEATURE_COLUMNS, ZEEK_MISSING_CATEGORY_TOKEN, extract_zeek_feature_rows
+from .flow_identity import flow_identity
 from .labeled_dataset import LabeledLabDataset
 from .model_artifact import _digest, _finite
 from .offline_baseline import CATEGORICAL, _scores, _validate_dataset
@@ -38,6 +40,7 @@ _V2_KEYS = frozenset({
     "numeric_parameters", "label_authenticity", "test_scored",
     "live_capture", "automated_alerts", "executable_serialization",
 })
+_V2_OPTIONAL_KEYS = frozenset({"target_calibration_source_sha256"})
 _NUMERIC_KEYS = frozenset({"median", "mean", "scale", "weight"})
 
 
@@ -78,8 +81,10 @@ def build_causal_zeek_artifact(
     input_manifest_sha256: str,
     window_seconds: float = 60.0,
     c_value: float = 0.2,
+    target_benign_logs: Sequence[bytes] | None = None,
+    max_target_cal_fpr: float = 0.05,
 ) -> dict[str, object]:
-    """Fit 13-feature causal-window LR on TRAIN, select threshold on VALIDATION."""
+    """Fit 13-feature causal-window LR on TRAIN (+ optional target benign calibration)."""
     from sklearn.compose import ColumnTransformer
     from sklearn.impute import SimpleImputer
     from sklearn.linear_model import LogisticRegression
@@ -91,6 +96,8 @@ def build_causal_zeek_artifact(
     _validate_dataset(dataset)
     if window_seconds <= 0:
         raise ValueError("window_seconds must be positive")
+    if not 0.0 <= max_target_cal_fpr <= 1.0:
+        raise ValueError("max_target_cal_fpr must be in [0, 1]")
 
     by_split_rows: dict[str, list[dict[str, object]]] = {"train": [], "validation": []}
     by_split_labels: dict[str, list[int]] = {"train": [], "validation": []}
@@ -113,6 +120,34 @@ def build_causal_zeek_artifact(
             by_split_rows[split].append(combined)
             by_split_labels[split].append(int(labels[flow["uid"]]))
 
+    target_rows: list[dict[str, object]] = []
+    target_shas: set[str] = set()
+    if target_benign_logs:
+        seen_identities: set[tuple[object, ...]] = set()
+        for raw_log in target_benign_logs:
+            log_sha = hashlib.sha256(raw_log).hexdigest()
+            if log_sha in expected_sources["train"] or log_sha in expected_sources["validation"]:
+                raise ValueError("Target benign calibration log overlaps train/validation split")
+            target_shas.add(log_sha)
+            t_flows = parse_zeek_conn_log(raw_log)
+            t_base = extract_zeek_feature_rows(t_flows)
+            t_win = extract_causal_window_features(t_flows, window_seconds=window_seconds)
+            for flow, b, w in zip(t_flows, t_base, t_win, strict=True):
+                ident = flow_identity(flow)[1:]
+                if ident in seen_identities:
+                    continue
+                seen_identities.add(ident)
+                target_rows.append({k: v for k, v in {**b, **w}.items() if k in CAUSAL_13_FEATURE_COLUMNS})
+
+    train_rows = list(by_split_rows["train"]) + target_rows
+    train_labels = list(by_split_labels["train"]) + ([0] * len(target_rows))
+    if target_rows:
+        orig_n = len(by_split_rows["train"])
+        target_w = max(1.0, (0.25 * orig_n) / len(target_rows))
+        sample_weights: list[float] | None = ([1.0] * orig_n) + ([target_w] * len(target_rows))
+    else:
+        sample_weights = None
+
     pre = ColumnTransformer(
         transformers=[
             ("categorical", OneHotEncoder(handle_unknown="ignore", max_categories=32), list(CATEGORICAL)),
@@ -124,14 +159,24 @@ def build_causal_zeek_artifact(
         ("preprocessing", pre),
         ("classifier", LogisticRegression(C=c_value, class_weight="balanced", max_iter=1000, random_state=42)),
     ])
-    pipe.fit(_causal_frame(by_split_rows["train"]), by_split_labels["train"])
+    fit_kwargs = {"classifier__sample_weight": sample_weights} if sample_weights is not None else {}
+    pipe.fit(_causal_frame(train_rows), train_labels, **fit_kwargs)
     clf = pipe.named_steps["classifier"]
     if list(clf.classes_) != [0, 1] or clf.coef_.shape[0] != 1:
         raise ValueError("Expected binary causal Zeek classifier")
 
     val_probs = pipe.predict_proba(_causal_frame(by_split_rows["validation"]))[:, 1]
     candidates = {t: _scores(by_split_labels["validation"], val_probs, t) for t in EXPERIMENTAL_THRESHOLDS}
-    selected = max(EXPERIMENTAL_THRESHOLDS, key=lambda t: (candidates[t]["f1"], -candidates[t]["fp"], t))
+    if target_rows:
+        cal_probs = pipe.predict_proba(_causal_frame(target_rows))[:, 1]
+        cal_fpr = {t: float(np.mean(cal_probs >= t)) for t in EXPERIMENTAL_THRESHOLDS}
+        feasible = [t for t in EXPERIMENTAL_THRESHOLDS if cal_fpr[t] <= max_target_cal_fpr]
+        if not feasible:
+            min_fpr = min(cal_fpr.values())
+            feasible = [t for t in EXPERIMENTAL_THRESHOLDS if cal_fpr[t] == min_fpr]
+        selected = max(feasible, key=lambda t: (candidates[t]["f1"], -cal_fpr[t], -candidates[t]["fp"], t))
+    else:
+        selected = max(EXPERIMENTAL_THRESHOLDS, key=lambda t: (candidates[t]["f1"], -candidates[t]["fp"], t))
 
     pre_fitted = pipe.named_steps["preprocessing"]
     encoder = pre_fitted.named_transformers_["categorical"]
@@ -184,13 +229,18 @@ def build_causal_zeek_artifact(
         "live_capture": False,
         "automated_alerts": False,
         "executable_serialization": False,
+        **({"target_calibration_source_sha256": sorted(target_shas)} if target_shas else {}),
     }
     validate_causal_zeek_artifact(artifact)
     return artifact
 
 
 def validate_causal_zeek_artifact(artifact: object) -> None:
-    if not isinstance(artifact, Mapping) or set(artifact) != _V2_KEYS:
+    if (
+        not isinstance(artifact, Mapping)
+        or not _V2_KEYS.issubset(artifact)
+        or not set(artifact).issubset(_V2_KEYS | _V2_OPTIONAL_KEYS)
+    ):
         raise ValueError("Unexpected causal Zeek v2 artifact fields")
     if (
         type(artifact["artifact_version"]) is not int
@@ -225,6 +275,16 @@ def validate_causal_zeek_artifact(artifact: object) -> None:
             raise ValueError("Invalid causal Zeek v2 source provenance")
     if set(artifact["train_source_sha256"]) & set(artifact["validation_source_sha256"]):
         raise ValueError("Train/validation sources overlap")
+    if "target_calibration_source_sha256" in artifact:
+        cal_sources = artifact["target_calibration_source_sha256"]
+        if (
+            not isinstance(cal_sources, list) or not 1 <= len(cal_sources) <= 30
+            or any(not _digest(s) for s in cal_sources)
+            or cal_sources != sorted(set(cal_sources))
+        ):
+            raise ValueError("Invalid target calibration source provenance")
+        if set(cal_sources) & (set(artifact["train_source_sha256"]) | set(artifact["validation_source_sha256"])):
+            raise ValueError("Target calibration sources overlap train/validation")
     categorical = artifact["categorical_adjustments"]
     numeric = artifact["numeric_parameters"]
     if not isinstance(categorical, Mapping) or set(categorical) != set(CATEGORICAL):
