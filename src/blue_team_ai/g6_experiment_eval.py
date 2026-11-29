@@ -77,6 +77,12 @@ def build_session_protocol(
         }
         if "notes" in evt and isinstance(evt["notes"], str):
             entry["notes"] = evt["notes"]
+        for link_key in ("linked_uids", "linked_correlation_groups"):
+            if link_key in evt and evt[link_key] is not None:
+                raw_links = evt[link_key]
+                if not isinstance(raw_links, list) or any(not isinstance(x, str) or not x for x in raw_links):
+                    raise ValueError(f"{link_key} must be a list of non-empty strings")
+                entry[link_key] = list(dict.fromkeys(raw_links))
         normalized_events.append(entry)
 
     return {
@@ -266,7 +272,7 @@ def evaluate_continuous_journal_against_ground_truth(
     inf_ms: list[float] = []
     obs_to_issued_ms: list[float] = []
     start_to_obs_ms: list[float] = []
-    tp_issued_ns: list[int] = []
+    tp_records: list[Mapping[str, object]] = []
 
     for rec in verified_records:
         uid = str(rec["uid"])
@@ -276,7 +282,7 @@ def evaluate_continuous_journal_against_ground_truth(
         scores.append(float(rec["score"]))
         if pred and truth == 1:
             tp += 1
-            tp_issued_ns.append(int(rec["issued_ns"]))
+            tp_records.append(rec)
         elif pred and truth == 0:
             fp += 1
         elif not pred and truth == 0:
@@ -302,19 +308,58 @@ def evaluate_continuous_journal_against_ground_truth(
         "positive_prevalence": sum(truths) / support,
     }
 
-    # Independent detection latency: earliest matched true-positive issued_ns minus earliest
-    # independent event start clock recorded outside the detector in session_protocol.json.
+    # Independent detection latency: link each true-positive alert strictly to its
+    # independent event by UID -> correlation_group -> tight time window so
+    # unrelated alerts never contaminate detection latency.
     ind_latencies_ms: list[float] = []
     det_latency_status = "NOT_MEASURED_NO_INDEPENDENT_EVENT_CLOCK"
+    unlinked_tp_count = 0
     if protocol and protocol.get("independent_events"):
-        ev_starts_ns = sorted(_parse_utc_ns(e["started_at_utc"]) for e in protocol["independent_events"])
-        if ev_starts_ns and tp_issued_ns:
-            first_attack_ns = ev_starts_ns[0]
-            for ins in tp_issued_ns:
-                if ins >= first_attack_ns:
-                    ind_latencies_ms.append((ins - first_attack_ns) / 1_000_000)
-            if ind_latencies_ms:
-                det_latency_status = "MEASURED_AGAINST_INDEPENDENT_PROTOCOL_CLOCK"
+        events_list = list(protocol["independent_events"])
+        tol_ms = float(protocol.get("clock_sync", {}).get("max_allowed_skew_ms", 2000.0))
+        tol_ns = int(tol_ms * 1_000_000)
+        parsed_events = [
+            (
+                _parse_utc_ns(e["started_at_utc"]),
+                _parse_utc_ns(e["ended_at_utc"]),
+                set(e.get("linked_uids", ())),
+                set(e.get("linked_correlation_groups", ())),
+            )
+            for e in events_list
+        ]
+        for rec in tp_records:
+            rec_uid = str(rec["uid"])
+            rec_cg = str(rec.get("correlation_group") or "")
+            rec_issued = int(rec["issued_ns"])
+            rec_start = _parse_utc_ns(rec["event_start"])
+            matched_start: int | None = None
+            for ev_start, _ev_end, uid_links, _cg_links in parsed_events:
+                if rec_uid in uid_links and rec_issued >= ev_start:
+                    matched_start = ev_start
+                    break
+            if matched_start is None and rec_cg:
+                for ev_start, _ev_end, _uid_links, cg_links in parsed_events:
+                    if rec_cg in cg_links and rec_issued >= ev_start:
+                        matched_start = ev_start
+                        break
+            if matched_start is None:
+                candidates = [
+                    ev_start
+                    for ev_start, ev_end, uid_links, cg_links in parsed_events
+                    if not uid_links and not cg_links
+                    and (ev_start - tol_ns) <= rec_start <= (ev_end + tol_ns)
+                    and rec_issued >= ev_start
+                ]
+                if candidates:
+                    matched_start = candidates[0]
+            if matched_start is not None:
+                ind_latencies_ms.append((rec_issued - matched_start) / 1_000_000)
+            else:
+                unlinked_tp_count += 1
+        if ind_latencies_ms:
+            det_latency_status = "MEASURED_AGAINST_LINKED_PROTOCOL_EVENT"
+        elif tp_records:
+            det_latency_status = "NOT_MEASURED_NO_MATCHED_TP_LINK"
 
     return {
         "report_version": 1,
@@ -347,6 +392,8 @@ def evaluate_continuous_journal_against_ground_truth(
             "sensor_observed_to_alert_ms": _latency_stats(obs_to_issued_ms),
             "zeek_event_start_to_observed_ms": _latency_stats(start_to_obs_ms),
             "independent_detection_latency_ms": _latency_stats(ind_latencies_ms) if ind_latencies_ms else None,
+            "matched_tp_alerts_for_latency": len(ind_latencies_ms),
+            "unlinked_tp_alerts_excluded_from_latency": unlinked_tp_count,
             "detection_latency_status": det_latency_status,
         },
         "ground_truth_auto_confirmed": False,

@@ -112,7 +112,7 @@ def test_g6_full_blinded_adjudication_and_separated_detection_latency(tmp_path: 
     final_bytes = json.dumps(final_doc).encode("utf-8")
     final_sha = hashlib.sha256(final_bytes).hexdigest()
 
-    # Build independent session protocol whose event clock started 5 seconds before issued_ns
+    # Build independent session protocol explicitly linked by UID (started 5s before issued_ns)
     first_issued_ns = int(live_journal.view()["records"][1]["issued_ns"])
     event_start_iso = datetime.fromtimestamp((first_issued_ns - 5_000_000_000) / 1e9, tz=timezone.utc).isoformat()
     event_end_iso = datetime.fromtimestamp(first_issued_ns / 1e9, tz=timezone.utc).isoformat()
@@ -128,6 +128,7 @@ def test_g6_full_blinded_adjudication_and_separated_detection_latency(tmp_path: 
             "category": "authorized_probe",
             "started_at_utc": event_start_iso,
             "ended_at_utc": event_end_iso,
+            "linked_uids": [uids[1]],
         }],
     )
     assert proto["clock_sync"]["within_tolerance"] is True
@@ -142,7 +143,7 @@ def test_g6_full_blinded_adjudication_and_separated_detection_latency(tmp_path: 
     assert no_proto_eval["timing_breakdown_ms"]["independent_detection_latency_ms"] is None
     assert no_proto_eval["timing_breakdown_ms"]["detection_latency_status"] == "NOT_MEASURED_NO_INDEPENDENT_EVENT_CLOCK"
 
-    # With protocol -> measures exact confusion counts and separated detection latency
+    # With protocol -> measures exact confusion counts and linked detection latency
     preds = [bool(r["candidate"]) for r in live_journal.view()["records"]]
     expected_tp = int(preds[1] is True)
     expected_fp = int(preds[0] is True)
@@ -162,8 +163,154 @@ def test_g6_full_blinded_adjudication_and_separated_detection_latency(tmp_path: 
     assert ev["metrics"]["recall"] == (1.0 if expected_tp else 0.0)
     assert ev["ground_truth_auto_confirmed"] is False
     assert ev["detector_received_labels"] is False
-    assert ev["timing_breakdown_ms"]["detection_latency_status"] == "MEASURED_AGAINST_INDEPENDENT_PROTOCOL_CLOCK"
+    assert ev["timing_breakdown_ms"]["detection_latency_status"] == "MEASURED_AGAINST_LINKED_PROTOCOL_EVENT"
+    assert ev["timing_breakdown_ms"]["matched_tp_alerts_for_latency"] == 1
+    assert ev["timing_breakdown_ms"]["unlinked_tp_alerts_excluded_from_latency"] == 0
     assert ev["timing_breakdown_ms"]["independent_detection_latency_ms"]["median"] >= 4900.0
+
+    # Unrelated linked UID excludes positive alerts from polluting detection latency
+    unlinked_proto = build_session_protocol(
+        session_id="g6-synth-unlinked",
+        experiment_type="authorized_security_experiment",
+        operator_id="operator_student_a",
+        authorized_cidr=profile["cidr"],
+        host_utc="2026-11-29T10:00:00+00:00",
+        guest_utc="2026-11-29T10:00:00+00:00",
+        independent_events=[{
+            "event_id": "evt-unrelated",
+            "category": "authorized_probe",
+            "started_at_utc": event_start_iso,
+            "ended_at_utc": event_end_iso,
+            "linked_uids": ["Cunrelated999"],
+        }],
+    )
+    unlinked_bytes = json.dumps(unlinked_proto).encode("utf-8")
+    ev_unlinked = evaluate_continuous_journal_against_ground_truth(
+        live_journal.path,
+        final_bytes,
+        expected_labels_sha256=final_sha,
+        protocol_bytes=unlinked_bytes,
+        expected_protocol_sha256=hashlib.sha256(unlinked_bytes).hexdigest(),
+    )
+    assert ev_unlinked["timing_breakdown_ms"]["independent_detection_latency_ms"] is None
+    assert ev_unlinked["timing_breakdown_ms"]["unlinked_tp_alerts_excluded_from_latency"] == 1
+    assert ev_unlinked["timing_breakdown_ms"]["detection_latency_status"] == "NOT_MEASURED_NO_MATCHED_TP_LINK"
+
+    # Also test linked_correlation_groups linkage priority
+    rec_cg = str(live_journal.view()["records"][1]["correlation_group"])
+    cg_proto = build_session_protocol(
+        session_id="g6-synth-cg",
+        experiment_type="authorized_security_experiment",
+        operator_id="operator_student_a",
+        authorized_cidr=profile["cidr"],
+        host_utc="2026-11-29T10:00:00+00:00",
+        guest_utc="2026-11-29T10:00:00+00:00",
+        independent_events=[{
+            "event_id": "evt-cg",
+            "category": "authorized_probe",
+            "started_at_utc": event_start_iso,
+            "ended_at_utc": event_end_iso,
+            "linked_correlation_groups": [rec_cg],
+        }],
+    )
+    cg_bytes = json.dumps(cg_proto).encode("utf-8")
+    ev_cg = evaluate_continuous_journal_against_ground_truth(
+        live_journal.path,
+        final_bytes,
+        expected_labels_sha256=final_sha,
+        protocol_bytes=cg_bytes,
+        expected_protocol_sha256=hashlib.sha256(cg_bytes).hexdigest(),
+    )
+    assert ev_cg["timing_breakdown_ms"]["detection_latency_status"] == "MEASURED_AGAINST_LINKED_PROTOCOL_EVENT"
+    assert ev_cg["timing_breakdown_ms"]["matched_tp_alerts_for_latency"] == 1
+
+    # Full CLI subprocess chain check (outside repo tmp_path)
+    import subprocess
+    cli_dir = tmp_path / "cli-chain"
+    cli_report = tmp_path / "cli-eval-report.json"
+    init_res = subprocess.run([
+        sys.executable, str(ROOT / "scripts" / "g6_experiment_toolkit.py"), "init-session",
+        "--session-dir", str(cli_dir), "--session-id", "g6-cli-01",
+        "--experiment-type", "authorized_security_experiment",
+        "--operator-id", "student_a", "--authorized-cidr", profile["cidr"],
+        "--host-utc", "2026-11-29T10:00:00+00:00", "--guest-utc", "2026-11-29T10:00:00.100000+00:00",
+    ], capture_output=True, text=True, check=True)
+    assert json.loads(init_res.stdout)["status"] == "protocol_initialized"
+    exp_dir = cli_dir / "blinded"
+    exp_res = subprocess.run([
+        sys.executable, str(ROOT / "scripts" / "g6_experiment_toolkit.py"), "export-blinded",
+        "--journal", str(live_journal.path), "--out-dir", str(exp_dir),
+    ], capture_output=True, text=True, check=True)
+    exp_meta = json.loads(exp_res.stdout)
+    (exp_dir / "annotator_a.json").write_bytes(a_bytes)
+    (exp_dir / "annotator_b.json").write_bytes(b_bytes)
+    a_cli_sha = hashlib.sha256((exp_dir / "annotator_a.json").read_bytes()).hexdigest()
+    b_cli_sha = hashlib.sha256((exp_dir / "annotator_b.json").read_bytes()).hexdigest()
+    subprocess.run([
+        sys.executable, str(ROOT / "scripts" / "review_zeek_annotation_agreement.py"),
+        "--log", str(exp_dir / "conn.log"),
+        "--annotation-a", str(exp_dir / "annotator_a.json"),
+        "--annotation-b", str(exp_dir / "annotator_b.json"),
+        "--expected-log-sha256", exp_meta["conn_log_sha256"],
+        "--expected-a-sha256", a_cli_sha,
+        "--expected-b-sha256", b_cli_sha,
+        "--output", str(exp_dir / "agreement.json"),
+    ], capture_output=True, text=True, check=True)
+    subprocess.run([
+        sys.executable, str(ROOT / "scripts" / "prepare_zeek_disagreements.py"),
+        "--log", str(exp_dir / "conn.log"),
+        "--annotation-a", str(exp_dir / "annotator_a.json"),
+        "--annotation-b", str(exp_dir / "annotator_b.json"),
+        "--expected-log-sha256", exp_meta["conn_log_sha256"],
+        "--expected-a-sha256", a_cli_sha,
+        "--expected-b-sha256", b_cli_sha,
+        "--output", str(exp_dir / "worksheet.json"),
+        "--acknowledge-private-uids",
+    ], capture_output=True, text=True, check=True)
+    ws_obj = json.loads((exp_dir / "worksheet.json").read_text(encoding="utf-8"))
+    ws_obj["disagreements_by_uid"][uids[1]]["adjudicated_label"] = 1
+    ws_obj["disagreements_by_uid"][uids[1]]["evidence_reference"] = "cli_verified_event"
+    (exp_dir / "worksheet.json").write_text(json.dumps(ws_obj), encoding="utf-8")
+    ws_cli_sha = hashlib.sha256((exp_dir / "worksheet.json").read_bytes()).hexdigest()
+    subprocess.run([
+        sys.executable, str(ROOT / "scripts" / "finalize_zeek_adjudication.py"),
+        "--log", str(exp_dir / "conn.log"),
+        "--annotation-a", str(exp_dir / "annotator_a.json"),
+        "--annotation-b", str(exp_dir / "annotator_b.json"),
+        "--worksheet", str(exp_dir / "worksheet.json"),
+        "--expected-log-sha256", exp_meta["conn_log_sha256"],
+        "--expected-a-sha256", a_cli_sha,
+        "--expected-b-sha256", b_cli_sha,
+        "--expected-worksheet-sha256", ws_cli_sha,
+        "--output", str(exp_dir / "final_labels.json"),
+        "--confirm-manual-evidence-review",
+    ], capture_output=True, text=True, check=True)
+    fin_cli_sha = hashlib.sha256((exp_dir / "final_labels.json").read_bytes()).hexdigest()
+    subprocess.run([
+        sys.executable, str(ROOT / "scripts" / "verify_zeek_final_labels.py"),
+        "--log", str(exp_dir / "conn.log"),
+        "--annotation-a", str(exp_dir / "annotator_a.json"),
+        "--annotation-b", str(exp_dir / "annotator_b.json"),
+        "--worksheet", str(exp_dir / "worksheet.json"),
+        "--final-annotation", str(exp_dir / "final_labels.json"),
+        "--expected-log-sha256", exp_meta["conn_log_sha256"],
+        "--expected-a-sha256", a_cli_sha,
+        "--expected-b-sha256", b_cli_sha,
+        "--expected-worksheet-sha256", ws_cli_sha,
+        "--expected-final-sha256", fin_cli_sha,
+    ], capture_output=True, text=True, check=True)
+    (cli_dir / "session_protocol.json").write_bytes(proto_bytes)
+    eval_res = subprocess.run([
+        sys.executable, str(ROOT / "scripts" / "g6_experiment_toolkit.py"), "evaluate-session",
+        "--journal", str(live_journal.path),
+        "--final-labels", str(exp_dir / "final_labels.json"),
+        "--expected-labels-sha256", fin_cli_sha,
+        "--protocol", str(cli_dir / "session_protocol.json"),
+        "--expected-protocol-sha256", proto_sha,
+        "--output-report", str(cli_report),
+    ], capture_output=True, text=True, check=True)
+    assert json.loads(eval_res.stdout)["status"] == "evaluation_complete"
+    assert json.loads(cli_report.read_text(encoding="utf-8"))["metrics"]["recall"] == 1.0
 
     # Tampered SQLite record must fail closed
     with live_journal.db() as conn:

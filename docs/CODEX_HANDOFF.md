@@ -340,3 +340,13 @@ Base `b1b6c31c82c01b9395a55fd44d2753043709f1aa` (short ID `b1b6c31`, see Git his
   - `npm.cmd run lint` -> `PASS` (`No ESLint warnings or errors`).
   - `npm.cmd run build` -> `PASS` (`11/11` static pages compiled).
 - **Next**: Increment V6-4 (`P4` harden G6 event-to-UID/correlation-group latency linkage in `g6_experiment_eval.py`, test full CLI chain & prepare student G6 staging kit outside Git).
+
+## V6 · Increment V6-4 (P4): G6 Event-to-UID/Correlation-Group Linkage & CLI Chain Verification (`cdb48d3`)
+
+- **Base commit**: `cdb48d35e116776310ded2d07b93e5152dfb42ec` on branch `codex/da005-integrated-20261129` (Master Plan `v1.1`).
+- **Changes**:
+  - Hardened `src/blue_team_ai/g6_experiment_eval.py`: added optional `linked_uids` and `linked_correlation_groups` fields on `independent_events` inside `build_session_protocol`, priority-ordered latency linkage (`uid` -> `correlation_group` -> tight time-window only for unlinked events), and explicit `matched_tp_alerts_for_latency` + `unlinked_tp_alerts_excluded_from_latency` accounting so unrelated alerts never skew `independent_detection_latency_ms`.
+  - Expanded `tests/test_g6_experiment_toolkit.py`: verified explicit `linked_uids` and `linked_correlation_groups` latency linkage, exclusion of unrelated alerts (`NOT_MEASURED_NO_MATCHED_TP_LINK`), and full end-to-end CLI subprocess chain (`g6_experiment_toolkit.py init-session` -> `export-blinded` -> `review_zeek_annotation_agreement.py` -> `prepare_zeek_disagreements.py` -> `finalize_zeek_adjudication.py` -> `verify_zeek_final_labels.py` -> `evaluate-session`).
+  - Created ready-to-use student G6 template outside Git (`v6-g6-ready-template` with `events_template.json` and `README_G6_CHECKLIST.txt`).
+- **Verification**: `.\.venv\Scripts\python.exe -m pytest -q tests/test_g6_experiment_toolkit.py tests/test_zeek_adjudicated_labels.py tests/test_zeek_annotation_agreement.py tests/test_zeek_final_label_verify.py` -> `PASS` (`47 passed, 1 warning in 4.52s`).
+- **Next**: Increment V6-5 (`P5 + P6` author `DA005_SYSTEM_ARCHITECTURE.md`, `DA005_DEMO_RUNBOOK.md`, `DA005_ACCEPTANCE_MATRIX.md`, run live Chrome headless E2E with experimental v2 + Sensor Health UI, run targeted regression + CI check, and finalize handoff).
