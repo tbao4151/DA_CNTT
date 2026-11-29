@@ -37,6 +37,15 @@ Tài liệu chuẩn hóa quy trình kiểm tra môi trường, khởi chạy th�
     -PublicCorpusManifest -ConfirmHostOnly
   ```
 - **Chế độ thử nghiệm Causal Window v2 Experimental (khi cần trình diễn kết quả V5/V6 giảm cảnh báo giả)**:
+  Khởi chạy một lệnh (mở Backend kèm `DA005_ALLOW_EXPERIMENTAL_V2_MODEL=1` và Frontend):
+  ```powershell
+  powershell -ExecutionPolicy Bypass -File scripts/launch_local_demo.ps1 `
+    -ProfilePath <PRIVATE_PROFILE_V2_JSON> -ProfileSha256 <V2_PROFILE_SHA256> `
+    -SessionsDir <PRIVATE_SESSIONS_DIR> `
+    -ManifestPath <PRIVATE_MANIFEST_JSON> -ManifestSha256 <MANIFEST_SHA256> `
+    -PublicCorpusManifest -AllowExperimentalV2Model -ConfirmHostOnly
+  ```
+  Hoặc khởi chạy thủ công từng terminal khi cần theo dõi log riêng:
   Khởi động Backend ở Terminal 1:
   ```powershell
   .\.venv\Scripts\python.exe scripts/start_vmware_demo.py `
@@ -72,14 +81,24 @@ Tài liệu chuẩn hóa quy trình kiểm tra môi trường, khởi chạy th�
 
 ## 4. Hậu kiểm độc lập G6 sau buổi thực nghiệm (Không có nhãn AI)
 
-1. Xuất mẫu mù cho 2 người đánh giá:
+1. Khởi tạo hồ sơ phiên thực nghiệm trước khi bấm `START` bằng `g6_experiment_toolkit.py init-session` (có thể truyền `--events-json` chứa `started_at_utc`/`ended_at_utc` hoặc cập nhật `events_template.json` trong thư mục phiên).
+2. Sau khi hoàn tất phiên thực nghiệm và bấm `STOP`, xuất mẫu mù cho 2 người đánh giá:
    ```powershell
    .\.venv\Scripts\python.exe scripts/g6_experiment_toolkit.py export-blinded `
      --journal <PRIVATE_SESSIONS_DIR>\continuous\<SESSION_ID>\records.sqlite3 `
      --out-dir <PRIVATE_G6_DIR>\blinded
    ```
-2. Hai người điền `annotator_a.json` và `annotator_b.json` độc lập, chạy `review_zeek_annotation_agreement.py`, hòa giải bất đồng (`prepare_zeek_disagreements.py --acknowledge-private-uids` + `finalize_zeek_adjudication.py --confirm-manual-evidence-review`) và kiểm tra chuỗi hash (`verify_zeek_final_labels.py`).
-3. Đối chiếu với `session_protocol.json` (đã ghi `started_at_utc`, `ended_at_utc` và `linked_uids` / `linked_correlation_groups`) bằng `g6_experiment_toolkit.py evaluate-session` để thu Confusion Matrix, Precision, Recall, F1, FPR, PR-AUC và `independent_detection_latency_ms`.
+3. Hai người điền `annotator_a.json` và `annotator_b.json` độc lập (không xem điểm dự đoán mô hình), chạy `review_zeek_annotation_agreement.py`, hòa giải bất đồng (`prepare_zeek_disagreements.py --acknowledge-private-uids` + `finalize_zeek_adjudication.py --confirm-manual-evidence-review`) và kiểm tra chuỗi hash (`verify_zeek_final_labels.py --log ... --annotation-a ... --annotation-b ... --worksheet ... --final-annotation ...` cùng các `--expected-*-sha256`).
+4. Đối chiếu với `session_protocol.json` (đã ghi `started_at_utc`, `ended_at_utc` và `linked_uids` / `linked_correlation_groups`) bằng `g6_experiment_toolkit.py evaluate-session` để thu Confusion Matrix, Precision, Recall, F1, FPR, PR-AUC và `independent_detection_latency_ms`.
+
+### 4.1. Checklist thao tác trên Laptop & VMware cho Sinh viên (G6)
+
+1. **Cô lập VMware Host-only**: Bật VM Ubuntu (`ens33` trên `VMnet2`), kiểm tra không gắn Bridged/NAT và không bật IP forwarding; xác nhận lệch đồng hồ UTC giữa Windows host và Ubuntu guest `<= 2 s`.
+2. **Kiểm tra Zeek & helper tối thiểu quyền**: Trên VM, kiểm tra `zeekctl status` ở trạng thái `running` và `/opt/zeek/share/zeek/site/local.zeek` giữ `redef ignore_checksums = T;`.
+3. **Kiểm tra tiền khởi động & mở UI**: Chạy `launch_local_demo.ps1 ... -ConfirmHostOnly -CheckOnly` (trạng thái `PASS`), sau đó khởi chạy phiên demo (mặc định v1 hoặc thêm `-AllowExperimentalV2Model` cho phiên đối chứng v2) và mở `http://127.0.0.1:3000/vmware-session`.
+4. **Xác nhận Sensor Health**: Chỉ tiếp tục khi giao diện báo `HEALTHY` (không có lỗi checksum hoặc mất kết nối reader).
+5. **Chạy phiên đối chứng & tấn công được cấp phép**: Ghi lại mốc UTC thực tế vào sự kiện phiên (`init-session`), bấm **Start Live Continuous Monitoring**, thực thi tác vụ bình thường hoặc tấn công trong phạm vi VMnet2 cô lập, sau đó bấm **Stop**.
+6. **Khóa chứng cứ & gắn nhãn mù 2 người**: Chạy `export-blinded` -> 2 sinh viên/GV độc lập điền `annotator_a.json` và `annotator_b.json` -> chạy `review_zeek_annotation_agreement.py` -> `prepare_zeek_disagreements.py --acknowledge-private-uids` -> `finalize_zeek_adjudication.py --confirm-manual-evidence-review` -> `verify_zeek_final_labels.py` -> `evaluate-session`.
 
 ---
 

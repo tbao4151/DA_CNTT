@@ -50,6 +50,21 @@ Tài liệu đối chiếu trung thực hiện trạng đề tài **DA005 — SE
 | Sai lệch điểm offline vs continuous online | — | **`0,0` (khớp tuyệt đối)** |
 | Trạng thái bộ nhớ causal window | Không áp dụng | `1` host, `5` flow, `436 B` JSON state, `18.600 B` peak Python memory |
 
+### 2.3. Kiểm chứng trực tiếp Artifact v2 đóng băng ở ngưỡng `0,15` (V7)
+
+Bằng chứng định lượng trong [zeek_v2_frozen_artifact_eval_20261129.json](file:///E:/DA_CNTT/reports/zeek_v2_frozen_artifact_eval_20261129.json) đánh giá **trực tiếp** artifact JSON đã export `zeek-causal-v2-domain-adapted.json` (`sha256=05cde0495e589d77f1efc9105a76497b9d31784c54068979f445440213803731`, ngưỡng `0,15`) so với v1 fallback (`6b301da0...`, ngưỡng `0,40`), tách biệt hoàn toàn với cấu hình nghiên cứu V5 ở ngưỡng `0,25`:
+
+- **Tính tái lập & tương đương online**: `reproducible_exact_sha256_match = true`, `offline_online_parity_max_abs_diff = 0,0` trên `14` flow live V6 trong SQLite journal.
+- **Tập lành tính VMware (`attack_recall_status = PENDING_STUDENT_EVIDENCE`)**:
+  - `vmware_in_calibration_benign` (`29` flow): v1 `19/29` (`FPR 0,6552`, trung vị `0,540568`) -> v2 `0/29` (`FPR 0,0000`, trung vị `0,000898`, max `0,071336`).
+  - `vmware_strictly_heldout_benign` (`16` flow giữ kín): v1 `6/16` (`FPR 0,3750`, trung vị `0,338172`) -> v2 `0/16` (`FPR 0,0000`, trung vị `0,000766`, max `0,07628`).
+  - `vmware_live_v6_benign_sessions` (`14` flow live V6): v1 `14/14` (`FPR 1,0000`, trung vị `0,754416`) -> v2 `0/14` (`FPR 0,0000`, trung vị `0,005551`, max `0,011543`).
+- **Tập công khai IoT-23 ở ngưỡng `0,15`**:
+  - `iot23_validation` (`3.661`): `TP=7, FP=4, FN=9`, `Precision=0,6364`, `Recall=0,4375`, `F1=0,5185`, `FPR=0,0011`, `PR-AUC=0,5748`, `ROC-AUC=0,9407` (v1: `F1=0,1793`, `FPR=0,0318`).
+  - `exploratory_previously_inspected_test` (`4.660`): `TP=11, FP=70, FN=3`, `Precision=0,1358`, `Recall=0,7857`, `F1=0,2316`, `FPR=0,0151`, `PR-AUC=0,1976`, `ROC-AUC=0,9827` (v1: `F1=0,0756`, `FPR=0,0573`).
+  - `unseen_benign_somfy_7_1` (`130`): v1 `9/130` (`FPR 0,0692`) -> v2 `1/130` (`FPR 0,0077`).
+  - `external_8_1` (`10.403`, lưu ý kỹ thuật): ở ngưỡng `0,15`, v2 đạt `TP=8.222, FP=2.067, FN=0`, `Precision=0,7991`, `Recall=1,0000`, `F1=0,8883`, `FPR=0,9477`, `PR-AUC=0,9995`, `ROC-AUC=0,9979` do ngưỡng thấp gây lan truyền cửa sổ nhân quả theo IP nguồn khi host bị bão hòa bởi lưu lượng C&C (v1 đạt `TP=8.222, FP=2, F1=0,9999`). Đây là lý do quan trọng giữ `v2` ở trạng thái `experimental` và chưa nâng mặc định trước khi có bằng chứng lab G6.
+
 ---
 
 ## 3. Đối chiếu Tiêu chí Hoàn thành (Definition of Done)

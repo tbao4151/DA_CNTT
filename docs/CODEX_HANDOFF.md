@@ -417,3 +417,39 @@ Base `b1b6c31c82c01b9395a55fd44d2753043709f1aa` (short ID `b1b6c31`, see Git his
       - `external_8_1` (`10,403`): `TP=8222, R=1.0000, PR-AUC=0.9995, ROC-AUC=0.9979`, **however at `threshold=0.15` `FP=2067` (`FPR=0.9477`, `F1=0.8883`)** due to host-burst causal-window bleed on the heavily C&C-saturated capture (reinforcing keeping v2 `experimental` until G6).
 - **Verification**: `.\.venv\Scripts\python.exe -m pytest -q tests/test_verify_frozen_v2_artifact.py tests/test_causal_v2_export.py` -> `PASS` (`2 passed in 1.44s` + export tests).
 - **Next**: Increment V7-3 (`P3 + P4` sync `DA005_SYSTEM_ARCHITECTURE.md`, `DA005_DEMO_RUNBOOK.md`, `DA005_ACCEPTANCE_MATRIX.md`, add laptop/VMware student G6 checklist, run final V7 + contract tests, and write complete Codex handoff).
+
+---
+
+## V7 · Increment V7-3 (P3 + P4): Final Hardening Sync, G6 Readiness & Complete Codex Handoff (`98da10e`)
+
+- **Base commit**: `98da10ede26e2d0a23b15acf48b27a89904aa671` on branch `codex/da005-integrated-20261129` (Master Plan `v1.1`).
+- **Completed V7 Increments**:
+  - `9819288` (`V7-1`, P0+P1): Fixed mid-session `CaptureFailure` recovery (`ever_monitored` keeps session `("running", "reconnecting")` for transient SSH/Zeek drops while pre-monitoring failures remain `preflight_failed`), fail-closed `journal_evidence_integrity_failed` on `/sensor-health` when SQLite integrity raises `ValueError`, cleared stale `sensor` state and early-`STOP` green steps in `frontend/src/components/VMwareMonitor.tsx`, and added `-AllowExperimentalV2Model` switch in `scripts/launch_local_demo.ps1`.
+  - `98da10e` (`V7-2`, P2): Added `scripts/verify_frozen_v2_artifact.py` and `reports/zeek_v2_frozen_artifact_eval_20261129.json` proving byte-for-byte SHA-256 reproducibility (`rebuilt_sha256 == frozen_sha256`), `0.0` offline-online parity over `14` live V6 flows, `0/16` held-out VMware benign FP, and `0/14` live V6 benign FP (`0.00%` vs v1 `14/14`), while transparently reporting `external_8_1` (`FP=2067/2181`, `FPR=0.9477` at threshold `0.15` due to host-burst causal-window bleed, `PR-AUC=0.9995`) so v2 stays `experimental` until G6 lab evidence.
+  - `V7-3` (this commit, P3+P4): Synced [DA005_ACCEPTANCE_MATRIX.md](DA005_ACCEPTANCE_MATRIX.md) (§2.3), [DA005_SYSTEM_ARCHITECTURE.md](DA005_SYSTEM_ARCHITECTURE.md) (§4), and [DA005_DEMO_RUNBOOK.md](DA005_DEMO_RUNBOOK.md) (§2 `-AllowExperimentalV2Model`, §4 exact G6 CLI pipeline flags, §4.1 Student Laptop & VMware G6 Checklist); updated private external G6 kit checklist outside Git.
+- **Current Master Plan v1.1 Gate Snapshot (`G0–G7`)**:
+  - `G0`: `PARTIAL` (Architecture, Master Plan v1.1, Lab Guide synced; awaits formal student/advisor sign-off).
+  - `G1`: `PARTIAL` (Provenance-locked IoT-23 + 3 benign VMware captures verified; awaits 2-human labeled multi-session G6 attack+benign dataset).
+  - `G2`: `PARTIAL` (Frozen v2 artifact verified `0/16` held-out VMware FP and `0/14` live V6 benign FP; awaits G6 `Attack Recall` + `external_8_1` `0.15` burst trade-off resolution before default promotion).
+  - `G3`: `PASS` (Incremental live ingestion, least-privilege Zeek helper, rotation/restart/dedup, `sensor_health`, transient reconnect recovery).
+  - `G4`: `PASS` *(v1 fallback default / v2 experimental opt-in)* (`max_abs_diff = 0.0`, fail-closed SQLite SHA-256 chain).
+  - `G5`: `PASS` (`/vmware-session` 9-step SOC UI, health gate, triage, stop & JSON evidence export).
+  - `G6`: `READY_FOR_OPERATOR_EXECUTION` / `PENDING_STUDENT_EVIDENCE` (Toolkit & runbook verified end-to-end; awaits student authorized lab execution + 2-annotator blind labeling).
+  - `G7`: `PARTIAL` (Docs, tests, Next.js build synced; awaits G6 report & final thesis submission).
+- **Frozen Model & Corpus Metadata (Outside Git)**:
+  - **v1 Default Fallback**: `zeek-iot23-research-model.json` (`sha256=6b301da05c7c25a5b56df31018731b860788da8a184f7980afc4890849996fd3`, `feature_schema_version=1`, 9 features, threshold `0.40`).
+  - **v2 Experimental Opt-in**: `zeek-causal-v2-domain-adapted.json` (`sha256=05cde0495e589d77f1efc9105a76497b9d31784c54068979f445440213803731`, `feature_schema_version=2`, 13 causal features, `selected_threshold=0.15`, `test_scored=False`, `reproducible_exact_sha256_match=True`).
+  - **Public IoT-23 Corpus Manifest**: `manifest.json` (`sha256=940d97442723c0d9da1a3eb937ebf405d93bae0ebd9ff080922265637d07c087`).
+- **Reference Launch Commands**:
+  - Pre-flight check (`PASS` gate): `powershell -ExecutionPolicy Bypass -File scripts/launch_local_demo.ps1 -ProfilePath <PRIVATE_PROFILE_JSON> -ProfileSha256 <PROFILE_SHA256> -SessionsDir <PRIVATE_SESSIONS_DIR> -ManifestPath <PRIVATE_MANIFEST_JSON> -ManifestSha256 <MANIFEST_SHA256> -PublicCorpusManifest -ConfirmHostOnly -CheckOnly`
+  - Experimental v2 one-click launch: add `-ProfilePath <PRIVATE_PROFILE_V2_JSON> -ProfileSha256 <V2_PROFILE_SHA256> -AllowExperimentalV2Model`.
+- **Verification & CI Status**:
+  - `.\.venv\Scripts\python.exe -m compileall -q app.py src scripts` -> `PASS`.
+  - `.\.venv\Scripts\python.exe -m pytest -q tests/test_sensor_health.py tests/test_continuous_zeek.py tests/test_verify_frozen_v2_artifact.py tests/test_g6_experiment_toolkit.py tests/test_causal_online_integration.py tests/test_sentinel_status_contract.py tests/test_architecture_inventory.py` -> `PASS` (`45 passed, 1 warning in 19.38s`).
+  - Prior V7-1 checks (`9819288`): `frontend/` `npm.cmd run typecheck` + `lint` + `build` (`11/11` routes) -> `PASS`; `launch_local_demo.ps1 ... -AllowExperimentalV2Model -ConfirmHostOnly -CheckOnly` -> `PASS`.
+  - Prior full Windows regression (`a25bf5f`): `2282 passed, 16 skipped` (`PASS`).
+  - GitHub Actions CI: Run `46253495269` (`b6534de`, verified in P0) = `PASS`; runs on V7 commits (`9819288`, `98da10e`, `V7-3`) = `UNVERIFIED_LOCALLY` (no `gh` CLI; private repo unauthenticated REST API returned `404`).
+- **Remaining Manual Student / Next Codex Actions**:
+  1. **Operator / Students (G6 execution)**: Run isolated `VMnet2` attack + benign control sessions per `docs/DA005_DEMO_RUNBOOK.md` §4.1, execute `export-blinded`, perform independent 2-human labeling, and complete `review -> prepare --acknowledge-private-uids -> finalize --confirm-manual-evidence-review -> verify_zeek_final_labels -> evaluate-session`.
+  2. **Next Codex Priority**: Inspect G6 `evaluate-session` metrics on both v1 and v2; investigate burst-threshold tuning (`0.15` vs `0.25` / host-window smoothing) so `external_8_1` FP bleed is controlled while maintaining VMware benign `0%` FP and strong G6 `Attack Recall` before considering default promotion.
+  3. **Closure (G0 / G7)**: Verify latest GitHub Actions CI run for V7, complete advisor/student G0 sign-off, and compile final thesis/defense report.
