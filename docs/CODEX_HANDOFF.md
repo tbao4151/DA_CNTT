@@ -45,3 +45,12 @@ Previous checkpoint: `aa652ce`. Run `.\.venv\Scripts\python.exe scripts/start_vm
   - `npm.cmd run lint` -> exit 0 (no ESLint warnings or errors).
   - `npm.cmd run build` -> exit 0 (`next build` generated all 11 static pages including `/vmware-session`).
 - Next steps: execute Increment 3 (P3 Windows suite fixes, full `tests/` regression, and localhost/VMware browser verification).
+
+## Antigravity · Increment 3a (P3 Windows test environment fixes)
+
+- Base checkpoint: `f8c28a7`.
+- Assigned concise `ids=[...]` to huge-payload parametrized tests in `tests/test_paired_network_preflight.py`, `tests/test_red_team_audit_verify.py`, and `tests/test_zeek_new_log_review.py` so `PYTEST_CURRENT_TEST` stays within Windows' 32,767-char env limit.
+- Added unprivileged Windows symlink skips (`except (OSError, NotImplementedError): pytest.skip(...)`) matching repo convention in `tests/test_lab_evidence_chain.py`, `tests/test_offline_pcap_verify.py`, `tests/test_paired_network_preflight.py`, and `tests/test_zeek_case_workspace.py` while keeping all non-symlink checks executed, and added `scope_refused_snapshot` preservation coverage to `tests/test_vmware_scoring_and_triage.py`.
+- Verification after edits:
+  - `.\.venv\Scripts\python.exe -m pytest -q tests/test_vmware_scoring_and_triage.py tests/test_paired_network_preflight.py tests/test_red_team_audit_verify.py tests/test_zeek_new_log_review.py tests/test_lab_evidence_chain.py tests/test_offline_pcap_verify.py tests/test_zeek_case_workspace.py` -> exit 0 (125 passed, 4 skipped due to Windows unprivileged symlink restriction).
+- Next steps: run full `.\.venv\Scripts\python.exe -m pytest -q tests`, then perform live localhost/VMware browser verification.

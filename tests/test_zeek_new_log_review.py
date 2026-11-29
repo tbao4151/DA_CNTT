@@ -101,16 +101,20 @@ def test_modified_report_fails_closed(inputs, change):
         _review(inputs, report)
 
 
-@pytest.mark.parametrize("payload", [
-    b'{"mode":"x","mode":"y"}',
-    b'{"score":NaN}',
-    b'{"score":Infinity}',
-    b'not json',
-    b'\xff',
-    b'',
-    b' ' * (MAX_NEW_LOG_REPORT_BYTES + 1),
-    b'[]',
-])
+@pytest.mark.parametrize(
+    "payload",
+    [
+        b'{"mode":"x","mode":"y"}',
+        b'{"score":NaN}',
+        b'{"score":Infinity}',
+        b'not json',
+        b'\xff',
+        b'',
+        b' ' * (MAX_NEW_LOG_REPORT_BYTES + 1),
+        b'[]',
+    ],
+    ids=["dup_key", "nan", "inf", "not_json", "bad_utf8", "empty", "oversize", "json_array"],
+)
 def test_malformed_private_json_rejected(inputs, payload):
     with pytest.raises(ValueError):
         _review(inputs, report_bytes=payload)

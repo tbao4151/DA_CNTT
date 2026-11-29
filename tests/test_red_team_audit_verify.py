@@ -76,14 +76,18 @@ def test_rejects_forged_event_policy_and_feedback():
         verify_planning_audit_bytes(json.dumps(report).encode())
 
 
-@pytest.mark.parametrize("raw", [
-    b'{"events":[],"events":[]}',
-    b'{"events":[],"bad":NaN}',
-    b'{"events":[],"bad":Infinity}',
-    b'\xff',
-    b'',
-    b' ' * (MAX_AUDIT_BYTES + 1),
-])
+@pytest.mark.parametrize(
+    "raw",
+    [
+        b'{"events":[],"events":[]}',
+        b'{"events":[],"bad":NaN}',
+        b'{"events":[],"bad":Infinity}',
+        b'\xff',
+        b'',
+        b' ' * (MAX_AUDIT_BYTES + 1),
+    ],
+    ids=["dup_key", "nan", "inf", "bad_utf8", "empty", "oversize"],
+)
 def test_rejects_malformed_duplicate_nonfinite_and_oversize(raw):
     with pytest.raises(ValueError):
         verify_planning_audit_bytes(raw)

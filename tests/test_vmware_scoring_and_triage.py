@@ -200,6 +200,7 @@ def test_missing_model_preserves_snapshot_and_reports_unvalidated(tmp_path, monk
     ("schema_mismatch", "schema_mismatch"),
     ("library_import_error", "library_error"),
     ("partition_reuse", "scoring_refused"),
+    ("scope_refused_snapshot", "scoring_refused"),
 ])
 def test_model_failures_preserve_snapshot_without_losing_evidence(tmp_path, monkeypatch, mode, expected_status):
     env = _synthetic_private_env(tmp_path, monkeypatch)
@@ -244,6 +245,32 @@ def test_model_failures_preserve_snapshot_without_losing_evidence(tmp_path, monk
                 "candidate_links_file": links_path.name, "captured_log_flow_count": 2,
             }
         monkeypatch.setattr(vmware_capture.stepwise, "run_sequence", reuse_seq)
+    elif mode == "scope_refused_snapshot":
+        # Out-of-scope background flow triggers scoring_refused without discarding the valid snapshot
+        out_of_scope_raw = _zeek_conn_log([
+            ("1730000100.10", "Cext00000001", "10.99.99.5", 40001, "192.168.77.20", 80,
+             "tcp", "http", "0.20", "120", "400", "SF", "3", "3"),
+            ("1730000101.20", "Clink0000001", "192.168.77.1", 54321, "192.168.77.20", 22,
+             "tcp", "ssh", "0.15", "64", "128", "SF", "4", "4"),
+            ("1730000102.30", "Clink0000002", "192.168.77.1", 54322, "192.168.77.20", 22,
+             "tcp", "ssh", "0.18", "80", "140", "SF", "5", "4"),
+        ])
+        out_sha = hashlib.sha256(out_of_scope_raw).hexdigest()
+
+        def scope_seq(*, output_dir: Path, progress_sink, stop_requested, **_kw):
+            log_path = output_dir / "mixed_scope.log"
+            log_path.write_bytes(out_of_scope_raw)
+            links_path = output_dir / "mixed_scope.candidate-links.json"
+            links_path.write_text(json.dumps({
+                "source_log_sha256": out_sha,
+                "candidates": [{"zeek_uid": "Clink0000001"}, {"zeek_uid": "Clink0000002"}],
+            }), encoding="utf-8")
+            progress_sink({"stage": "zeek", "status": "completed", "counts": {"snapshot_flow_count": 3}})
+            return {
+                "log_filename": log_path.name, "log_sha256": out_sha,
+                "candidate_links_file": links_path.name, "captured_log_flow_count": 3,
+            }
+        monkeypatch.setattr(vmware_capture.stepwise, "run_sequence", scope_seq)
 
     sessions = vm.Sessions(env["sessions_dir"])
     sid = sessions.start()["session_id"]

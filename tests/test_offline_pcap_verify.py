@@ -138,7 +138,10 @@ def test_symlinked_report_refused(imported):
     alias_dir = imported["report"].parent.parent / "alias-dir"
     alias_dir.mkdir()
     alias = alias_dir / "offline_import_report.json"
-    alias.symlink_to(imported["report"])
+    try:
+        alias.symlink_to(imported["report"])
+    except (OSError, NotImplementedError):
+        pytest.skip("Symlink privilege unavailable on this Windows runner")
     with pytest.raises(ValueError, match="symlink"):
         check(imported, report_path=alias)
 

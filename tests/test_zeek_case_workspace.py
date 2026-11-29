@@ -63,8 +63,15 @@ def test_refuse_missing_invalid_and_non_zeek(tmp_path):
     for case_id in (2, 3, 999, 0, True, "1"):
         with pytest.raises(ValueError):
             read_private_zeek_case(path, case_id)
+
+
+def test_refuse_symlink_database(tmp_path):
+    path = _make_db(tmp_path / "cases.sqlite3")
     alias = tmp_path / "alias.sqlite3"
-    alias.symlink_to(path)
+    try:
+        alias.symlink_to(path)
+    except (OSError, NotImplementedError):
+        pytest.skip("Symlink privilege unavailable on this Windows runner")
     with pytest.raises(ValueError, match="symlink"):
         list_private_zeek_cases(alias)
 
