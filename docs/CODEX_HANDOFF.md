@@ -481,3 +481,28 @@ Master Plan v1.1. Code base `7c9e9fa`. Full Windows `python -m compileall -q app
 Re-executed the complete V7 frozen verification from the pinned manifest, three VMware logs and four read-only SQLite backups. Entire parsed JSON report equaled the V7 report, rebuilt v2 SHA matched and max score difference was 0.0. Replayed the actual V8 sealed review and `evaluate-session --review-sha256 ... --compare-models ...` CLI on two **synthetic** journal fixtures with the real v1/v2 pins. Both review chains and all four confusion counts matched the corresponding live-scorer fixture. These fixture labels have no G6 evidentiary value.
 
 Updated [academic report](DA005_RESEARCH_REPORT_V8.md), [acceptance matrix](DA005_ACCEPTANCE_MATRIX.md), architecture, lab guide and demo instructions. G0/G1/G2/G7 PARTIAL; G3/G4/G5 PASS; G6 technical path verified, independent lab evaluation PENDING_STUDENT_EVIDENCE. No independent event count, attack recall or event-to-alert latency is available for an acceptance session. Keep v1 default. On the lab laptop the private workspace contains `v8-operator/launch-config.json` with verified launch references. Next: students and supervisor follow the worksheet for separate control and authorized security sessions, lock two blind annotations and the adjudication, then run the paired assessment. Any future model selection based on 34-1 requires another unopened test capture.
+
+## V8.5 · Windows regression, controlled restart and benign VMware verification
+
+Master Plan v1.1, base `65be0007ed3bd50b2963db87c3496d050b2a47bc`. G6 technical readiness was checked against the stopped journal, browser download, pinned model and synthetic review chain. The per-model verification summaries are retained on the lab host.
+
+The original continuous session was already stopped and there was no current snapshot session. Both DA005 listener process trees were identified before shutdown. Both ports were released and the prior journal SHA-256 remained identical across shutdown.
+
+| Windows check | Result |
+|---|---|
+| `python -m compileall -q app.py src scripts` | PASS, exit 0 |
+| `python -m pytest -q -rs tests` | PASS, exit 0. 2,287 passed, 0 failed, 16 skipped, 3 warnings in 316.17 s. Skips comprised 13 Windows symlink cases, one unavailable Bash case and two opt-in UNSW cases. |
+| Targeted pytest for G6, annotation, adjudication, final verification, journal, sensor and models | PASS, exit 0. 100 passed, 2 skipped, 1 warning. These tests are also in the full suite. |
+| Frontend `npm.cmd run typecheck`, `lint`, `build` | PASS, each exit 0. No ESLint warnings or errors. Production build generated 11/11 pages. |
+| Two existing synthetic fixtures, sealed protocol, blinded export, locked review verification and `evaluate-session --review-sha256 ... --compare-models ...` | PASS, exit 0. Both complete parsed paired reports matched their prior fixture reports. |
+
+Windows execution policy `Restricted` blocked the PowerShell wrapper before VMware preflight. The documented Python launcher `scripts/start_vmware_demo.py --check-only` ran with the pinned profile and manifest, plus checks of the frontend build and free loopback ports. Two running VM configurations each had one enabled NIC on VMnet2. Host route and forwarding, sensor guest routes and forwarding, Zeek 8.0.11, least-privilege reader and clock checks passed. CheckOnly returned 0 separately for v1, v2 and the final v1 restore. Services ran via the Python launcher and the production npm start command. OS security policy was preserved.
+
+`node scripts/continuous-sensor-smoke.mjs MODEL_SHA` passed in Chrome on separate, sequential, fresh monitoring stores. The fixed read-only sensor probe supplied benign traffic. All seven application page routes returned HTTP 200 per model. Reload, STOP and browser download succeeded. Every exported record matched the verified journal, SQLite integrity was OK and pinned offline replay reproduced all live scores.
+
+| Live model | Threshold | Scored flows | Candidates | Duplicates | Page errors | Median inference ms | Clock skew s | Max absolute replay difference |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| v1 default, schema 1, 9 features | 0.40 | 2 | 0 | 0 | 0 | 0.1028 | 0.343 | 0.0 |
+| v2 opt-in, schema 2, 13 features | 0.15 | 1 | 0 | 0 | 0 | 0.1048 | 0.103 | 0.0 |
+
+Both technical sessions were confirmed stopped in their own session databases. Default v1 was restored on the original session store. The VMware page and health API returned HTTP 200, sensor health was healthy and monitoring was idle. G0/G1/G2/G7 PARTIAL, G3/G4/G5 PASS, G6 PENDING_STUDENT_EVIDENCE. Next, the students and supervisor must approve scope and quantitative criteria, collect separate acceptance sessions with independent UTC event records, and lock two blind annotations and adjudication. Attack recall and independent event-to-alert latency remain unmeasured.
