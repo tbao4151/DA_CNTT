@@ -92,6 +92,8 @@ def main(argv: list[str] | None = None) -> int:
                         help="Optional private TRAIN/VALIDATION/TEST manifest; requires pinned labels")
     parser.add_argument("--expected-manifest-sha256",
                         help="Independent manifest SHA-256 (required with --manifest)")
+    parser.add_argument("--allow-public-corpus-manifest", action="store_true",
+                        help="Allow public-corpus training manifest while still enforcing --cidr on the NEW capture")
     parser.add_argument("--output", required=True, type=Path,
                         help="NEW private prediction JSON alongside the capture")
     parser.add_argument("--measure-inference-publication-runtime", action="store_true",
@@ -158,7 +160,8 @@ def main(argv: list[str] | None = None) -> int:
             # A separate preflight is not sufficient: re-read the pinned
             # original TRAIN/VALIDATION/TEST captures at the scoring boundary.
             captures, manifest_sha = load_experiment_manifest(
-                manifest_path, lab_cidrs=args.cidr,
+                manifest_path,
+                lab_cidrs=None if args.allow_public_corpus_manifest else args.cidr,
                 require_label_sha256=True,
                 expected_manifest_sha256=args.expected_manifest_sha256,
             )

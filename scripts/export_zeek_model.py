@@ -22,8 +22,11 @@ from evaluate_zeek_lab import load_experiment_manifest
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--manifest", type=Path, required=True, help="Private manifest v1")
-    parser.add_argument("--cidr", action="append", required=True,
-                        help="Explicit actual Host-only RFC1918 CIDR (repeat at most four times)")
+    scope = parser.add_mutually_exclusive_group(required=True)
+    scope.add_argument("--cidr", action="append",
+                       help="Explicit actual Host-only RFC1918 CIDR (repeat at most four times)")
+    scope.add_argument("--allow-public-corpus-endpoints", action="store_true",
+                       help="Opt-in for pinned public-corpus Zeek manifests with non-RFC1918 endpoints")
     parser.add_argument("--output", type=Path, required=True,
                         help="New private JSON research model file; never overwritten")
     args = parser.parse_args(argv)
@@ -36,7 +39,11 @@ def main(argv: list[str] | None = None) -> int:
             or output.exists()
         ):
             raise ValueError("Model export must be a new file outside Git")
-        captures, digest = load_experiment_manifest(manifest, lab_cidrs=args.cidr)
+        captures, digest = load_experiment_manifest(
+            manifest,
+            lab_cidrs=None if args.allow_public_corpus_endpoints else args.cidr,
+            require_label_sha256=args.allow_public_corpus_endpoints,
+        )
         dataset = build_labeled_lab_dataset(captures)
         artifact = build_zeek_research_artifact(
             dataset, input_manifest_sha256=digest,
@@ -47,6 +54,8 @@ def main(argv: list[str] | None = None) -> int:
         with output.open("xb") as stream:
             stream.write(payload)
         print("Private non-executable Zeek research model exported; TEST not scored.")
+        if args.allow_public_corpus_endpoints:
+            print("Public-corpus training endpoints opted in (research domain shift; new captures still require RFC1918 --cidr).")
         print("artifact_sha256=" + hashlib.sha256(payload).hexdigest())
         print("Record this digest independently; it is NOT a signature or label verification.")
         return 0

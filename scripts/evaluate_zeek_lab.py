@@ -384,6 +384,8 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--manifest", required=True, type=Path, help="Private experiment manifest v1 JSON")
     parser.add_argument("--cidr", action="append", default=None,
                         help="Optional strict RFC1918 lab CIDR; repeat 1-4 times to screen ALL captures")
+    parser.add_argument("--allow-public-corpus-endpoints", action="store_true",
+                        help="Opt-in for pinned public-corpus Zeek captures containing non-RFC1918 endpoints")
     parser.add_argument("--require-label-sha256", action="store_true",
                         help="Require independently recorded labels_sha256 for EVERY capture before fit")
     parser.add_argument("--require-telemetry-quality", action="store_true",
@@ -418,14 +420,26 @@ def main(argv: list[str] | None = None) -> int:
     require_telemetry_quality = args.require_telemetry_quality or args.strict_input_gates
     require_uid_independent_overlap = args.require_uid_independent_overlap or args.strict_input_gates
     try:
+        if args.allow_public_corpus_endpoints and args.cidr is not None:
+            raise ValueError("Cannot combine --cidr with --allow-public-corpus-endpoints")
         if args.feature_shift and not args.preflight:
             raise ValueError("Feature shift diagnostic is preflight-only")
         if args.label_group_screen and not args.preflight:
             raise ValueError("Label group screen is preflight-only")
-        if args.port_ablation_output is not None and (
-            args.expected_manifest_sha256 is None or not args.strict_input_gates or args.cidr is None
-        ):
-            raise ValueError("Port ablation requires pinned manifest, strict gates and CIDR")
+        if args.port_ablation_output is not None:
+            cidr_strict_ok = (
+                args.expected_manifest_sha256 is not None
+                and args.strict_input_gates
+                and args.cidr is not None
+            )
+            public_strict_ok = (
+                args.expected_manifest_sha256 is not None
+                and args.allow_public_corpus_endpoints
+                and require_label_sha256
+                and require_uid_independent_overlap
+            )
+            if not (cidr_strict_ok or public_strict_ok):
+                raise ValueError("Port ablation requires pinned manifest, strict gates and CIDR or public-corpus opt-in")
         manifest = args.manifest.resolve(strict=True)
         if args.preflight:
             print(json.dumps(inspect_offline_experiment(

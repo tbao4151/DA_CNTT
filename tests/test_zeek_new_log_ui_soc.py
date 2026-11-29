@@ -245,3 +245,9 @@ def test_ui_page_exposes_optional_pinned_queue_inputs():
     # The manual form appears only after a fully pinned private review; it is
     # intentionally not exposed on the empty page without verified candidates.
     assert not app.success
+
+
+def test_ui_case_rejects_nonbool_allow_public_corpus_manifest(tmp_path):
+    args = _ui_args(tmp_path)
+    with pytest.raises(ValueError, match="boolean"):
+        create_ui_candidate_case(**args, allow_public_corpus_manifest="yes")  # type: ignore[arg-type]

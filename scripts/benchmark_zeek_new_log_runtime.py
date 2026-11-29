@@ -33,6 +33,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--log", type=Path, required=True)
     parser.add_argument("--expected-log-sha256", required=True)
     parser.add_argument("--cidr", action="append", required=True)
+    parser.add_argument("--allow-public-corpus-manifest", action="store_true")
     parser.add_argument("--repetitions", type=int, default=5)
     parser.add_argument("--warmup", type=int, default=1)
     args = parser.parse_args(argv)
@@ -56,7 +57,8 @@ def main(argv: list[str] | None = None) -> int:
             model_path, expected_sha256=args.expected_model_sha256,
         )
         captures, manifest_sha256 = load_experiment_manifest(
-            manifest_path, lab_cidrs=args.cidr,
+            manifest_path,
+            lab_cidrs=None if args.allow_public_corpus_manifest else args.cidr,
             require_label_sha256=True,
             expected_manifest_sha256=args.expected_manifest_sha256,
         )

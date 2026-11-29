@@ -172,3 +172,96 @@ def test_export_cli_is_private_scope_checked_exclusive_and_never_scores_test(tmp
     wrong_path[wrong_path.index(str(output))] = str(outside)
     assert subprocess.run(wrong_path, capture_output=True).returncode == 1
     assert not outside.exists()
+
+
+def test_export_and_scoring_allow_public_corpus_manifest_but_enforce_cidr_on_new_log(tmp_path):
+    manifest = _lab_files(tmp_path / "public-corpus")
+    spec = json.loads(manifest.read_text(encoding="utf-8"))
+    for entry in spec["captures"]:
+        log = manifest.parent / entry["log_path"]
+        raw = log.read_bytes().replace(b"192.168.56.20", b"93.184.216.34")
+        log.write_bytes(raw)
+        digest = hashlib.sha256(raw).hexdigest()
+        entry["source_sha256"] = digest
+        labels = manifest.parent / entry["labels_path"]
+        ann = json.loads(labels.read_text(encoding="utf-8"))
+        ann["source_sha256"] = digest
+        labels.write_text(json.dumps(ann), encoding="utf-8")
+        entry["labels_sha256"] = hashlib.sha256(labels.read_bytes()).hexdigest()
+    manifest.write_text(json.dumps(spec), encoding="utf-8")
+    manifest_sha = hashlib.sha256(manifest.read_bytes()).hexdigest()
+
+    # Refused without --allow-public-corpus-endpoints under lab CIDR
+    refused = manifest.parent / "refused-model.json"
+    assert subprocess.run([
+        sys.executable, str(ROOT / "scripts" / "export_zeek_model.py"),
+        "--manifest", str(manifest), "--output", str(refused),
+        "--cidr", "192.168.56.0/24",
+    ], capture_output=True).returncode == 1
+    assert not refused.exists()
+
+    # Accepted with --allow-public-corpus-endpoints
+    model_out = manifest.parent / "public-corpus-model.json"
+    proc = subprocess.run([
+        sys.executable, str(ROOT / "scripts" / "export_zeek_model.py"),
+        "--manifest", str(manifest), "--output", str(model_out),
+        "--allow-public-corpus-endpoints",
+    ], capture_output=True, text=True, check=False)
+    assert proc.returncode == 0, proc.stderr
+    model_sha = hashlib.sha256(model_out.read_bytes()).hexdigest()
+
+    # A NEW capture with public IPs MUST STILL be refused even with --allow-public-corpus-manifest
+    public_new = (manifest.parent / spec["captures"][0]["log_path"]).read_bytes().replace(
+        b"\tN0\t", b"\tCNewPublic1\t",
+    ).replace(b"\tA0\t", b"\tCNewPublic2\t").replace(b"\t52344\t", b"\t59999\t")
+    new_dir = tmp_path / "new-cap"
+    new_dir.mkdir()
+    new_log = new_dir / "conn.log"
+    new_log.write_bytes(public_new)
+    bad_pred = new_dir / "predictions.json"
+    assert subprocess.run([
+        sys.executable, str(ROOT / "scripts" / "score_zeek_new_log.py"),
+        "--model", str(model_out), "--expected-model-sha256", model_sha,
+        "--log", str(new_log), "--expected-log-sha256", hashlib.sha256(public_new).hexdigest(),
+        "--cidr", "192.168.56.0/24",
+        "--manifest", str(manifest), "--expected-manifest-sha256", manifest_sha,
+        "--allow-public-corpus-manifest",
+        "--output", str(bad_pred),
+    ], capture_output=True).returncode == 1
+    assert not bad_pred.exists()
+
+    # A NEW capture strictly inside 192.168.77.0/24 succeeds with --allow-public-corpus-manifest
+    lab_new = (
+        "#separator \\x09\n"
+        "#set_separator\t,\n"
+        "#empty_field\t(empty)\n"
+        "#unset_field\t-\n"
+        "#path\tconn\n"
+        "#open\t2026-11-29-02-00-00\n"
+        "#fields\tts\tuid\tid.orig_h\tid.orig_p\tid.resp_h\tid.resp_p\tproto\t"
+        "service\tduration\torig_bytes\tresp_bytes\tconn_state\tlocal_orig\t"
+        "local_resp\tmissed_bytes\thistory\torig_pkts\torig_ip_bytes\tresp_pkts\t"
+        "resp_ip_bytes\ttunnel_parents\n"
+        "#types\ttime\tstring\taddr\tport\taddr\tport\tenum\tstring\tinterval\t"
+        "count\tcount\tstring\tbool\tbool\tcount\tstring\tcount\tcount\tcount\t"
+        "count\tset[string]\n"
+        "1764381600.100000\tCLabFresh01\t192.168.77.1\t55123\t192.168.77.20\t22\ttcp\t"
+        "ssh\t0.12\t100\t200\tSF\t-\t-\t0\tShADadFf\t4\t300\t4\t400\t(empty)\n"
+        "#close\t2026-11-29-02-01-00\n"
+    ).encode("utf-8")
+    lab_dir = tmp_path / "lab-cap"
+    lab_dir.mkdir()
+    lab_log = lab_dir / "conn.log"
+    lab_log.write_bytes(lab_new)
+    good_pred = lab_dir / "predictions.json"
+    score_proc = subprocess.run([
+        sys.executable, str(ROOT / "scripts" / "score_zeek_new_log.py"),
+        "--model", str(model_out), "--expected-model-sha256", model_sha,
+        "--log", str(lab_log), "--expected-log-sha256", hashlib.sha256(lab_new).hexdigest(),
+        "--cidr", "192.168.77.0/24",
+        "--manifest", str(manifest), "--expected-manifest-sha256", manifest_sha,
+        "--allow-public-corpus-manifest",
+        "--output", str(good_pred),
+    ], capture_output=True, text=True, check=False)
+    assert score_proc.returncode == 0, score_proc.stderr
+    assert good_pred.is_file()

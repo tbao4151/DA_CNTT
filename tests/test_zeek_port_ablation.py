@@ -350,3 +350,48 @@ def test_ablation_all_splits_and_variants_suppress_small_group_cells():
     assert report["paired_test_correctness"]["by_anonymous_host_group"]["groups"] == []
     # Aggregate model metrics remain available for legitimate research.
     assert report["variants"]["full"]["test_metrics"]["support"] == 2
+
+
+def test_cli_allows_public_corpus_ablation_only_with_pins_and_overlap_checks(tmp_path):
+    manifest = _pinned_manifest(tmp_path)
+    spec = json.loads(manifest.read_text(encoding="utf-8"))
+    for entry in spec["captures"]:
+        log = manifest.parent / entry["log_path"]
+        raw = log.read_bytes().replace(b"192.168.56.20", b"93.184.216.34")
+        log.write_bytes(raw)
+        digest = hashlib.sha256(raw).hexdigest()
+        entry["source_sha256"] = digest
+        labels = manifest.parent / entry["labels_path"]
+        ann = json.loads(labels.read_text(encoding="utf-8"))
+        ann["source_sha256"] = digest
+        labels.write_text(json.dumps(ann), encoding="utf-8")
+        entry["labels_sha256"] = hashlib.sha256(labels.read_bytes()).hexdigest()
+    manifest.write_text(json.dumps(spec), encoding="utf-8")
+    pin = hashlib.sha256(manifest.read_bytes()).hexdigest()
+
+    out = manifest.parent / "public-ablation.json"
+    proc = subprocess.run([
+        sys.executable, str(ROOT / "scripts" / "evaluate_zeek_lab.py"),
+        "--manifest", str(manifest),
+        "--allow-public-corpus-endpoints",
+        "--expected-manifest-sha256", pin,
+        "--require-label-sha256",
+        "--require-uid-independent-overlap",
+        "--port-ablation-output", str(out),
+    ], capture_output=True, text=True, check=False)
+    assert proc.returncode == 0, proc.stderr
+    assert out.is_file()
+
+    # Cannot combine --cidr and --allow-public-corpus-endpoints
+    bad = manifest.parent / "bad-ablation.json"
+    assert subprocess.run([
+        sys.executable, str(ROOT / "scripts" / "evaluate_zeek_lab.py"),
+        "--manifest", str(manifest),
+        "--cidr", "192.168.56.0/24",
+        "--allow-public-corpus-endpoints",
+        "--expected-manifest-sha256", pin,
+        "--require-label-sha256",
+        "--require-uid-independent-overlap",
+        "--port-ablation-output", str(bad),
+    ], capture_output=True).returncode == 1
+    assert not bad.exists()
