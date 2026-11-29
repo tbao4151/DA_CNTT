@@ -19,6 +19,7 @@ from .features import LAB_FEATURE_SCHEMA_VERSION, extract_zeek_features
 from .flow_identity import flow_identity
 from .lab_scope import inspect_zeek_lab_scope
 from .model_artifact import score_zeek_research_rows
+from .sensor_health import combine_zeek_record_frames, summarize_telemetry_health
 from .telemetry_quality import inspect_zeek_declared_types
 from .temporal_window import CausalWindowState
 from .zeek import parse_zeek_conn_log
@@ -198,15 +199,28 @@ class Journal:
     def view(self, *, after_id=0, candidates=False, limit=50, latest=False, uid=""):
         with self.db() as db:
             db.execute("BEGIN")
-            cursor, lineage, changes, duplicates = db.execute(
-                "SELECT cursor,lineage,changes,duplicates FROM state").fetchone()
+            cursor, lineage, changes, duplicates, win_state = db.execute(
+                "SELECT cursor,lineage,changes,duplicates,window_state FROM state").fetchone()
             total, alerts = db.execute("SELECT COUNT(*),COALESCE(SUM(candidate),0) FROM records").fetchone()
             reviewed_total = db.execute("SELECT COUNT(*) FROM review").fetchone()[0]
             order = "DESC" if latest else "ASC"
             rows = db.execute(f"""SELECT r.*, v.reviewed_ns FROM records r LEFT JOIN review v USING(id)
                 WHERE r.id>? AND r.candidate>=? AND (?='' OR r.uid=?) ORDER BY r.id {order} LIMIT ?""",
-                (after_id, int(candidates), uid, uid, limit))
+                (after_id, int(candidates), uid, uid, limit)).fetchall()
             verified = [self.verify(row) for row in rows]
+            merged = combine_zeek_record_frames([row[2] for row in rows])
+            telemetry_health = summarize_telemetry_health(merged) if merged is not None else None
+            win_obj = json.loads(win_state) if win_state else None
+            window_state_summary = (
+                {
+                    "tracked_hosts": len(win_obj.get("hosts", {})),
+                    "buffered_flows": sum(len(v.get("rows", [])) for v in win_obj.get("hosts", {}).values()),
+                    "out_of_order_count": int(win_obj.get("out_of_order_count", 0)),
+                    "state_bytes": len(win_state.encode("utf-8")),
+                }
+                if isinstance(win_obj, dict)
+                else None
+            )
             inf_vals = [float(r["inference_duration_ms"]) for r in verified if "inference_duration_ms" in r]
             proc_vals = [float(r["observed_to_issued_ms"]) for r in verified if "observed_to_issued_ms" in r]
             latency_summary = {
@@ -220,6 +234,8 @@ class Journal:
                     "scored": total if lineage else None, "candidates": alerts if lineage else None,
                     "reviewed_total": reviewed_total if lineage else None,
                     "generation_changes_possible_loss": changes, "duplicates": duplicates,
+                    "window_state_summary": window_state_summary,
+                    "telemetry_health": telemetry_health,
                     "latency_summary": latency_summary,
                     "records": verified}
 

@@ -318,3 +318,13 @@ Base `b1b6c31c82c01b9395a55fd44d2753043709f1aa` (short ID `b1b6c31`, see Git his
   - Kept `v2_default_promotion = NOT_PROMOTED_PENDING_G6` pending G6 operator-controlled security attack validation.
 - **Verification**: `.\.venv\Scripts\python.exe -m pytest -q tests/test_causal_v2_export.py tests/test_causal_online_integration.py tests/test_continuous_zeek.py` -> `PASS` (`9 passed, 1 warning`).
 - **Next**: Increment V6-2 (`P2` Zeek sensor health check module, backend preflight/API/Journal telemetry health & unit tests).
+
+## V6 · Increment V6-2 (P2): Zeek Sensor Health Check & Continuous Telemetry Quality Integration (`9dad0b8`)
+
+- **Base commit**: `9dad0b88b4a84951ca549702416c6f19dee43ee1` on branch `codex/da005-integrated-20261129` (Master Plan `v1.1`).
+- **Changes**:
+  - Added `src/blue_team_ai/sensor_health.py`: `assess_sensor_health`, `summarize_telemetry_health`, and `combine_zeek_record_frames` classifying `healthy`/`degraded`/`unhealthy` without masking bad checksums, high missingness rates, UTC skew > 2s, unauthorized reader, or stopped Zeek daemon, plus explicit `ignore_checksums_tradeoff` disclosure.
+  - Added read-only `inspect_guest_sensor_health(profile)` to `src/api/vmware_capture.py` (preserving existing `network_preflight` signature), `GET /api/v1/vmware-monitor/sensor-health` to `src/api/vmware_monitor.py`, and `window_state_summary` + `telemetry_health` diagnostics inside `Journal.view()` (`src/blue_team_ai/continuous_zeek.py`).
+  - Added `tests/test_sensor_health.py`: tests healthy/degraded/unhealthy classification, raw IP/UID redaction, and mocked API `/sensor-health` contract.
+- **Verification**: `.\.venv\Scripts\python.exe -m pytest -q tests/test_sensor_health.py tests/test_continuous_zeek.py tests/test_causal_online_integration.py tests/test_zeek_telemetry.py` -> `PASS` (`96 passed, 1 warning`).
+- **Next**: Increment V6-3 (`P3` unified 9-step Live Demo Flow + Sensor Health UI + 4-mode clarity in `VMwareMonitor.tsx` / `vmware-session/page.tsx` + frontend `typecheck`/`lint`/`build`).

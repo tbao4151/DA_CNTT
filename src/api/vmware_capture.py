@@ -98,6 +98,46 @@ date -u +%s
     return version.split("zeek version ")[-1]
 
 
+def inspect_guest_sensor_health(profile) -> dict[str, object]:
+    """Read-only Zeek daemon, checksum config, reader auth & UTC skew check."""
+    probe_script = (
+        "pgrep -x zeek >/dev/null && echo 1 || echo 0\n"
+        "/opt/zeek/bin/zeek --version 2>/dev/null || echo ''\n"
+        "date -u +%s\n"
+        "grep -qE 'ignore_checksums\\s*=\\s*T' /opt/zeek/share/zeek/site/local.zeek 2>/dev/null && echo 1 || echo 0\n"
+        "sudo -n -l /usr/local/sbin/da005-read-zeek-conn </dev/null >/dev/null 2>&1 && echo 1 || echo 0\n"
+        "(command -v ethtool >/dev/null && ethtool -k ens33 2>/dev/null | grep -q 'tx-checksumming: on') && echo 1 || echo 0\n"
+    )
+    try:
+        out = subprocess.run(
+            [*guest_ssh(profile), "sh -s"],
+            input=probe_script.encode("utf-8"),
+            capture_output=True,
+            check=True,
+            timeout=12,
+        ).stdout.decode("utf-8", errors="replace").splitlines()
+        running_flag, ver_line, epoch_line, csum_flag, sudo_flag, tx_flag = (out + [""] * 6)[:6]
+        zeek_version = ver_line.split("zeek version ")[-1].strip() if "zeek version " in ver_line else None
+        clock_skew = abs(time.time() - int(epoch_line.strip())) if epoch_line.strip().isdigit() else None
+        return {
+            "zeek_running": running_flag.strip() == "1",
+            "zeek_version": zeek_version,
+            "reader_authorized": sudo_flag.strip() == "1",
+            "clock_skew_s": clock_skew,
+            "ignore_checksums_enabled": csum_flag.strip() == "1",
+            "tx_checksumming_on": tx_flag.strip() == "1",
+        }
+    except (ValueError, OSError, subprocess.SubprocessError):
+        return {
+            "zeek_running": False,
+            "zeek_version": None,
+            "reader_authorized": False,
+            "clock_skew_s": None,
+            "ignore_checksums_enabled": None,
+            "tx_checksumming_on": None,
+        }
+
+
 def collect(directory, publish, stopped):
     started_ns = time.perf_counter_ns()
     zeek_wait_s = 125

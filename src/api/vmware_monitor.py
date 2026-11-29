@@ -10,6 +10,7 @@ from uuid import UUID, uuid4
 from fastapi import APIRouter, Depends, HTTPException, Query
 
 from blue_team_ai.continuous_zeek import Journal
+from blue_team_ai.sensor_health import assess_sensor_health
 from . import vmware_capture as capture
 from . import vmware_research as research
 from .vmware_sessions import ACTIVE, Sessions, local_request, store, utc
@@ -197,6 +198,30 @@ def create_monitor_router():
     @router.get("/current")
     def current():
         return monitor_store().read()
+
+    @router.get("/sensor-health")
+    async def sensor_health():
+        try:
+            profile = capture.configuration()
+            probe = await asyncio.to_thread(capture.inspect_guest_sensor_health, profile)
+        except capture.CaptureFailure as exc:
+            raise HTTPException(503, str(exc)) from exc
+        recent_raw: list[bytes] = []
+        try:
+            sessions = monitor_store()
+            cur = sessions.read()
+            if cur:
+                journal = sessions.journal(cur["session_id"])
+                with journal.db() as db:
+                    raw_rows = db.execute(
+                        "SELECT r.*, v.reviewed_ns FROM records r LEFT JOIN review v USING(id) ORDER BY r.id DESC LIMIT 50"
+                    ).fetchall()
+                for row in raw_rows:
+                    journal.verify(row)
+                    recent_raw.append(row[2])
+        except (HTTPException, ValueError, sqlite3.Error, OSError):
+            pass
+        return assess_sensor_health(**probe, recent_raw_records=recent_raw)
 
     @router.get("/{sid}/report")
     def report(sid: UUID, after_id: int = Query(0, ge=0, le=2**31-1), candidates: bool = False,
