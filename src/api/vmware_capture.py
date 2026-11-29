@@ -12,6 +12,8 @@ import run_vmware_session_profile as profiles
 import run_vmware_stepwise as stepwise
 from blue_team_ai.features import extract_zeek_features
 from blue_team_ai.zeek import MAX_LOG_BYTES, parse_zeek_conn_log
+from red_team_ai.scenario_policy import SCENARIOS, choose_scenario
+from . import vmware_research
 
 
 class CaptureFailure(RuntimeError):
@@ -97,9 +99,18 @@ def collect(directory, publish, stopped):
     with profiles._exclusive_session_lock(Path(profile["output_dir"])):
         if cancelled():
             raise stepwise.stimulus.OperatorStopRequested()
+        try:
+            prepared = vmware_research.prepare(profile)
+        except (ValueError, OSError) as exc:
+            raise CaptureFailure("Mô hình hoặc dữ liệu phân hoạch không khớp SHA-256 và hợp đồng Zeek.") from exc
         version = network_preflight(profile)
+        proposal = choose_scenario([], strategy="ucb1", seed=42)
         publish("starting", "guest", {"zeek_version": version, "scenario": "connection_shift",
-                                     "selection": "operator_pinned"})
+                                     "selection": "operator_pinned",
+                                     "offline_plan": {"selected": proposal["scenario_id"], "strategy": "ucb1",
+                                                      "seed": 42, "catalog": [s.scenario_id for s in SCENARIOS],
+                                                      "feedback_count": 0, "reward": None,
+                                                      "rationale": proposal["rationale"]}})
 
         def progress(event):
             publish("running", event["stage"], {"stage_status": event["status"], **event.get("counts", {})})
@@ -123,7 +134,11 @@ def collect(directory, publish, stopped):
         rows = [extract_zeek_features(flow) for flow in parse_zeek_conn_log(raw) if flow["uid"] in uids]
         if not rows or len(rows) != len(uids):
             raise CaptureFailure("Không đối chiếu đủ UID của phiên.")
-        return {"file": log.name, "sha256": digest, "bytes": len(raw),
+        research = None
+        if prepared is not None:
+            publish("running", "research", {"stage_status": "running"})
+            research = vmware_research.score(prepared, profile, raw, digest, uids, directory)
+        return {"file": log.name, "sha256": digest, "bytes": len(raw), "research": research,
                 "snapshot_flows": result["captured_log_flow_count"], "linked_flows": len(rows),
                 "feature_contract": "Zeek v1", "features_per_flow": len(rows[0]),
                 "source": "guest_zeek_snapshot", "zeek_version": version}

@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { AppShell } from "@/components/AppShell";
+import { VMwareTriage } from "@/components/VMwareTriage";
 import { ACTIVE, BASE, request, sessionFrom, STAGE, STATUS, type Session } from "@/lib/vmwareSession";
 
 const button = "rounded-md border border-slate-600 px-4 py-2 text-sm font-semibold disabled:opacity-40 hover:enabled:border-slate-300";
@@ -89,6 +90,7 @@ export default function VMwareSessionPage() {
   }
   const evidence = session?.evidence;
   const attempted = session?.events.find(e => e.details.attempted_probes !== undefined)?.details.attempted_probes;
+  const plan = session?.events.find(e => e.stage === "guest")?.details.offline_plan;
   return <AppShell title="Phiên thu thập Zeek" breadcrumb="Sentinel Lab / VMware" provenanceTag={evidence ? "LIVE CAPTURE · SNAPSHOT" : "VMWARE · HOST-ONLY"}>
     <div className="space-y-4">
       <section className={card}>
@@ -113,11 +115,13 @@ export default function VMwareSessionPage() {
       <div className="grid gap-4 lg:grid-cols-2">
         <section className={card}><h2 className="font-semibold">Kịch bản kiểm thử</h2>
           <p className="mt-2 text-sm text-slate-300">Hồ sơ vận hành chọn kết nối TCP tới dịch vụ SSH của Ubuntu. Tối đa hai lượt mỗi phiên.</p>
+          {plan && <p className="mt-2 text-sm text-slate-400">UCB1 đề xuất ngoại tuyến {plan.selected}. Seed {plan.seed}, chưa có phản hồi.</p>}
           <p className="mt-2 text-sm text-slate-400">Lượt đã thực hiện · {attempted ?? "—"}</p></section>
         <section className={card}><h2 className="font-semibold">Blue Team · Zeek</h2>
-          <p className="mt-2 text-sm text-amber-300">Chưa có model Zeek được xác thực.</p>
+          <p className="mt-2 text-sm text-amber-300">{evidence?.research ? "Research candidate · Ngưỡng validation " + evidence.research.threshold : "Chưa có model Zeek được xác thực."}</p>
           <p className="mt-2 text-sm text-slate-400">{evidence ? evidence.features_per_flow + " đặc trưng cho mỗi flow khớp UID." : "Chờ snapshot và đối chiếu UID trước khi trích xuất đặc trưng."}</p></section>
       </div>
+      {session && <VMwareTriage key={session.session_id} session={session} onUpdate={setSession}/>}
       <section className={card}><h2 className="font-semibold">Nhật ký phiên · UTC</h2>
         {session ? <ol className="mt-3 divide-y divide-slate-800">{session.events.map(e =>
           <li key={e.seq} className="flex flex-wrap gap-x-5 gap-y-1 py-2 text-sm">

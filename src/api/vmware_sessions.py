@@ -15,6 +15,9 @@ from uuid import UUID, uuid4
 
 from fastapi import APIRouter, Depends, HTTPException, Request
 from fastapi.responses import StreamingResponse
+from pydantic import BaseModel, ConfigDict, StrictBool
+from triage_zeek_new_log import create_ui_candidate_case
+from blue_team_ai.new_log_review import MAX_NEW_LOG_REPORT_BYTES
 
 from . import vmware_capture as capture
 
@@ -64,7 +67,7 @@ class Sessions:
         s["status"] = status
         s["events"].append({"seq": len(s["events"]) + 1, "session_id": s["session_id"],
                             "source": SOURCE, "utc": now, "stage": stage, "details": details or {}})
-        if status not in ACTIVE:
+        if status not in ACTIVE and not s.get("finished_at"):
             s["finished_at"] = now
         db.execute("INSERT INTO sessions VALUES (?,?) ON CONFLICT(id) DO UPDATE SET snapshot=excluded.snapshot",
                    (s["session_id"], json.dumps(s, allow_nan=False)))
@@ -143,6 +146,9 @@ class Sessions:
                 if s["status"] == "stopping":
                     state, details, evidence = "stopped", {}, None
                 s["evidence"] = evidence
+                if evidence and evidence.get("research"):
+                    r = evidence["research"]
+                    s.update(model_status="research_only", scored=r["scored"], research_candidates=len(r["candidates"]))
                 self.record(db, s, state, state, details)
 
     def report(self, sid):
@@ -151,15 +157,59 @@ class Sessions:
             raise HTTPException(409, "Báo cáo sẽ có sau khi phiên kết thúc.")
         evidence = s["evidence"]
         if evidence:
-            path = self.root / sid / evidence["file"]
             try:
-                with path.open("rb") as stream:
-                    raw = stream.read(capture.MAX_LOG_BYTES + 1)
-                if len(raw) != evidence["bytes"] or hashlib.sha256(raw).hexdigest() != evidence["sha256"]:
+                raw = self.checked_file(sid, evidence["file"], evidence["sha256"], capture.MAX_LOG_BYTES)
+                if len(raw) != evidence["bytes"]:
                     raise ValueError
+                if evidence.get("research"):
+                    self.checked_file(sid, "predictions.json", evidence["research"]["report_sha256"], MAX_NEW_LOG_REPORT_BYTES)
             except (ValueError, OSError) as exc:
                 raise HTTPException(409, "Snapshot đã mất hoặc SHA-256 thay đổi.") from exc
         return s
+
+    def checked_file(self, sid, name, digest, limit):
+        path = self.root / sid / name
+        if Path(name).name != name or path.is_symlink() or path.resolve().parent != self.root / sid:
+            raise ValueError("Evidence path changed")
+        with path.open("rb") as stream:
+            raw = stream.read(limit + 1)
+        if len(raw) > limit or hashlib.sha256(raw).hexdigest() != digest:
+            raise ValueError("Evidence digest changed")
+        return raw
+
+    def triage(self, sid, index, consent):
+        if not all((consent.analyst_confirmed, consent.authorized, consent.new_capture)):
+            raise HTTPException(422, "Cần xác nhận nguồn, phân hoạch và việc mở hồ sơ.")
+        s = self.report(sid)
+        e = s.get("evidence") or {}
+        research = e.get("research") or {}
+        if not any(row["index"] == index for row in research.get("candidates", [])):
+            raise HTTPException(409, "Flow không nằm trong danh sách ứng viên của phiên.")
+        try:
+            profile = capture.configuration()
+            case = create_ui_candidate_case(
+                db_path=self.root / "review-cases.sqlite3", model_path=profile["model_path"],
+                manifest_path=Path(os.environ["DA005_ZEEK_MANIFEST"]), expected_manifest_sha256=research["manifest_sha256"],
+                source_data=self.checked_file(sid, e["file"], e["sha256"], capture.MAX_LOG_BYTES),
+                report_data=self.checked_file(sid, "predictions.json", research["report_sha256"], MAX_NEW_LOG_REPORT_BYTES),
+                expected_log_sha256=e["sha256"], expected_model_sha256=research["model_sha256"],
+                lab_cidrs=[profile["cidr"]], record_index=index, analyst_confirmed=True,
+                operator_confirmed_authorized=True, operator_confirmed_new_capture=True,
+            )
+        except (TypeError, ValueError, KeyError, RuntimeError, OSError, sqlite3.Error) as exc:
+            raise HTTPException(409, "Không thể xác minh chứng cứ hoặc lưu hồ sơ SOC.") from exc
+        with self.db() as db:
+            s = self.fetch(db, sid)
+            if not any(e["stage"] == "triage" and e["details"]["case_id"] == case for e in s["events"]):
+                self.record(db, s, s["status"], "triage", {"case_id": case, "index": index, "verdict": "Unclassified"})
+            return s
+
+
+class ReviewConsent(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    analyst_confirmed: StrictBool
+    authorized: StrictBool
+    new_capture: StrictBool
 
 
 def local_request(request: Request):
@@ -215,6 +265,10 @@ def create_vmware_router():
     @router.get("/{sid}/report")
     def report(sid: UUID):
         return store().report(sid.hex)
+
+    @router.post("/{sid}/candidates/{index}/case")
+    def create_case(sid: UUID, index: int, consent: ReviewConsent):
+        return store().triage(sid.hex, index, consent)
 
     @router.get("/{sid}/events")
     async def events(sid: UUID):
