@@ -7,6 +7,10 @@ import os
 import time
 from pathlib import Path
 
+from blue_team_ai.causal_model_artifact import (
+    CAUSAL_13_FEATURE_COLUMNS,
+    CAUSAL_FEATURE_SCHEMA_VERSION,
+)
 from blue_team_ai.features import LAB_FEATURE_COLUMNS, LAB_FEATURE_SCHEMA_VERSION
 from blue_team_ai.labeled_dataset import build_labeled_lab_dataset
 from blue_team_ai.new_log_inference import score_new_zeek_log
@@ -90,7 +94,9 @@ def classify_failure(exc: BaseException) -> ResearchFailure:
     return ResearchFailure("scoring_refused")
 
 
-def _check_model_schema(model_path: Path, expected_sha256: str) -> None:
+def _check_model_schema(
+    model_path: Path, expected_sha256: str, *, allow_experimental_v2: bool = False,
+) -> None:
     """Detect schema incompatibility after verifying the exact pinned digest."""
     try:
         raw_bytes = model_path.read_bytes()
@@ -104,7 +110,12 @@ def _check_model_schema(model_path: Path, expected_sha256: str) -> None:
         return
     if not isinstance(obj, dict):
         return
-    if "feature_schema_version" in obj and obj["feature_schema_version"] != LAB_FEATURE_SCHEMA_VERSION:
+    ver = obj.get("feature_schema_version")
+    if allow_experimental_v2 and ver == CAUSAL_FEATURE_SCHEMA_VERSION:
+        if obj.get("feature_columns") != list(CAUSAL_13_FEATURE_COLUMNS):
+            raise ResearchFailure("schema_mismatch")
+        return
+    if "feature_schema_version" in obj and ver != LAB_FEATURE_SCHEMA_VERSION:
         raise ResearchFailure("schema_mismatch")
     if "feature_columns" in obj and obj["feature_columns"] != list(LAB_FEATURE_COLUMNS):
         raise ResearchFailure("schema_mismatch")
@@ -136,9 +147,14 @@ def prepare(profile):
         model_path = Path(profile["model_path"])
         if not model_path.is_file():
             raise ResearchFailure("missing_model")
-        _check_model_schema(model_path, profile["expected_model_sha256"])
+        allow_v2 = os.environ.get("DA005_ALLOW_EXPERIMENTAL_V2_MODEL") == "1"
+        _check_model_schema(
+            model_path, profile["expected_model_sha256"],
+            allow_experimental_v2=allow_v2,
+        )
         model = load_pinned_zeek_research_model(
             model_path, expected_sha256=profile["expected_model_sha256"],
+            allow_experimental_v2=allow_v2,
         )
         if model["input_manifest_sha256"] != pin:
             raise ResearchFailure("hash_mismatch")
@@ -163,6 +179,8 @@ def score(prepared, profile, raw, digest, uids, directory, stopped=None):
         if stopped is not None and stopped():
             raise OperatorStopRequested("Operator requested a cooperative stop")
         model, dataset, captures = prepared[:3]
+        if model.get("feature_schema_version") != LAB_FEATURE_SCHEMA_VERSION:
+            raise ResearchFailure("schema_mismatch")
         public_corpus = (
             bool(prepared[3])
             if len(prepared) > 3

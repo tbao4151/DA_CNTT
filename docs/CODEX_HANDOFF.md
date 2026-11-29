@@ -245,3 +245,15 @@ Base `b1b6c31c82c01b9395a55fd44d2753043709f1aa` (short ID `b1b6c31`, see Git his
     - Kept default live model at v1 fallback (`experimental` status for causal v2 pending V5-2 integration & G6 attack evidence).
 - **Verification**: `.\.venv\Scripts\python.exe -m pytest -q tests/test_zeek_v5_domain_adaptation.py tests/test_zeek_telemetry.py tests/test_zeek_g2_optimization.py` -> `PASS` (`90 passed`).
 - **Next**: Increment V5-2 (P2 — `CausalWindowState` out-of-order/persistence/memory hardening, JSON model v2 artifact, experimental integration into `continuous_zeek.py` + `vmware_research.py` with v1 fallback).
+
+## V5 · Increment V5-2 (P2 — G2/G4): Online 13-Feature Causal Model v2 & Continuous Pipeline Integration (`c10cc0c`)
+
+- **Base commit**: `c10cc0c634f6b26e4243ae2ecf4bd339e4236d48` on branch `codex/da005-integrated-20261129` (Master Plan `v1.1`).
+- **Changes**:
+  - `src/blue_team_ai/temporal_window.py`: hardened `CausalWindowState` with Zeek publication-vs-start-time out-of-order tracking (`max_ts`, `out_of_order_count`, `last_out_of_order`) guaranteeing zero future leakage when long-lived connections close later, LRU host cap (`max_tracked_hosts`), per-host flow cap (`max_flows_per_host`), and deterministic `to_state()` / `from_state()` checkpointing.
+  - `src/blue_team_ai/causal_model_artifact.py`: added non-executable JSON-only v2 artifact builder/validator/scorer (`CAUSAL_ARTIFACT_VERSION=2`, `CAUSAL_FEATURE_SCHEMA_VERSION=2`, `model_maturity="experimental_causal_window_v2"`) for 13-feature causal-window Logistic Regression without importing scikit-learn at inference time.
+  - `src/blue_team_ai/trusted_model.py` & `src/api/vmware_research.py`: kept v1 as the sole default fallback and gated v2 loading behind explicit opt-in `DA005_ALLOW_EXPERIMENTAL_V2_MODEL=1` (failing closed with `schema_mismatch` otherwise).
+  - `src/blue_team_ai/continuous_zeek.py`: added safe `window_state` SQLite schema migration on `state`, transactional `CausalWindowState` persistence and atomic rollback with `records` on scope/integrity errors, and verified exact offline-vs-online score parity across streaming chunks, restart, and log rotation.
+  - `tests/test_causal_online_integration.py`: verified LRU/flow caps, out-of-order no-future-leakage, SQLite rollback of `window_state`, opt-in guard, and `1e-12` parity between online `Journal` and offline batch extraction.
+- **Verification**: `.\.venv\Scripts\python.exe -m pytest -q tests/test_causal_online_integration.py tests/test_continuous_zeek.py tests/test_vmware_scoring_and_triage.py tests/test_zeek_model_artifact.py tests/test_zeek_g2_optimization.py` -> `PASS` (`39 passed, 1 warning`).
+- **Next**: Increment V5-3 (P3 — G6 independent session protocol, clock sync, blinded 2-annotator export without AI scores, and post-session metric + detection-latency evaluator).

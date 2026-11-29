@@ -13,6 +13,7 @@ import os
 import stat
 from pathlib import Path
 
+from .causal_model_artifact import validate_causal_zeek_artifact
 from .model_artifact import validate_zeek_research_artifact
 
 MAX_MODEL_BYTES = 2 * 1024 * 1024
@@ -33,7 +34,7 @@ def _reject_constant(value: str) -> None:
 
 
 def load_pinned_zeek_research_model(
-    path: str | Path, *, expected_sha256: str,
+    path: str | Path, *, expected_sha256: str, allow_experimental_v2: bool = False,
 ) -> dict[str, object]:
     """Verify exact bytes BEFORE parsing; reject unsafe or incompatible JSON.
 
@@ -71,5 +72,8 @@ def load_pinned_zeek_research_model(
         )
     except (ValueError, UnicodeError, RecursionError, TypeError) as exc:
         raise ValueError("Invalid Zeek model JSON") from exc
-    validate_zeek_research_artifact(artifact)
+    if allow_experimental_v2 and isinstance(artifact, dict) and artifact.get("feature_schema_version") == 2:
+        validate_causal_zeek_artifact(artifact)
+    else:
+        validate_zeek_research_artifact(artifact)
     return artifact

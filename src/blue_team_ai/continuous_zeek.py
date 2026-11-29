@@ -9,11 +9,18 @@ import time
 from contextlib import closing, contextmanager
 from datetime import datetime, timezone
 
-from .features import extract_zeek_features
+from .causal_model_artifact import (
+    CAUSAL_13_FEATURE_COLUMNS,
+    CAUSAL_FEATURE_SCHEMA_VERSION,
+    score_causal_zeek_rows,
+    validate_causal_zeek_artifact,
+)
+from .features import LAB_FEATURE_SCHEMA_VERSION, extract_zeek_features
 from .flow_identity import flow_identity
 from .lab_scope import inspect_zeek_lab_scope
 from .model_artifact import score_zeek_research_rows
 from .telemetry_quality import inspect_zeek_declared_types
+from .temporal_window import CausalWindowState
 from .zeek import parse_zeek_conn_log
 
 
@@ -39,7 +46,8 @@ class Journal:
             db.executescript("""
                 CREATE TABLE IF NOT EXISTS state (
                     id INTEGER PRIMARY KEY CHECK(id=1), cursor TEXT, lineage TEXT,
-                    changes INTEGER DEFAULT 0, duplicates INTEGER DEFAULT 0, closed INTEGER DEFAULT 0
+                    changes INTEGER DEFAULT 0, duplicates INTEGER DEFAULT 0, closed INTEGER DEFAULT 0,
+                    window_state TEXT
                 );
                 INSERT OR IGNORE INTO state(id) VALUES(1);
                 CREATE TABLE IF NOT EXISTS records (
@@ -51,6 +59,9 @@ class Journal:
                     id INTEGER PRIMARY KEY REFERENCES records(id), reviewed_ns INTEGER NOT NULL
                 );
             """)
+            cols = {row[1] for row in db.execute("PRAGMA table_info(state)").fetchall()}
+            if "window_state" not in cols:
+                db.execute("ALTER TABLE state ADD COLUMN window_state TEXT")
 
     @contextmanager
     def db(self):
@@ -65,10 +76,16 @@ class Journal:
 
     def append(self, previous, packet, profile, prepared):
         model, _, _, public = prepared
+        schema_ver = model["feature_schema_version"]
+        if schema_ver == CAUSAL_FEATURE_SCHEMA_VERSION:
+            validate_causal_zeek_artifact(model)
+        elif schema_ver != LAB_FEATURE_SCHEMA_VERSION:
+            raise ValueError("Unsupported Zeek model feature schema version")
         lineage = {"model_sha256": profile["expected_model_sha256"], "manifest_sha256": model["input_manifest_sha256"],
-                   "feature_version": model["feature_schema_version"], "threshold": model["selected_threshold"],
+                   "feature_version": schema_ver, "threshold": model["selected_threshold"],
                    "origin": "public_corpus_research_domain_shift" if public else "pinned_lab_manifest",
-                   "cidr": profile["cidr"]}
+                   "cidr": profile["cidr"],
+                   **({"model_maturity": model["model_maturity"]} if schema_ver == CAUSAL_FEATURE_SCHEMA_VERSION else {})}
         header = base64.b64decode(packet["header"], validate=True)
         raw = base64.b64decode(packet["data"], validate=True)
         after = packet["cursor"]
@@ -80,11 +97,20 @@ class Journal:
         inspect_zeek_declared_types(header)
         with self.db() as db:
             db.execute("BEGIN IMMEDIATE")
-            cursor, pinned, closed = db.execute("SELECT cursor,lineage,closed FROM state").fetchone()
+            cursor, pinned, closed, raw_win_state = db.execute(
+                "SELECT cursor,lineage,closed,window_state FROM state"
+            ).fetchone()
             if (json.loads(cursor) if cursor else None) != previous:
                 raise ValueError("Stale cursor")
             if pinned and pinned != encode(lineage):
                 raise ValueError("Model lineage changed within session")
+            causal_state = None
+            if schema_ver == CAUSAL_FEATURE_SCHEMA_VERSION:
+                causal_state = (
+                    CausalWindowState.from_state(json.loads(raw_win_state))
+                    if raw_win_state
+                    else CausalWindowState(window_seconds=float(model["window_seconds"]))
+                )
             if packet["generation_changed"]:
                 closed = False
             duplicates = 0
@@ -114,9 +140,19 @@ class Journal:
                     duplicates += 1
                 else:
                     received = time.time_ns()
-                    started = time.perf_counter_ns()
-                    result, = score_zeek_research_rows(model, [features])
-                    elapsed = time.perf_counter_ns() - started
+                    out_of_order = False
+                    if schema_ver == CAUSAL_FEATURE_SCHEMA_VERSION:
+                        assert causal_state is not None
+                        win_feats = causal_state.observe(flow)
+                        out_of_order = causal_state.last_out_of_order
+                        causal_row = {k: v for k, v in {**features, **win_feats}.items() if k in CAUSAL_13_FEATURE_COLUMNS}
+                        started = time.perf_counter_ns()
+                        result, = score_causal_zeek_rows(model, [causal_row])
+                        elapsed = time.perf_counter_ns() - started
+                    else:
+                        started = time.perf_counter_ns()
+                        result, = score_zeek_research_rows(model, [features])
+                        elapsed = time.perf_counter_ns() - started
                     issued = time.time_ns()
                     observed = int(packet["observed_ns"])
                     event_ns = _event_start_ns(flow["event_time_utc"])
@@ -130,12 +166,16 @@ class Journal:
                                        "issued_ns": str(issued), "score": result["attack_probability"],
                                        "correlation_group": digest(encode([flow["src_ip"], flow["dst_ip"],
                                            observed // 60_000_000_000]).encode()),
+                                       **({"out_of_order_event": out_of_order} if schema_ver == CAUSAL_FEATURE_SCHEMA_VERSION else {}),
                                        "candidate": result["predicted_attack"]})
                     db.execute("INSERT INTO records(uid,raw,evidence,sha,candidate) VALUES(?,?,?,?,?)",
                                (flow["uid"], source, evidence, digest(evidence.encode()), result["predicted_attack"]))
                 offset += len(line)
-            db.execute("UPDATE state SET cursor=?,lineage=?,changes=changes+?,duplicates=duplicates+?,closed=?",
-                       (encode(after), encode(lineage), packet["generation_changed"], duplicates, closed))
+            next_win_state = encode(causal_state.to_state()) if causal_state is not None else raw_win_state
+            db.execute(
+                "UPDATE state SET cursor=?,lineage=?,changes=changes+?,duplicates=duplicates+?,closed=?,window_state=?",
+                (encode(after), encode(lineage), packet["generation_changed"], duplicates, closed, next_win_state),
+            )
 
     def bind(self, prepared):
         model, dataset, captures, _ = prepared
