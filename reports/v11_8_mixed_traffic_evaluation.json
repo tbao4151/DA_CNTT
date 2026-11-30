@@ -1,0 +1,501 @@
+{
+  "corpus_manifest_sha256": "90e931f6cd9936380ce79c4b078ca1dc51c995ff20ded45ca6333f26832bb2ea",
+  "g6": "PENDING_STUDENT_EVIDENCE",
+  "selection_lock_sha256": "16dd9c3ba27cbda47d4e5f29b66cd110e3a15a6b767d1317c7ffab920391b462",
+  "track_a_synthetic_contract_fixture": {
+    "cal_dns_53_flows": 10,
+    "cal_flows_total": 29,
+    "cal_http_80_flows": 0,
+    "fixture_service_breakdown": {
+      "direct": {
+        "dns_53_flagged": 0,
+        "dns_53_rows": 1,
+        "http_80_flagged": 8,
+        "http_80_predicted_categories": {
+          "DoS/DDoS": 8
+        },
+        "http_80_rows": 8,
+        "max_batch_online_difference": 0.0,
+        "total_rows": 9
+      },
+      "two_stage": {
+        "dns_53_flagged": 0,
+        "dns_53_rows": 1,
+        "http_80_flagged": 8,
+        "http_80_predicted_categories": {
+          "DoS/DDoS": 8
+        },
+        "http_80_rows": 8,
+        "max_batch_online_difference": 0.0,
+        "total_rows": 9
+      }
+    },
+    "purpose": "software_contract_only",
+    "train_dst_port_80_class_counts": {
+      "C&C": 78,
+      "DoS/DDoS": 14402,
+      "Malicious File Download": 3,
+      "Normal": 160,
+      "Port Scan": 6480
+    },
+    "train_dst_port_80_http_class_counts": {
+      "C&C": 33,
+      "Malicious File Download": 3,
+      "Normal": 93
+    }
+  },
+  "track_b_public_provenance_mixed_replay": {
+    "flows_per_round": 3,
+    "provenance_note": "Exploratory public IoT-23 captures strictly outside V11 TRAIN (honeypot-5-1 previously V3 TEST, malware-39-1 & malware-49-1 unseen by V3 and V11 TRAIN). DoS/DDoS omitted because public TEST DoS support=1 on non-44-1 is 0.",
+    "rounds_per_policy": 12,
+    "runs": {
+      "direct": {
+        "random": {
+          "attack_recall": 1.0,
+          "attack_support": 10,
+          "attack_tp": 10,
+          "balanced_accuracy_present_classes": 0.6923076923076923,
+          "benign_fp": 6,
+          "benign_fpr": 0.23076923076923078,
+          "benign_support": 26,
+          "coverage": 0.9166666666666666,
+          "duplicates": 0,
+          "journal_integrity": "PASS",
+          "macro_f1_present_classes": 0.6048913043478261,
+          "max_batch_online_difference": 0.0,
+          "per_class": {
+            "C&C": {
+              "f1": 0.75,
+              "precision": 0.6,
+              "recall": 1.0,
+              "support": 6
+            },
+            "Normal": {
+              "f1": 0.8695652173913043,
+              "precision": 1.0,
+              "recall": 0.7692307692307693,
+              "support": 26
+            },
+            "Other Attack": {
+              "f1": 0.0,
+              "precision": 0.0,
+              "recall": 0.0,
+              "support": 2
+            },
+            "Port Scan": {
+              "f1": 0.8,
+              "precision": 0.6666666666666666,
+              "recall": 1.0,
+              "support": 2
+            },
+            "Unknown/Unclassified": {
+              "f1": 0.0,
+              "precision": 0.0,
+              "recall": 0.0,
+              "support": 0
+            }
+          },
+          "pred_counts": {
+            "C&C": 10,
+            "Normal": 20,
+            "Port Scan": 3,
+            "Unknown/Unclassified": 3
+          },
+          "scenario_counts": {
+            "baseline_web": 2,
+            "connection_shift": 4,
+            "dns_variation": 6
+          },
+          "total": 36,
+          "true_counts": {
+            "C&C": 6,
+            "Normal": 26,
+            "Other Attack": 2,
+            "Port Scan": 2
+          },
+          "unknown_count": 3,
+          "weighted_f1": 0.7974637681159421
+        },
+        "ucb1": {
+          "attack_recall": 1.0,
+          "attack_support": 5,
+          "attack_tp": 5,
+          "balanced_accuracy_present_classes": 0.935483870967742,
+          "benign_fp": 6,
+          "benign_fpr": 0.1935483870967742,
+          "benign_support": 31,
+          "coverage": 0.9166666666666666,
+          "duplicates": 0,
+          "journal_integrity": "PASS",
+          "macro_f1_present_classes": 0.8142857142857144,
+          "max_batch_online_difference": 0.0,
+          "per_class": {
+            "C&C": {
+              "f1": 0.75,
+              "precision": 0.6,
+              "recall": 1.0,
+              "support": 3
+            },
+            "Normal": {
+              "f1": 0.8928571428571429,
+              "precision": 1.0,
+              "recall": 0.8064516129032258,
+              "support": 31
+            },
+            "Port Scan": {
+              "f1": 0.8,
+              "precision": 0.6666666666666666,
+              "recall": 1.0,
+              "support": 2
+            },
+            "Unknown/Unclassified": {
+              "f1": 0.0,
+              "precision": 0.0,
+              "recall": 0.0,
+              "support": 0
+            }
+          },
+          "pred_counts": {
+            "C&C": 5,
+            "Normal": 25,
+            "Port Scan": 3,
+            "Unknown/Unclassified": 3
+          },
+          "scenario_counts": {
+            "baseline_web": 7,
+            "connection_shift": 2,
+            "dns_variation": 3
+          },
+          "total": 36,
+          "true_counts": {
+            "C&C": 3,
+            "Normal": 31,
+            "Port Scan": 2
+          },
+          "unknown_count": 3,
+          "weighted_f1": 0.8757936507936509
+        }
+      },
+      "two_stage": {
+        "random": {
+          "attack_recall": 1.0,
+          "attack_support": 10,
+          "attack_tp": 10,
+          "balanced_accuracy_present_classes": 0.75,
+          "benign_fp": 0,
+          "benign_fpr": 0.0,
+          "benign_support": 26,
+          "coverage": 1.0,
+          "duplicates": 0,
+          "journal_integrity": "PASS",
+          "macro_f1_present_classes": 0.7142857142857143,
+          "max_batch_online_difference": 0.0,
+          "per_class": {
+            "C&C": {
+              "f1": 0.8571428571428571,
+              "precision": 0.75,
+              "recall": 1.0,
+              "support": 6
+            },
+            "Normal": {
+              "f1": 1.0,
+              "precision": 1.0,
+              "recall": 1.0,
+              "support": 26
+            },
+            "Other Attack": {
+              "f1": 0.0,
+              "precision": 0.0,
+              "recall": 0.0,
+              "support": 2
+            },
+            "Port Scan": {
+              "f1": 1.0,
+              "precision": 1.0,
+              "recall": 1.0,
+              "support": 2
+            }
+          },
+          "pred_counts": {
+            "C&C": 8,
+            "Normal": 26,
+            "Port Scan": 2
+          },
+          "scenario_counts": {
+            "baseline_web": 2,
+            "connection_shift": 4,
+            "dns_variation": 6
+          },
+          "total": 36,
+          "true_counts": {
+            "C&C": 6,
+            "Normal": 26,
+            "Other Attack": 2,
+            "Port Scan": 2
+          },
+          "unknown_count": 0,
+          "weighted_f1": 0.9206349206349205
+        },
+        "ucb1": {
+          "attack_recall": 1.0,
+          "attack_support": 4,
+          "attack_tp": 4,
+          "balanced_accuracy_present_classes": 1.0,
+          "benign_fp": 0,
+          "benign_fpr": 0.0,
+          "benign_support": 32,
+          "coverage": 1.0,
+          "duplicates": 0,
+          "journal_integrity": "PASS",
+          "macro_f1_present_classes": 1.0,
+          "max_batch_online_difference": 0.0,
+          "per_class": {
+            "C&C": {
+              "f1": 1.0,
+              "precision": 1.0,
+              "recall": 1.0,
+              "support": 2
+            },
+            "Normal": {
+              "f1": 1.0,
+              "precision": 1.0,
+              "recall": 1.0,
+              "support": 32
+            },
+            "Port Scan": {
+              "f1": 1.0,
+              "precision": 1.0,
+              "recall": 1.0,
+              "support": 2
+            }
+          },
+          "pred_counts": {
+            "C&C": 2,
+            "Normal": 32,
+            "Port Scan": 2
+          },
+          "scenario_counts": {
+            "baseline_web": 8,
+            "connection_shift": 2,
+            "dns_variation": 2
+          },
+          "total": 36,
+          "true_counts": {
+            "C&C": 2,
+            "Normal": 32,
+            "Port Scan": 2
+          },
+          "unknown_count": 0,
+          "weighted_f1": 1.0
+        }
+      }
+    }
+  },
+  "track_c_vmware_domain_shift_replay": {
+    "benign_only_runtime_replay": {
+      "direct": {
+        "attack_recall": null,
+        "attack_support": 0,
+        "attack_tp": 0,
+        "balanced_accuracy_present_classes": null,
+        "benign_fp": 0,
+        "benign_fpr": 0.0,
+        "benign_support": 28,
+        "coverage": 1.0,
+        "duplicates": 0,
+        "journal_integrity": "PASS",
+        "macro_f1_present_classes": 1.0,
+        "max_batch_online_difference": 0.0,
+        "per_class": {
+          "Normal": {
+            "f1": 1.0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "support": 28
+          }
+        },
+        "pred_counts": {
+          "Normal": 28
+        },
+        "total": 28,
+        "true_counts": {
+          "Normal": 28
+        },
+        "unknown_count": 0,
+        "weighted_f1": 1.0
+      },
+      "two_stage": {
+        "attack_recall": null,
+        "attack_support": 0,
+        "attack_tp": 0,
+        "balanced_accuracy_present_classes": null,
+        "benign_fp": 0,
+        "benign_fpr": 0.0,
+        "benign_support": 28,
+        "coverage": 1.0,
+        "duplicates": 0,
+        "journal_integrity": "PASS",
+        "macro_f1_present_classes": 1.0,
+        "max_batch_online_difference": 0.0,
+        "per_class": {
+          "Normal": {
+            "f1": 1.0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "support": 28
+          }
+        },
+        "pred_counts": {
+          "Normal": 28
+        },
+        "total": 28,
+        "true_counts": {
+          "Normal": 28
+        },
+        "unknown_count": 0,
+        "weighted_f1": 1.0
+      }
+    },
+    "mixed_provenance_note": "Strictly offline replay (not_live_attack_evidence); mixes 28 untrained archived VMware benign flows with 14 real IoT-23 attack flows from malware-39-1 and malware-49-1.",
+    "offline_mixed_vmware_benign_plus_public_attack_replay": {
+      "direct": {
+        "attack_recall": 1.0,
+        "attack_support": 14,
+        "attack_tp": 14,
+        "balanced_accuracy_present_classes": 0.7083333333333334,
+        "benign_fp": 0,
+        "benign_fpr": 0.0,
+        "benign_support": 28,
+        "coverage": 1.0,
+        "duplicates": 0,
+        "journal_integrity": "PASS",
+        "macro_f1_present_classes": 0.6730769230769231,
+        "max_batch_online_difference": 0.0,
+        "per_class": {
+          "C&C": {
+            "f1": 0.7692307692307693,
+            "precision": 0.7142857142857143,
+            "recall": 0.8333333333333334,
+            "support": 6
+          },
+          "Normal": {
+            "f1": 1.0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "support": 28
+          },
+          "Other Attack": {
+            "f1": 0.0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "support": 2
+          },
+          "Port Scan": {
+            "f1": 0.9230769230769231,
+            "precision": 0.8571428571428571,
+            "recall": 1.0,
+            "support": 6
+          }
+        },
+        "pred_counts": {
+          "C&C": 7,
+          "Normal": 28,
+          "Port Scan": 7
+        },
+        "total": 42,
+        "true_counts": {
+          "C&C": 6,
+          "Normal": 28,
+          "Other Attack": 2,
+          "Port Scan": 6
+        },
+        "unknown_count": 0,
+        "weighted_f1": 0.9084249084249084
+      },
+      "two_stage": {
+        "attack_recall": 0.9285714285714286,
+        "attack_support": 14,
+        "attack_tp": 13,
+        "balanced_accuracy_present_classes": 0.7083333333333334,
+        "benign_fp": 0,
+        "benign_fpr": 0.0,
+        "benign_support": 28,
+        "coverage": 1.0,
+        "duplicates": 0,
+        "journal_integrity": "PASS",
+        "macro_f1_present_classes": 0.6879217273954116,
+        "max_batch_online_difference": 0.0,
+        "per_class": {
+          "C&C": {
+            "f1": 0.7692307692307693,
+            "precision": 0.7142857142857143,
+            "recall": 0.8333333333333334,
+            "support": 6
+          },
+          "Normal": {
+            "f1": 0.9824561403508771,
+            "precision": 0.9655172413793104,
+            "recall": 1.0,
+            "support": 28
+          },
+          "Other Attack": {
+            "f1": 0.0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "support": 2
+          },
+          "Port Scan": {
+            "f1": 1.0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "support": 6
+          }
+        },
+        "pred_counts": {
+          "C&C": 7,
+          "Normal": 29,
+          "Port Scan": 6
+        },
+        "total": 42,
+        "true_counts": {
+          "C&C": 6,
+          "Normal": 28,
+          "Other Attack": 2,
+          "Port Scan": 6
+        },
+        "unknown_count": 0,
+        "weighted_f1": 0.9077180129811708
+      }
+    },
+    "vmware_benign_sources": {
+      "g6_cal_benign": 5,
+      "g6_cal_observed": 4,
+      "v93_demo_benign": 2,
+      "vmware_benign_heldout_03": 16,
+      "vmware_benign_live_v11": 1
+    },
+    "vmware_benign_total": 28
+  },
+  "track_d_live_vmware_reference": {
+    "g6": "PENDING_STUDENT_EVIDENCE",
+    "models": {
+      "direct": {
+        "candidates": 0,
+        "offline_replay_max_abs_difference": 0.0,
+        "predicted_categories": {
+          "Normal": 2
+        },
+        "scored": 2
+      },
+      "two_stage": {
+        "candidates": 0,
+        "offline_replay_max_abs_difference": 0.0,
+        "predicted_categories": {
+          "Normal": 2
+        },
+        "scored": 2
+      }
+    },
+    "report_path": "reports/v11_8_live_benign_vmware.json"
+  }
+}

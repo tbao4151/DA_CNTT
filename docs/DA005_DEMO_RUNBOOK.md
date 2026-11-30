@@ -45,6 +45,17 @@ Tài liệu chuẩn hóa quy trình kiểm tra môi trường, khởi chạy th�
     -ManifestPath <PRIVATE_MANIFEST_JSON> -ManifestSha256 <MANIFEST_SHA256> `
     -PublicCorpusManifest -AllowExperimentalV2Model -ConfirmHostOnly
   ```
+- **Chế độ thử nghiệm V11-7 Multiclass Experimental Opt-In (dùng kho session riêng, không ghi đè V10)**:
+  ```powershell
+  powershell -ExecutionPolicy Bypass -File scripts/launch_local_demo.ps1 `
+    -ProfilePath <PRIVATE_PROFILE_V11_7_JSON> -ProfileSha256 <V11_7_PROFILE_SHA256> `
+    -SessionsDir <PRIVATE_V11_7_SESSIONS_DIR> `
+    -ManifestPath <PRIVATE_V11_6_MANIFEST_JSON> -ManifestSha256 <V11_6_MANIFEST_SHA256> `
+    -PublicCorpusManifest -AllowExperimentalV11Model `
+    -V11LockSha256 16dd9c3ba27cbda47d4e5f29b66cd110e3a15a6b767d1317c7ffab920391b462 `
+    -V11Arch direct -ConfirmHostOnly
+  ```
+  (Đổi `-V11Arch two_stage` kèm profile chứa `two_stage.skops` nếu muốn trình diễn mô hình nghiên cứu 15 đặc trưng; chi tiết xem [báo cáo V11-8](DA005_V11_8_FINAL_INTEGRATION.md).)
   Hoặc khởi chạy thủ công từng terminal khi cần theo dõi log riêng:
   Khởi động Backend ở Terminal 1:
   ```powershell

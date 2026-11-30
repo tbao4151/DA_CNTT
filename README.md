@@ -17,7 +17,7 @@ Nhóm lựa chọn **Network Flow Logs**, thiết kế một **bản mô phỏng
 
 ## Nghiên cứu Zeek V11
 
-Corpus ngoại tuyến DA005-IoT23-V11.1 có 189.036 flow TRAIN sạch. Có thể tái lập từ các đoạn log CTU được ghim và kiểm SHA-256 từng capture. Kết quả benchmark TEST đa lớp (V11-2), đối chứng opt-in trên phiên benign VMnet2 (V11-3) và mô phỏng fixture ngoại tuyến tách nhãn Red/Blue (V11-4) được ghi riêng ngoài bản demo V10 ổn định. [Báo cáo corpus và protocol](docs/DA005_V11_RESEARCH.md) · [Chứng cứ live benign V11](reports/v11_benign_monitor.json) · [Chứng cứ fixture V11](reports/v11_fixture_simulation.json) · [Hướng dẫn chạy](docs/DA005_DEMO_RUNBOOK.md)
+Corpus ngoại tuyến DA005-IoT23-V11.1 (`189.036` flow TRAIN sạch) được mở rộng ở V11-6 sang DA005-IoT23-V11.6 (`22` capture / `14` host tách biệt), và ở V11-7/V11-8 bổ sung thích ứng miền vô hại VMware (`0/28` FP ngoài TRAIN + `0/2` FP trên live VMware Chrome E2E cho cả `v11_7_direct` và `v11_7_two_stage`), đánh giá hỗn hợp 4 luồng và phân tích gốc rễ `DoS/DDoS`. Toàn bộ mô hình V11 chạy **opt-in**, giữ nguyên bản demo ổn định V10 (`v1` 0,40 mặc định / `v2` 0,15 opt-in) và giữ `G6 = PENDING_STUDENT_EVIDENCE`. [Báo cáo tổng hợp V11-8](docs/DA005_V11_8_FINAL_INTEGRATION.md) · [Báo cáo V11-7](docs/DA005_V11_7_DOMAIN_ADAPTATION.md) · [Chứng cứ live benign V11-8](reports/v11_8_live_benign_vmware.json) · [Đánh giá hỗn hợp V11-8](reports/v11_8_mixed_traffic_evaluation.json) · [Hướng dẫn chạy](docs/DA005_DEMO_RUNBOOK.md)
 
 ## Giao diện SOC mới · hướng dẫn người dùng
 

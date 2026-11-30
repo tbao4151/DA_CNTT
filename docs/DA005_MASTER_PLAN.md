@@ -126,7 +126,7 @@ V10 là bản bàn giao ổn định tại `a624b9d7c76186fe20fdde7d99fc9d8c6d2b
 - **SOC:** từ inference thật, lưu score phát hiện, loại hành vi dự đoán nếu được hỗ trợ, confidence có diễn giải, model/version/hash, correlation và evidence. Phân biệt dự đoán, manual triage và ground truth. Không phát cảnh báo dựng sẵn từ sự kiện Red Team.
 - **Đánh giá:** tách offline corpus, fixture, live benign, live simulation và authorized security telemetry. Mô phỏng có log thật vẫn không phải bằng chứng phát hiện tấn công thật; G6 giữ PENDING_STUDENT_EVIDENCE cho đến khi đủ hồ sơ acceptance và nhãn độc lập. Không thay đổi tiêu chí G0–G7 đã khóa của V10.
 
-Mục tiêu V11 là đề xuất của nhóm ngày 30/11/2026, chưa có phê duyệt GVHD hoặc bằng chứng thực hiện. Ưu tiên hoàn thành corpus và benchmark trước khi tích hợp; bảo toàn bản V10 nếu không kịp hạn nộp 04/12/2026.
+Mục tiêu V11 là đề xuất của nhóm ngày 30/11/2026, chưa có phê duyệt GVHD hoặc bằng chứng G6 live. Nhánh tích hợp đã có bằng chứng nghiên cứu ngoại tuyến và đối chứng live benign V11-7/V11-8 ([báo cáo V11-8](DA005_V11_8_FINAL_INTEGRATION.md)); vẫn bảo toàn bản ổn định V10 làm mặc định và giữ nguyên tiêu chí G0–G7.
 
 ## 5. Nguồn nhật ký và chiến lược dataset
 
