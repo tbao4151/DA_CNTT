@@ -66,6 +66,7 @@ THRESHOLDS = (0.2, 0.35, 0.5, 0.65, 0.8)
 REJECTION = (0.35, 0.5, 0.65, 0.8)
 SEED = 1106
 SAFE_SKOPS_PREFIXES = ("numpy.", "scipy.", "sklearn.")
+V11_6_WINDOW_MAX_FLOWS_PER_HOST = 256
 
 
 def get_manifest(corpus: Path) -> tuple[dict, str]:
@@ -80,8 +81,13 @@ def taxonomy(manifest: dict) -> tuple[dict[str, str], list[str]]:
     return mapping, classes
 
 
-def build_feature_rows_for_flows(flows: list[dict], *, causal_reset: bool = True) -> list[dict]:
-    window = CausalWindowState()
+def build_feature_rows_for_flows(
+    flows: list[dict],
+    *,
+    causal_reset: bool = True,
+    max_flows_per_host: int = V11_6_WINDOW_MAX_FLOWS_PER_HOST,
+) -> list[dict]:
+    window = CausalWindowState(max_flows_per_host=max_flows_per_host)
     base_list = [extract_zeek_features(f) for f in flows]
     beh_list = [extract_behavioral_portless_features(f) for f in flows]
     if causal_reset:
@@ -108,13 +114,14 @@ def load_split(corpus: Path, manifest: dict, split: str, mapping: dict[str, str]
         flows = parse_zeek_conn_log(data, max_records=meta["rows_clean"])
         rows = build_feature_rows_for_flows(flows, causal_reset=True)
         if frozen:
-            v1_cols, v2_cols = LAB_FEATURE_COLUMNS, CAUSAL_13_COLUMNS
-            for j, (columns, scorer) in enumerate(zip((v1_cols, v2_cols), (score_zeek_research_rows, score_causal_zeek_rows), strict=True)):
-                for i in range(0, len(rows), 2048):
-                    selected = [{k: row[k] for k in columns} for row in rows[i:i + 2048]]
-                    scores = scorer(frozen[j], selected)
+            raw_v1_rows = [extract_zeek_features(f) for f in flows]
+            v2_default_win = extract_causal_window_features(flows)
+            v2_rows = [{k: ({**raw, **win}[k]) for k in CAUSAL_13_COLUMNS} for raw, win in zip(raw_v1_rows, v2_default_win, strict=True)]
+            for j, (src_rows, scorer) in enumerate(zip((raw_v1_rows, v2_rows), (score_zeek_research_rows, score_causal_zeek_rows), strict=True)):
+                for i in range(0, len(src_rows), 2048):
+                    scores = scorer(frozen[j], src_rows[i:i + 2048])
                     baselines[j].extend(r["attack_probability"] for r in scores)
-            raw_rows_for_v11_2.extend({k: row[k] for k in LAB_FEATURE_COLUMNS} for row in rows)
+            raw_rows_for_v11_2.extend(raw_v1_rows)
         frame = pd.DataFrame(rows)
         frames.append(frame)
         annotation = checked(corpus / cid / "labels.csv", meta["labels_sha256"]).decode()
@@ -349,6 +356,7 @@ def selection(corpus: Path, output: Path) -> str:
             "classes": classes,
             "source_to_model": mapping,
             "seed": SEED,
+            "window_max_flows_per_host": V11_6_WINDOW_MAX_FLOWS_PER_HOST,
             "sklearn": sklearn.__version__,
             "python": platform.python_version(),
             "selection_rule": "Maximize macro_f1 subject to benign_fpr<=0.15 and coverage>=0.65 (fallback<=0.25/0.60)",
@@ -377,16 +385,19 @@ def eval_vmware_benign(
             raw_rows = [r[0] for r in db.execute("SELECT raw FROM records ORDER BY id").fetchall()]
             db.close()
             flows = parse_zeek_conn_log(combine_zeek_record_frames(raw_rows))
-        rows = build_feature_rows_for_flows(flows, causal_reset=False)
+        rows = build_feature_rows_for_flows(flows, causal_reset=True)
+        raw_v1 = [extract_zeek_features(f) for f in flows]
+        v2_win = extract_causal_window_features(flows)
+        v2_rows = [{k: ({**r, **w}[k]) for k in CAUSAL_13_COLUMNS} for r, w in zip(raw_v1, v2_win, strict=True)]
         frame = pd.DataFrame(rows)
-        scores_v1 = [r["attack_probability"] for r in score_zeek_research_rows(v1, [{k: row[k] for k in LAB_FEATURE_COLUMNS} for row in rows])]
-        scores_v2 = [r["attack_probability"] for r in score_causal_zeek_rows(v2, [{k: row[k] for k in CAUSAL_13_COLUMNS} for row in rows])]
+        scores_v1 = [r["attack_probability"] for r in score_zeek_research_rows(v1, raw_v1)]
+        scores_v2 = [r["attack_probability"] for r in score_causal_zeek_rows(v2, v2_rows)]
         fp_v1 = sum(1 for p in scores_v1 if p >= v1["selected_threshold"])
         fp_v2 = sum(1 for p in scores_v2 if p >= v2["selected_threshold"])
         v11_2_cats = []
         fp_v11_2 = 0
-        for row in rows:
-            res = v11_2_scorer.score({k: row[k] for k in LAB_FEATURE_COLUMNS})
+        for row in raw_v1:
+            res = v11_2_scorer.score(row)
             fp_v11_2 += int(res["predicted_attack"])
             v11_2_cats.append(res["classification"]["predicted_category"])
         out = {
