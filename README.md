@@ -17,7 +17,7 @@ Nhóm lựa chọn **Network Flow Logs**, thiết kế một **bản mô phỏng
 
 ## Nghiên cứu Zeek V11
 
-Corpus ngoại tuyến DA005-IoT23-V11.1 có 189.036 flow TRAIN sạch. Có thể tái lập từ các đoạn log CTU được ghim và kiểm SHA-256 từng capture. [Báo cáo corpus và protocol](docs/DA005_V11_RESEARCH.md) · [Hướng dẫn chạy](docs/DA005_DEMO_RUNBOOK.md)
+Corpus ngoại tuyến DA005-IoT23-V11.1 có 189.036 flow TRAIN sạch. Có thể tái lập từ các đoạn log CTU được ghim và kiểm SHA-256 từng capture. Kết quả benchmark TEST đa lớp (V11-2), đối chứng opt-in trên phiên benign VMnet2 (V11-3) và mô phỏng fixture ngoại tuyến tách nhãn Red/Blue (V11-4) được ghi riêng ngoài bản demo V10 ổn định. [Báo cáo corpus và protocol](docs/DA005_V11_RESEARCH.md) · [Chứng cứ live benign V11](reports/v11_benign_monitor.json) · [Chứng cứ fixture V11](reports/v11_fixture_simulation.json) · [Hướng dẫn chạy](docs/DA005_DEMO_RUNBOOK.md)
 
 ## Giao diện SOC mới · hướng dẫn người dùng
 

@@ -22,6 +22,7 @@ from .model_artifact import score_zeek_research_rows
 from .sensor_health import combine_zeek_record_frames, summarize_telemetry_health
 from .telemetry_quality import inspect_zeek_declared_types
 from .temporal_window import CausalWindowState
+from .v11_inference import V11Scorer
 from .zeek import parse_zeek_conn_log
 
 
@@ -76,7 +77,10 @@ class Journal:
         return json.loads(stored) if stored else None
 
     def append(self, previous, packet, profile, prepared):
-        model, _, _, public = prepared
+        model, scorer, _, public = prepared
+        multiclass = isinstance(scorer, V11Scorer)
+        if multiclass and (model != scorer.metadata or model["artifact_sha256"] != profile["expected_model_sha256"]):
+            raise ValueError("V11 model lineage mismatch")
         schema_ver = model["feature_schema_version"]
         if schema_ver == CAUSAL_FEATURE_SCHEMA_VERSION:
             validate_causal_zeek_artifact(model)
@@ -86,6 +90,8 @@ class Journal:
                    "feature_version": schema_ver, "threshold": model["selected_threshold"],
                    "origin": "public_corpus_research_domain_shift" if public else "pinned_lab_manifest",
                    "cidr": profile["cidr"],
+                   **({key: model[key] for key in ("model_version", "model_maturity", "taxonomy_version",
+                                                    "selection_sha256")} if multiclass else {}),
                    **({"model_maturity": model["model_maturity"]} if schema_ver == CAUSAL_FEATURE_SCHEMA_VERSION else {})}
         header = base64.b64decode(packet["header"], validate=True)
         raw = base64.b64decode(packet["data"], validate=True)
@@ -142,7 +148,11 @@ class Journal:
                 else:
                     received = time.time_ns()
                     out_of_order = False
-                    if schema_ver == CAUSAL_FEATURE_SCHEMA_VERSION:
+                    if multiclass:
+                        started = time.perf_counter_ns()
+                        result = scorer.score(features)
+                        elapsed = time.perf_counter_ns() - started
+                    elif schema_ver == CAUSAL_FEATURE_SCHEMA_VERSION:
                         assert causal_state is not None
                         win_feats = causal_state.observe(flow)
                         out_of_order = causal_state.last_out_of_order
@@ -165,6 +175,7 @@ class Journal:
                                        "event_start_to_observed_ms": round(max(0, observed - event_ns) / 1_000_000, 3),
                                        "observed_to_issued_ms": round(max(0, issued - observed) / 1_000_000, 3),
                                        "issued_ns": str(issued), "score": result["attack_probability"],
+                                       **result.get("classification", {}),
                                        "correlation_group": digest(encode([flow["src_ip"], flow["dst_ip"],
                                            observed // 60_000_000_000]).encode()),
                                        **({"out_of_order_event": out_of_order} if schema_ver == CAUSAL_FEATURE_SCHEMA_VERSION else {}),
@@ -180,6 +191,9 @@ class Journal:
 
     def bind(self, prepared):
         model, dataset, captures, _ = prepared
+        if isinstance(dataset, V11Scorer):
+            self.excluded = captures
+            return
         for split in ("train", "validation"):
             expected = {r["source_sha256"] for r in dataset.provenance[split]}
             if expected != set(model[split + "_source_sha256"]):

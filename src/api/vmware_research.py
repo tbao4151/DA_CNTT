@@ -173,6 +173,24 @@ def prepare(profile):
         raise classify_failure(exc) from exc
 
 
+def prepare_monitor(profile):
+    """Opt in to the registered V11 model only for continuous research sessions."""
+    if os.environ.get("DA005_ALLOW_EXPERIMENTAL_V11_MODEL") != "1":
+        return prepare(profile)
+    if os.environ.get("DA005_MANIFEST_PUBLIC_CORPUS") != "1":
+        raise ResearchFailure("invalid_model")
+    try:
+        from blue_team_ai.v11_inference import partition_keys, registered_scorer
+        manifest, pin = _private_manifest_pin()
+        if not profile.get("model_path"):
+            raise ResearchFailure("missing_model")
+        scorer = registered_scorer(Path(profile["model_path"]), profile["expected_model_sha256"])
+        keys = partition_keys(manifest, pin, scorer, os.environ.get("DA005_REQUIRE_ORIGINATOR_DISJOINT") == "1")
+        return scorer.metadata, scorer, keys, True
+    except Exception as exc:
+        raise classify_failure(exc) from exc
+
+
 def score(prepared, profile, raw, digest, uids, directory, stopped=None):
     """Score verified snapshot bytes with a pinned Zeek model and publish research artifacts."""
     try:

@@ -32,6 +32,7 @@ from blue_team_ai.features import LAB_FEATURE_COLUMNS, ZEEK_MISSING_CATEGORY_TOK
 from blue_team_ai.model_artifact import score_zeek_research_rows
 from blue_team_ai.temporal_window import CausalWindowState
 from blue_team_ai.zeek import parse_zeek_conn_log
+from blue_team_ai.v11_inference import checked, decide, decompose, load_representative, predict, tempered
 
 MANIFEST = ROOT / "reports/v11_iot23_manifest.json"
 SCHEMAS = {"flow_v1": LAB_FEATURE_COLUMNS, "causal_v2": CAUSAL_13_COLUMNS}
@@ -41,15 +42,6 @@ TEMPERATURES = (0.5, 1.0, 2.0, 4.0)
 THRESHOLDS = (0.15, 0.4, 0.5, 0.7)
 REJECTION = (0.5, 0.7, 0.85)
 SEED = 1102
-
-
-def checked(path, digest):
-    if path.is_symlink() or not path.is_file() or path.stat().st_size > 64 * 1024 * 1024:
-        raise ValueError("Expected regular input file")
-    data = path.read_bytes()
-    if sha(data) != digest:
-        raise ValueError(f"Input SHA-256 mismatch for {path.name}")
-    return data
 
 
 def get_manifest(corpus):
@@ -122,35 +114,9 @@ def fit(family, columns, frame, targets):
     return pipe.fit(frame.loc[:, list(columns)], targets)
 
 
-def tempered(p, temperature):
-    if temperature == 1:
-        return p
-    z = np.maximum(p, 1e-15) ** (1 / temperature)
-    return z / z.sum(axis=1, keepdims=True)
-
-
 def calibrate(p, target):
     losses = [log_loss(target, tempered(p, t), labels=np.arange(p.shape[1])) for t in TEMPERATURES]
     return TEMPERATURES[int(np.argmin(losses))]
-
-
-def decompose(architecture, probs, ts):
-    p = tempered(probs[0], ts[0])
-    if architecture == "binary":
-        return p[:, 1], None
-    if architecture == "direct":
-        attack = p[:, 1:].sum(axis=1)
-        return attack, p[:, 1:] / np.maximum(attack[:, None], 1e-15)
-    return p[:, 1], tempered(probs[1], ts[1])
-
-
-def decide(attack, conditional, threshold, reject):
-    positive = attack >= threshold
-    if conditional is None:
-        return positive.astype(int)
-    top = conditional.argmax(axis=1)
-    label = np.where(conditional[np.arange(len(top)), top] >= reject, top + 1, conditional.shape[1] + 1)
-    return np.where(positive, label, 0)
 
 
 def counts(y, pred, size):
@@ -275,26 +241,6 @@ def selection(corpus, output):
         (stage / "lock.json").write_bytes(payload)
         stage.rename(output)
     return sha(payload)
-
-
-# Fitted encoder dtype and tree representations checked on the three local model families.
-ALLOWED_TYPES = {"numpy.dtype", "sklearn.tree._tree.Tree",
-                 "sklearn.ensemble._hist_gradient_boosting.predictor.TreePredictor"}
-
-
-def load_representative(directory, name, policy):
-    import skops.io as sio
-    data = checked(directory / (name + ".skops"), policy["artifact_sha256"])
-    types = set(sio.get_untrusted_types(data=data))
-    if types - ALLOWED_TYPES:
-        raise ValueError(f"Unsupported types in pinned local artifact: {sorted(types - ALLOWED_TYPES)}")
-    return sio.loads(data, trusted=sorted(types))
-
-
-def predict(models, frame, policy):
-    projected = frame.loc[:, policy["features"]]
-    probs = [m.predict_proba(projected) for m in models]
-    return decompose(policy["architecture"], probs, policy["temperatures"])
 
 
 def export_evidence(output, index, attack, cond, policy, classes, lock_sha):

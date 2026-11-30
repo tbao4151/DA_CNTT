@@ -90,3 +90,8 @@ Red Team dự kiến điều phối mô phỏng vô hại và lưu lượng ứn
 ## Pipeline corpus V11-1
 
 Lệnh chuẩn bị V11 lấy từng đoạn đầu log CTU, kiểm schema và biến đổi bằng parser Zeek hiện có. Đầu ra ngoài Git gồm một conn.log và một bảng nhãn theo UID cho mỗi capture. Split, hash và tổng hợp nằm trong manifest. Nhánh dữ liệu này phục vụ huấn luyện ngoại tuyến. [Thiết kế và số liệu](DA005_V11_RESEARCH.md)
+
+## Tích hợp thử nghiệm V11-3 và mô phỏng V11-4 (opt-in)
+
+- **Blue Team đa lớp (`v11_inference.py`, `continuous_zeek.py`, `vmware_research.py`, `start_vmware_demo.py`)**: chỉ kích hoạt khi truyền đồng thời `--allow-experimental-v11-model` (`DA005_ALLOW_EXPERIMENTAL_V11_MODEL=1`) và `--public-corpus-manifest`, không tương thích chéo với `--allow-experimental-v2-model`. `registered_scorer` đối chiếu `LOCK_SHA256`, danh sách kiểu `skops` hợp lệ (`ALLOWED_TYPES`) và schema 9 đặc trưng trước khi nạp `direct.skops`; mọi kết quả lưu `predicted_binary_class`, `predicted_category`, `conditional_category_score` và `unknown` vào journal SQLite để [VMwareMonitor.tsx](../frontend/src/components/VMwareMonitor.tsx) hiển thị minh bạch cạnh nhãn triage thủ công `Unclassified`. V10 (`v1` 0,40 mặc định / `v2` 0,15 opt-in) không thay đổi.
+- **Red Team điều phối mô phỏng ngoại tuyến (`fixture_service.py`, `simulate_zeek_v11.py`)**: `FixtureService` sinh bản ghi Zeek TSV tổng hợp trong bộ nhớ cho 3 thao tác (`list`, `resolve`, `advance`), xen kẽ lưu lượng nền trước/sau và giữ tách biệt `audit.json`. Blue Team chỉ đọc dòng `conn.log` qua `Reader`/`Journal`, không nhận ID kịch bản hay nhãn Red Team (`mode = offline_in_memory_fixture`, `network_flows_observed = 0`).

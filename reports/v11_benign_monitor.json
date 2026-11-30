@@ -1,0 +1,27 @@
+{
+  "browser_export_sha256": "65954de2d4282bacaafe502d2146973808185d0f3b2dc0c12094fe91077beb7f",
+  "candidates": 1,
+  "duplicates": 0,
+  "g6": "PENDING_STUDENT_EVIDENCE",
+  "independent_attack_recall": null,
+  "independent_event_to_alert_latency_ms": null,
+  "journal_integrity": "PASS",
+  "journal_sha256": "e2217696a71073f5a2344873289396677994977e7d12f75c425ff80b62d85b82",
+  "kind": "authorized_live_benign_technical_verification",
+  "latency_summary": {
+    "excludes_independent_attack_event_clock": true,
+    "max_inference_ms": 40.1175,
+    "median_inference_ms": 40.1175,
+    "median_observed_to_issued_ms": 71.386,
+    "sample_count": 1
+  },
+  "model_sha256": "32255fab13d7474b54015d2b65d674ec0aa3ab0cdfdeae3940b0102fb01b205d",
+  "offline_replay_max_abs_difference": 0.0,
+  "predicted_categories": {
+    "Other Attack": 1
+  },
+  "records_match_browser_export": true,
+  "reviewed": 0,
+  "scored": 1,
+  "session_status": "stopped"
+}

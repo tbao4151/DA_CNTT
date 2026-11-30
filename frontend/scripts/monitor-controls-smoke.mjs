@@ -72,6 +72,8 @@ try {
     uid: "multi-" + (i + 1),
     score: i >= 53 ? 0.85 : i === 52 || i === 0 ? 0.65 : 0.05,
     candidate: i >= 52 || i === 0,
+    predicted_category: i >= 53 ? "Unknown/Unclassified" : i === 52 || i === 0 ? "Port Scan" : "Normal",
+    conditional_category_score: i >= 53 ? 0.42 : null,
     verdict: null,
     event_start: "fixture",
     inference_duration_ns: i < 50 ? 10_000 : 500_000,
@@ -126,6 +128,7 @@ try {
   await page2.goto(baseUrl);
   const panel2 = page2.getByRole("heading", { name: "Giám sát liên tục · Zeek conn.log" }).locator("xpath=ancestor::section[1]");
   await panel2.getByText(/Flow đã chấm 55/).waitFor();
+  assert.equal(await panel2.getByText(/Nhóm AI dự đoán Unknown\/Unclassified · Điểm phân nhóm 0\.4200/).count(), 2);
   await panel2.getByText(/Cụm trong 50 bản ghi mới nhất khớp truy vấn/).waitFor();
   assert.equal(await panel2.getByRole("button", { name: /cccc3333/ }).count(), 0);
   await panel2.getByRole("button", { name: /aaaa1111 · 2 · max 0\.85/ }).click();

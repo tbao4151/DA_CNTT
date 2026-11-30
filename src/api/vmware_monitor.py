@@ -107,7 +107,7 @@ class MonitorSessions(Sessions):
         with closing(lease):
             try:
                 marker = capture.stepwise._make_stop_checker(Path(profile["stop_file"]), Path(profile["output_dir"]))
-                prepared = await asyncio.to_thread(research.prepare, profile)
+                prepared = await asyncio.to_thread(research.prepare_monitor, profile)
                 if not prepared:
                     raise research.ResearchFailure("missing_model")
                 journal = self.journal(sid)

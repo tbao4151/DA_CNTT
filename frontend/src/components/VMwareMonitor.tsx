@@ -11,6 +11,8 @@ type Evidence = {
   event_start_to_observed_ms?: number;
   observed_to_issued_ms?: number;
   correlation_group?: string;
+  predicted_category?: string;
+  conditional_category_score?: number | null;
 };
 type LatencySummary = {
   sample_count: number;
@@ -57,7 +59,7 @@ type Report = {
   latency_summary?: LatencySummary;
   model: null | {
     origin: string; threshold: number; model_sha256: string;
-    feature_version?: number; model_maturity?: string;
+    feature_version?: number; model_maturity?: string; model_version?: string;
   };
 };
 
@@ -191,7 +193,11 @@ export function VMwareMonitor() {
     {n: 9, label: "Sẵn sàng xuất", done: session?.status === "stopped" && !!report},
   ];
   const groupMap = new Map<string, {group: string; count: number; maxScore: number}>();
+  const categories = new Map<string, number>();
   for (const r of report?.records ?? []) {
+    if (r.predicted_category) {
+      categories.set(r.predicted_category, (categories.get(r.predicted_category) ?? 0) + 1);
+    }
     if (!r.candidate || !r.correlation_group) continue;
     const cur = groupMap.get(r.correlation_group);
     if (cur) {
@@ -303,6 +309,9 @@ export function VMwareMonitor() {
           Chất lượng telemetry trên trang hiện tại · {report.telemetry_health.warnings.join(", ")} (bad_resp_checksum={report.telemetry_health.bad_resp_checksum_flows})
         </p>
       )}
+      {categories.size > 0 && <p className="text-xs text-slate-300">
+        Nhóm dự đoán trên trang hiện tại · {[...categories].map(([label, count]) => `${label} (${count})`).join(" · ")}
+      </p>}
       {report.window_state_summary && (
         <p className="font-mono text-xs text-cyan-300">
           Causal Window v2 · Hosts {report.window_state_summary.tracked_hosts} · Buffered {report.window_state_summary.buffered_flows} · Out-of-order {report.window_state_summary.out_of_order_count} · State {report.window_state_summary.state_bytes} B
@@ -316,7 +325,7 @@ export function VMwareMonitor() {
         </p>
       )}
       {report.generation_changes_possible_loss > 0 && <p className="text-amber-300">Đã đổi hoặc cắt log {report.generation_changes_possible_loss} lần. Cần kiểm tra mất bản ghi.</p>}
-      {report.model && <p className="break-all">Model nghiên cứu {report.model.feature_version === 2 ? "(v2 Experimental Causal Window)" : "(v1 Fallback)"} · Ngưỡng {report.model.threshold} · SHA-256 {report.model.model_sha256}
+      {report.model && <p className="break-all">Model nghiên cứu {report.model.model_version ?? (report.model.feature_version === 2 ? "(v2 Experimental Causal Window)" : "(v1 Fallback)")} · Ngưỡng {report.model.threshold} · SHA-256 {report.model.model_sha256}
         {report.model.origin === "public_corpus_research_domain_shift" && " · IoT-23 có phân bố khác VMware (chỉ dùng nghiên cứu)."}</p>}
       <form className="flex flex-wrap items-center gap-2" onSubmit={e => { e.preventDefault(); setSearch(uid.trim()); }}>
         <label>UID <input value={uid} maxLength={256} onChange={e => setUid(e.target.value)} className="rounded bg-slate-950 px-2 py-1"/></label>
@@ -365,6 +374,9 @@ export function VMwareMonitor() {
             </p>
           </div>
           <p className="break-all text-xs text-slate-400">
+            {r.predicted_category && <>Nhóm AI dự đoán {r.predicted_category}
+              {typeof r.conditional_category_score === "number" && ` · Điểm phân nhóm ${r.conditional_category_score.toFixed(4)}`}
+              {" · "}</>}
             SHA-256 chứng cứ {r.sha256}
             {r.correlation_group ? ` · Nhóm tương quan ${r.correlation_group.slice(0, 8)}` : ""}
           </p>
