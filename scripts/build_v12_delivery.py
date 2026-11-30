@@ -215,8 +215,10 @@ def append_appendix_d_to_docx(
         "Macro F1 nhị phân và Macro F1 đa lớp để tránh nhầm lẫn với Weighted F1."
     )
 
-    test_all = v11_7["iot23_v11_6_test_all_exploratory"]["results"]
-    unseen_2 = v11_7["iot23_39_1_and_49_1_exploratory"]["results"]
+    test_all_raw = v11_7["iot23_v11_6_test_all_exploratory"]["results"]
+    unseen_2_raw = v11_7["iot23_39_1_and_49_1_exploratory"]["results"]
+    test_all = {k: v.get("overall", v) if isinstance(v, dict) else v for k, v in test_all_raw.items()}
+    unseen_2 = {k: v.get("overall", v) if isinstance(v, dict) else v for k, v in unseen_2_raw.items()}
     vmw_ds = v11_7["vmware_benign_domain_shift"]
 
     def vmw_fp_sum(key: str) -> str:
@@ -240,8 +242,8 @@ def append_appendix_d_to_docx(
     ]
     model_table_rows = []
     for key, label, task_kind, _, vmw_fp in comp_rows:
-        m_all = test_all[key]
-        m_unseen = unseen_2[key]
+        m_all = test_all[key].get("overall", test_all[key])
+        m_unseen = unseen_2[key].get("overall", unseen_2[key])
         model_table_rows.append(
             [
                 label,
@@ -272,9 +274,11 @@ def append_appendix_d_to_docx(
 
     # Per-class table for V11-7 direct vs two_stage
     pc_rows = []
+    direct_pc = test_all["direct"].get("overall", test_all["direct"])["per_class"]
+    two_stage_pc = test_all["two_stage"].get("overall", test_all["two_stage"])["per_class"]
     for cls_name in ["Normal", "C&C", "DoS/DDoS", "Other Attack", "Port Scan"]:
-        d_c = test_all["direct"]["per_class"][cls_name]
-        t_c = test_all["two_stage"]["per_class"][cls_name]
+        d_c = direct_pc[cls_name]
+        t_c = two_stage_pc[cls_name]
         pc_rows.append(
             [
                 cls_name,
@@ -425,8 +429,10 @@ def build_two_page_pdf(repo_root: Path, out_pdf: Path, head_sha: str, chrome_exe
     """Render concise 2-page PDF summary via local Chrome headless and return verified page count."""
     v11_7 = load_json(repo_root / "reports" / "v11_7_heldout_evaluation.json")
     v12_web = load_json(repo_root / "reports" / "v12_web_mixed_demo_verification.json")
-    test_all = v11_7["iot23_v11_6_test_all_exploratory"]["results"]
-    unseen_2 = v11_7["iot23_39_1_and_49_1_exploratory"]["results"]
+    test_all_raw = v11_7["iot23_v11_6_test_all_exploratory"]["results"]
+    unseen_2_raw = v11_7["iot23_39_1_and_49_1_exploratory"]["results"]
+    test_all = {k: v.get("overall", v) if isinstance(v, dict) else v for k, v in test_all_raw.items()}
+    unseen_2 = {k: v.get("overall", v) if isinstance(v, dict) else v for k, v in unseen_2_raw.items()}
     d_web = v12_web["direct_vmware_plus_public_ucb1"]
     t_web = v12_web["two_stage_public_mixed_random"]
 
@@ -442,28 +448,28 @@ def build_two_page_pdf(repo_root: Path, out_pdf: Path, head_sha: str, chrome_exe
 <head>
 <meta charset="utf-8" />
 <style>
-  @page {{ size: A4 portrait; margin: 11mm 12mm; }}
+  @page {{ size: A4 portrait; margin: 8mm 10mm; }}
   * {{ box-sizing: border-box; }}
-  body {{ font-family: 'Segoe UI', Arial, sans-serif; color: #0f172a; font-size: 9.2pt; line-height: 1.35; margin: 0; }}
+  body {{ font-family: 'Segoe UI', Arial, sans-serif; color: #0f172a; font-size: 8.4pt; line-height: 1.28; margin: 0; }}
   .page-break {{ page-break-before: always; }}
-  .hdr {{ background: #1e3a5f; color: #ffffff; padding: 9px 12px; border-radius: 6px; margin-bottom: 8px; }}
-  .hdr h1 {{ font-size: 13pt; margin: 0 0 2px 0; }}
-  .hdr p {{ margin: 0; font-size: 8.3pt; color: #dbeafe; }}
-  h2 {{ font-size: 10.3pt; color: #1e3a5f; border-bottom: 1.5px solid #cbd5e1; padding-bottom: 2px; margin: 8px 0 4px 0; }}
-  p {{ margin: 0 0 5px 0; }}
-  table {{ width: 100%; border-collapse: collapse; margin: 4px 0 7px 0; font-size: 8.1pt; }}
-  th {{ background: #1e3a5f; color: #ffffff; text-align: left; padding: 4px 5px; border: 1px solid #cbd5e1; }}
-  td {{ padding: 3.5px 5px; border: 1px solid #cbd5e1; }}
+  .hdr {{ background: #1e3a5f; color: #ffffff; padding: 7px 10px; border-radius: 5px; margin-bottom: 6px; }}
+  .hdr h1 {{ font-size: 12pt; margin: 0 0 2px 0; }}
+  .hdr p {{ margin: 0; font-size: 7.9pt; color: #dbeafe; }}
+  h2 {{ font-size: 9.6pt; color: #1e3a5f; border-bottom: 1.5px solid #cbd5e1; padding-bottom: 2px; margin: 6px 0 3px 0; }}
+  p {{ margin: 0 0 4px 0; }}
+  table {{ width: 100%; border-collapse: collapse; margin: 3px 0 5px 0; font-size: 7.7pt; }}
+  th {{ background: #1e3a5f; color: #ffffff; text-align: left; padding: 3px 4px; border: 1px solid #cbd5e1; }}
+  td {{ padding: 2.5px 4px; border: 1px solid #cbd5e1; }}
   tr:nth-child(even) td {{ background: #f8fafc; }}
-  .kpi-row {{ display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin: 6px 0; }}
-  .kpi {{ border: 1px solid #cbd5e1; border-radius: 5px; padding: 5px 7px; background: #f8fafc; }}
-  .kpi .lbl {{ font-size: 7.4pt; color: #475569; text-transform: uppercase; }}
-  .kpi .val {{ font-size: 10.5pt; font-weight: 700; color: #0f172a; }}
-  .figs {{ display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 5px 0; }}
-  .fig-card {{ border: 1px solid #cbd5e1; border-radius: 5px; padding: 4px; background: #ffffff; }}
-  .fig-card img {{ width: 100%; height: auto; display: block; border-radius: 3px; }}
-  .fig-cap {{ font-size: 7.6pt; color: #334155; margin-top: 3px; }}
-  .note {{ background: #f1f5f9; border-left: 3px solid #1e3a5f; padding: 5px 8px; font-size: 8.2pt; margin: 4px 0; }}
+  .kpi-row {{ display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; margin: 4px 0; }}
+  .kpi {{ border: 1px solid #cbd5e1; border-radius: 4px; padding: 4px 6px; background: #f8fafc; }}
+  .kpi .lbl {{ font-size: 7pt; color: #475569; text-transform: uppercase; }}
+  .kpi .val {{ font-size: 9.8pt; font-weight: 700; color: #0f172a; }}
+  .figs {{ display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin: 4px 0; }}
+  .fig-card {{ border: 1px solid #cbd5e1; border-radius: 4px; padding: 4px; background: #ffffff; }}
+  .fig-card img {{ width: 100%; max-height: 58mm; object-fit: contain; display: block; border-radius: 3px; }}
+  .fig-cap {{ font-size: 7.3pt; color: #334155; margin-top: 2px; }}
+  .note {{ background: #f1f5f9; border-left: 3px solid #1e3a5f; padding: 4px 7px; font-size: 7.8pt; margin: 3px 0; }}
 </style>
 </head>
 <body>
@@ -554,7 +560,7 @@ def build_two_page_pdf(repo_root: Path, out_pdf: Path, head_sha: str, chrome_exe
         out_pdf.parent.mkdir(parents=True, exist_ok=True)
         js_code = (
             "import { chromium } from "
-            + json.dumps(str(repo_root / "frontend" / "node_modules" / "playwright-core" / "index.mjs"))
+            + json.dumps((repo_root / "frontend" / "node_modules" / "playwright-core" / "index.mjs").as_uri())
             + ";\n"
             + "const browser = await chromium.launch({ executablePath: "
             + json.dumps(str(chrome_exe))
