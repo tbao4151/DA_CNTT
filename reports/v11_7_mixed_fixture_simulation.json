@@ -1,0 +1,216 @@
+{
+  "attack_fixture_composition": {
+    "C&C": 3,
+    "Port Scan": 3,
+    "pool_total": 12,
+    "total_in_6_rounds": 6
+  },
+  "attack_fixture_source_sha256": "25b813159f83f23292d46448c3ff0c551af16a0d417357056258a2c1dc2a71af",
+  "corpus_manifest_sha256": "90e931f6cd9936380ce79c4b078ca1dc51c995ff20ded45ca6333f26832bb2ea",
+  "ground_truth_status": "fixture_only",
+  "mode": "offline_mixed_fixture_simulation",
+  "network_flows_observed": 0,
+  "rounds": 6,
+  "runs": {
+    "direct": {
+      "random": {
+        "attack_fixture_candidates": 6,
+        "attack_fixture_rows": 6,
+        "attack_fixture_source_sha256": "25b813159f83f23292d46448c3ff0c551af16a0d417357056258a2c1dc2a71af",
+        "attack_predicted_categories": {
+          "C&C": 3,
+          "Port Scan": 3
+        },
+        "background_fixture_rows": 12,
+        "benign_fixture_candidates": 16,
+        "benign_predicted_categories": {
+          "DoS/DDoS": 16,
+          "Normal": 2
+        },
+        "candidates": 22,
+        "duplicates": 0,
+        "export_sha256": "026203f4c15c0c6cc93da6b25fc9f03cffaa74be3af80c80f849e4808c4c850a",
+        "feature_count": 9,
+        "fixture_log_sha256": "8531be95c85134f06cb08136dd1bfa665e4a04c85d243cf81b0beebc840a18dc",
+        "fixture_revision": 2,
+        "ground_truth_status": "fixture_only",
+        "journal_integrity": "PASS",
+        "max_batch_online_difference": 0.0,
+        "mode": "offline_mixed_fixture_simulation",
+        "model_arch": "direct",
+        "model_sha256": "43e2e867b5c624983dc204ca4d201e3e6d15d23b70974c3c3b3cbfbc4bd20373",
+        "model_version": "DA005-V11.7",
+        "network_flows_observed": 0,
+        "predicted_categories": {
+          "C&C": 3,
+          "DoS/DDoS": 16,
+          "Normal": 2,
+          "Port Scan": 3
+        },
+        "rounds": 6,
+        "scenario_counts": {
+          "baseline_web": 2,
+          "connection_shift": 2,
+          "dns_variation": 2
+        },
+        "scored": 24,
+        "seed": 42,
+        "selected_fixture_rows": 6,
+        "selection_sha256": "16dd9c3ba27cbda47d4e5f29b66cd110e3a15a6b767d1317c7ffab920391b462",
+        "strategy": "random",
+        "unknown": 0
+      },
+      "ucb1": {
+        "attack_fixture_candidates": 6,
+        "attack_fixture_rows": 6,
+        "attack_fixture_source_sha256": "25b813159f83f23292d46448c3ff0c551af16a0d417357056258a2c1dc2a71af",
+        "attack_predicted_categories": {
+          "C&C": 3,
+          "Port Scan": 3
+        },
+        "background_fixture_rows": 12,
+        "benign_fixture_candidates": 14,
+        "benign_predicted_categories": {
+          "DoS/DDoS": 14,
+          "Normal": 4
+        },
+        "candidates": 20,
+        "duplicates": 0,
+        "export_sha256": "05fb8333a7d9c479dc1bedb8142dec3f129f2c8933278db235ccc31e47679bd7",
+        "feature_count": 9,
+        "fixture_log_sha256": "08c674129e874ae4c0d09678f052a7f52195c06d65374b43a053a9caffb62fe0",
+        "fixture_revision": 1,
+        "ground_truth_status": "fixture_only",
+        "journal_integrity": "PASS",
+        "max_batch_online_difference": 0.0,
+        "mode": "offline_mixed_fixture_simulation",
+        "model_arch": "direct",
+        "model_sha256": "43e2e867b5c624983dc204ca4d201e3e6d15d23b70974c3c3b3cbfbc4bd20373",
+        "model_version": "DA005-V11.7",
+        "network_flows_observed": 0,
+        "predicted_categories": {
+          "C&C": 3,
+          "DoS/DDoS": 14,
+          "Normal": 4,
+          "Port Scan": 3
+        },
+        "rounds": 6,
+        "scenario_counts": {
+          "baseline_web": 1,
+          "connection_shift": 1,
+          "dns_variation": 4
+        },
+        "scored": 24,
+        "seed": 42,
+        "selected_fixture_rows": 6,
+        "selection_sha256": "16dd9c3ba27cbda47d4e5f29b66cd110e3a15a6b767d1317c7ffab920391b462",
+        "strategy": "ucb1",
+        "unknown": 0
+      }
+    },
+    "two_stage": {
+      "random": {
+        "attack_fixture_candidates": 4,
+        "attack_fixture_rows": 6,
+        "attack_fixture_source_sha256": "25b813159f83f23292d46448c3ff0c551af16a0d417357056258a2c1dc2a71af",
+        "attack_predicted_categories": {
+          "C&C": 3,
+          "Normal": 2,
+          "Port Scan": 1
+        },
+        "background_fixture_rows": 12,
+        "benign_fixture_candidates": 16,
+        "benign_predicted_categories": {
+          "DoS/DDoS": 16,
+          "Normal": 2
+        },
+        "candidates": 20,
+        "duplicates": 0,
+        "export_sha256": "07ecb96f4685a15dd4ac5a7aff43f83ee5c222a5669eeb40cbd45c68ae6a9ebc",
+        "feature_count": 15,
+        "fixture_log_sha256": "8531be95c85134f06cb08136dd1bfa665e4a04c85d243cf81b0beebc840a18dc",
+        "fixture_revision": 2,
+        "ground_truth_status": "fixture_only",
+        "journal_integrity": "PASS",
+        "max_batch_online_difference": 0.0,
+        "mode": "offline_mixed_fixture_simulation",
+        "model_arch": "two_stage",
+        "model_sha256": "1b7e7e7ddbf786abcfe3592c6cdd48a804f98cbeae5387dd76c13ebf5586f12d",
+        "model_version": "DA005-V11.7",
+        "network_flows_observed": 0,
+        "predicted_categories": {
+          "C&C": 3,
+          "DoS/DDoS": 16,
+          "Normal": 4,
+          "Port Scan": 1
+        },
+        "rounds": 6,
+        "scenario_counts": {
+          "baseline_web": 2,
+          "connection_shift": 2,
+          "dns_variation": 2
+        },
+        "scored": 24,
+        "seed": 42,
+        "selected_fixture_rows": 6,
+        "selection_sha256": "16dd9c3ba27cbda47d4e5f29b66cd110e3a15a6b767d1317c7ffab920391b462",
+        "strategy": "random",
+        "unknown": 0
+      },
+      "ucb1": {
+        "attack_fixture_candidates": 4,
+        "attack_fixture_rows": 6,
+        "attack_fixture_source_sha256": "25b813159f83f23292d46448c3ff0c551af16a0d417357056258a2c1dc2a71af",
+        "attack_predicted_categories": {
+          "C&C": 3,
+          "Normal": 2,
+          "Port Scan": 1
+        },
+        "background_fixture_rows": 12,
+        "benign_fixture_candidates": 14,
+        "benign_predicted_categories": {
+          "DoS/DDoS": 14,
+          "Normal": 4
+        },
+        "candidates": 18,
+        "duplicates": 0,
+        "export_sha256": "7279d827a704a3d70764ee99b3094b9c79d04a39f1dcb4feb434cabb78f3a95c",
+        "feature_count": 15,
+        "fixture_log_sha256": "08c674129e874ae4c0d09678f052a7f52195c06d65374b43a053a9caffb62fe0",
+        "fixture_revision": 1,
+        "ground_truth_status": "fixture_only",
+        "journal_integrity": "PASS",
+        "max_batch_online_difference": 0.0,
+        "mode": "offline_mixed_fixture_simulation",
+        "model_arch": "two_stage",
+        "model_sha256": "1b7e7e7ddbf786abcfe3592c6cdd48a804f98cbeae5387dd76c13ebf5586f12d",
+        "model_version": "DA005-V11.7",
+        "network_flows_observed": 0,
+        "predicted_categories": {
+          "C&C": 3,
+          "DoS/DDoS": 14,
+          "Normal": 6,
+          "Port Scan": 1
+        },
+        "rounds": 6,
+        "scenario_counts": {
+          "baseline_web": 1,
+          "connection_shift": 1,
+          "dns_variation": 4
+        },
+        "scored": 24,
+        "seed": 42,
+        "selected_fixture_rows": 6,
+        "selection_sha256": "16dd9c3ba27cbda47d4e5f29b66cd110e3a15a6b767d1317c7ffab920391b462",
+        "strategy": "ucb1",
+        "unknown": 0
+      }
+    }
+  },
+  "seed": 42,
+  "selection_sha256": "16dd9c3ba27cbda47d4e5f29b66cd110e3a15a6b767d1317c7ffab920391b462",
+  "source_train_captures": [
+    "malware-1-1",
+    "malware-20-1"
+  ]
+}

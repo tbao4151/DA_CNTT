@@ -10,12 +10,28 @@ import numpy as np
 import pandas as pd
 import sklearn
 
+from .behavioral_features import (
+    BEHAVIORAL_PORTLESS_COLUMNS,
+    FLOW_BEHAVIORAL_V4_COLUMNS,
+    augment_v1_feature_row,
+)
 from .features import LAB_FEATURE_COLUMNS, ZEEK_MISSING_CATEGORY_TOKEN, validate_zeek_model_features
 from .flow_identity import flow_identity
 from .zeek import parse_zeek_conn_log
 
 RESEARCH_LOCK = Path(__file__).resolve().parents[2] / "reports/v11_selection_lock.json"
 LOCK_SHA256 = "4fb48997e498b8e04a7d5abef7df65e53f1d81290c52dad9e97d432c12f3a215"
+V11_7_LOCK = Path(__file__).resolve().parents[2] / "reports/v11_7_selection_lock.json"
+V11_7_LOCK_SHA256 = "16dd9c3ba27cbda47d4e5f29b66cd110e3a15a6b767d1317c7ffab920391b462"
+REGISTERED_LOCKS = {
+    LOCK_SHA256: RESEARCH_LOCK,
+    V11_7_LOCK_SHA256: V11_7_LOCK,
+}
+SUPPORTED_V11_FEATURE_SETS = {
+    tuple(LAB_FEATURE_COLUMNS),
+    tuple(FLOW_BEHAVIORAL_V4_COLUMNS),
+    tuple(BEHAVIORAL_PORTLESS_COLUMNS),
+}
 
 
 def checked(path, digest):
@@ -82,7 +98,7 @@ class V11Scorer:
 
     def score(self, features):
         validate_zeek_model_features(features)
-        row = dict(features)
+        row = augment_v1_feature_row(features)
         if row["service"] is None:
             row["service"] = ZEEK_MISSING_CATEGORY_TOKEN
         a, c = predict(self.models, pd.DataFrame([row]), self.policy)
@@ -96,26 +112,41 @@ class V11Scorer:
                     "unknown": unknown}}
 
 
-def registered_scorer(model_path, model_pin):
-    lock = json.loads(checked(RESEARCH_LOCK, LOCK_SHA256))
-    arch = lock["selected_multiclass"]
-    policy = lock["representatives"][arch]
+def registered_scorer(model_path, model_pin, *, lock_path=None, lock_sha256=None, arch=None):
+    chosen_lock = Path(lock_path) if lock_path else RESEARCH_LOCK
+    chosen_sha = lock_sha256 or LOCK_SHA256
+    lock = json.loads(checked(chosen_lock, chosen_sha))
+    chosen_arch = arch or lock["selected_multiclass"]
+    if chosen_arch not in ("direct", "two_stage"):
+        raise ValueError("Unsupported V11 multiclass architecture")
+    policy = lock["representatives"][chosen_arch]
     if model_path.is_symlink() or not model_path.is_file():
         raise FileNotFoundError("Cannot read private Zeek model")
-    if model_pin != policy["artifact_sha256"] or model_path.name != arch + ".skops":
+    if model_pin != policy["artifact_sha256"] or model_path.name != chosen_arch + ".skops":
         raise ValueError("V11 model path or SHA-256 differs from validation lock")
-    if (sklearn.__version__ != lock["sklearn"] or arch != "direct"
-            or policy["features"] != list(LAB_FEATURE_COLUMNS)):
+    if sklearn.__version__ != lock["sklearn"] or tuple(policy["features"]) not in SUPPORTED_V11_FEATURE_SETS:
         raise ValueError("Unsupported V11 sklearn or feature schema")
-    models = load_representative(model_path.parent, arch, policy)
+    models = load_representative(model_path.parent, chosen_arch, policy)
     classes = lock["classes"]
-    if (len(models) != 1 or list(models[0].classes_) != list(range(len(classes)))
-            or list(models[0].feature_names_in_) != policy["features"]):
-        raise ValueError("Unsupported multiclass schema or class order")
+    expected_len = 1 if chosen_arch == "direct" else 2
+    if len(models) != expected_len:
+        raise ValueError("Unsupported multiclass estimator count")
+    if chosen_arch == "direct":
+        if list(models[0].classes_) != list(range(len(classes))) or list(models[0].feature_names_in_) != policy["features"]:
+            raise ValueError("Unsupported multiclass schema or class order")
+    else:
+        if (
+            list(models[0].classes_) != [0, 1]
+            or list(models[1].classes_) != list(range(len(classes) - 1))
+            or list(models[0].feature_names_in_) != policy["features"]
+            or list(models[1].feature_names_in_) != policy["features"]
+        ):
+            raise ValueError("Unsupported two_stage schema or class order")
     metadata = {"model_version": lock["version"], "input_manifest_sha256": lock["corpus_manifest_sha256"],
                 "selected_threshold": policy["threshold"], "feature_schema_version": 1,
                 "model_maturity": lock["maturity"], "taxonomy_version": lock["taxonomy_version"],
-                "selection_sha256": LOCK_SHA256, "artifact_sha256": model_pin}
+                "selection_sha256": chosen_sha, "artifact_sha256": model_pin,
+                "architecture": chosen_arch}
     return V11Scorer(models, policy, classes, metadata)
 
 

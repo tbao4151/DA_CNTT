@@ -180,11 +180,21 @@ def prepare_monitor(profile):
     if os.environ.get("DA005_MANIFEST_PUBLIC_CORPUS") != "1":
         raise ResearchFailure("invalid_model")
     try:
-        from blue_team_ai.v11_inference import partition_keys, registered_scorer
+        from blue_team_ai.v11_inference import REGISTERED_LOCKS, partition_keys, registered_scorer
         manifest, pin = _private_manifest_pin()
         if not profile.get("model_path"):
             raise ResearchFailure("missing_model")
-        scorer = registered_scorer(Path(profile["model_path"]), profile["expected_model_sha256"])
+        lock_sha = os.environ.get("DA005_V11_LOCK_SHA256")
+        lock_path = REGISTERED_LOCKS.get(lock_sha) if lock_sha else None
+        if lock_sha and lock_path is None:
+            raise ResearchFailure("hash_mismatch")
+        scorer = registered_scorer(
+            Path(profile["model_path"]),
+            profile["expected_model_sha256"],
+            lock_path=lock_path,
+            lock_sha256=lock_sha,
+            arch=os.environ.get("DA005_V11_ARCH") or None,
+        )
         keys = partition_keys(manifest, pin, scorer, os.environ.get("DA005_REQUIRE_ORIGINATOR_DISJOINT") == "1")
         return scorer.metadata, scorer, keys, True
     except Exception as exc:

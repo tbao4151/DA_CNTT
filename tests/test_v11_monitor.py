@@ -11,6 +11,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT / "src"), str(ROOT / "scripts")]
 from api import vmware_research
 from blue_team_ai import v11_inference as v11
+from blue_team_ai.behavioral_features import FLOW_BEHAVIORAL_V4_COLUMNS
 from blue_team_ai.features import LAB_FEATURE_COLUMNS
 
 
@@ -25,6 +26,21 @@ def test_opt_in_requires_public_manifest_and_model(monkeypatch):
     with pytest.raises(vmware_research.ResearchFailure) as exc:
         vmware_research.prepare_monitor({})
     assert exc.value.status == "missing_model"
+
+
+def test_unknown_v11_lock_pin_fails_closed(monkeypatch, tmp_path):
+    manifest = tmp_path / "manifest.json"
+    manifest.write_bytes(b"{}")
+    monkeypatch.setenv("DA005_ALLOW_EXPERIMENTAL_V11_MODEL", "1")
+    monkeypatch.setenv("DA005_MANIFEST_PUBLIC_CORPUS", "1")
+    monkeypatch.setenv("DA005_ZEEK_MANIFEST", str(manifest))
+    monkeypatch.setenv("DA005_MANIFEST_SHA256", "a" * 64)
+    monkeypatch.setenv("DA005_V11_LOCK_SHA256", "0" * 64)
+    with pytest.raises(vmware_research.ResearchFailure) as exc:
+        vmware_research.prepare_monitor(
+            {"model_path": str(tmp_path / "direct.skops"), "expected_model_sha256": "b" * 64}
+        )
+    assert exc.value.status == "hash_mismatch"
 
 
 def test_registered_pin_checked_and_class_order_enforced(tmp_path, monkeypatch):
@@ -60,3 +76,46 @@ def test_missing_feature_and_unknown_decision():
     assert result["predicted_attack"]
     assert result["classification"]["unknown"]
     assert result["classification"]["predicted_category"] == "Unknown/Unclassified"
+
+
+def test_v11_7_two_stage_lock_and_behavioral_scoring(tmp_path, monkeypatch):
+    lock = json.loads(v11.checked(v11.V11_7_LOCK, v11.V11_7_LOCK_SHA256))
+    policy = lock["representatives"]["two_stage"]
+    assert policy["features"] == list(FLOW_BEHAVIORAL_V4_COLUMNS)
+    path = tmp_path / "two_stage.skops"
+    path.write_bytes(b"fixture")
+
+    class BinaryModel:
+        classes_ = [0, 1]
+        feature_names_in_ = list(FLOW_BEHAVIORAL_V4_COLUMNS)
+
+        def predict_proba(self, frame):
+            assert list(frame.columns) == list(FLOW_BEHAVIORAL_V4_COLUMNS)
+            assert frame["service"].iloc[0] == v11.ZEEK_MISSING_CATEGORY_TOKEN
+            assert frame["tcp_zero_resp"].iloc[0] == 1.0
+            return np.array([[0.10, 0.90]])
+
+    class Stage2Model:
+        classes_ = list(range(len(lock["classes"]) - 1))
+        feature_names_in_ = list(FLOW_BEHAVIORAL_V4_COLUMNS)
+
+        def predict_proba(self, frame):
+            return np.array([[0.85, 0.05, 0.05, 0.05]])
+
+    monkeypatch.setattr(v11.sklearn, "__version__", lock["sklearn"])
+    monkeypatch.setattr(v11, "load_representative", lambda *args: [BinaryModel(), Stage2Model()])
+    scorer = v11.registered_scorer(
+        path,
+        policy["artifact_sha256"],
+        lock_path=v11.V11_7_LOCK,
+        lock_sha256=v11.V11_7_LOCK_SHA256,
+        arch="two_stage",
+    )
+    assert scorer.metadata["model_version"] == lock["version"]
+    assert scorer.metadata["architecture"] == "two_stage"
+    row = dict.fromkeys(LAB_FEATURE_COLUMNS)
+    row.update(proto="tcp", src_port=51234, dst_port=8080, duration_s=0.05, orig_bytes=120, resp_bytes=0, orig_pkts=2, resp_pkts=0)
+    result = scorer.score(row)
+    assert result["predicted_attack"]
+    assert not result["classification"]["unknown"]
+    assert result["classification"]["predicted_category"] == lock["classes"][1]
