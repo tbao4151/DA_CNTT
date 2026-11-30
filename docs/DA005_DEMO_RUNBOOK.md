@@ -65,6 +65,8 @@ Tài liệu chuẩn hóa quy trình kiểm tra môi trường, khởi chạy th�
 
 ## 3. Kịch bản trình diễn 9 bước trên `/vmware-session`
 
+**Diễn tập trên máy đang mở dịch vụ.** Đọc `/api/v1/health` của FastAPI và mở `/vmware-session` trên frontend. Với phiên V9-3 đã dừng, kiểm tra HEALTHY, ngưỡng 0,40, hai flow và hai ứng viên; tải lại JSON và đối chiếu SHA-256 với `browser_export_sha256` trong [số liệu V9-3](../reports/vmware_v93_verification.json). Có thể minh họa START/STOP từ lịch sử phiên. Để trình bày khi thiếu VM, dùng quy trình một vòng replay trong [readme.txt](../readme.txt), hoặc mở tóm tắt PDF khi máy chưa cài dependency.
+
 | Bước | Hành động của người trình bày | Quan sát xác minh trên giao diện |
 |---|---|---|
 | 1. Kiểm tra chế độ | Chỉ rõ thanh phân biệt 4 chế độ (`Dataset`, `Synthetic Replay`, `Snapshot`, `Live Continuous`). | Xác nhận Red Team chỉ lập kế hoạch (`EXECUTION OFF`), không truyền nhãn sang Blue AI. |

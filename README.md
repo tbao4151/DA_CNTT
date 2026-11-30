@@ -7,6 +7,8 @@
 
 ## Sentinel Lab: Mini-SIEM + AI + SOC Workflow (Prototype)
 
+**Bàn giao V10.** Để mở báo cáo, cài bản sản phẩm hoặc chạy demo dự phòng bằng replay, bắt đầu từ [readme.txt](readme.txt). Mã sản phẩm được khóa tại [checkpoint V9-3](https://github.com/tbao4151/DA_CNTT/commit/394a28375d6d70f92732fe32ce286a6723e1340c).
+
 Bản demo V9-3 dùng Next.js và FastAPI trên loopback. Tại `/vmware-session`, Zeek gửi flow từ VMware Host-only để Blue Team chấm điểm bằng v1 (ngưỡng 0,40). SOC xem ứng viên, ghi triage và xuất chứng cứ sau STOP. V2 (0,15) dành cho thử nghiệm opt-in. Chế độ Dataset và các hướng dẫn Streamlit bên dưới phục vụ phân tích ngoại tuyến. [Khởi động và demo](docs/DA005_DEMO_RUNBOOK.md) · [Số liệu và hình cho báo cáo](docs/DA005_RESEARCH_REPORT_V8.md) · [Nghiệm thu G0–G7](docs/DA005_ACCEPTANCE_MATRIX.md).
 
 Nhóm lựa chọn **Network Flow Logs**, thiết kế một **bản mô phỏng Mini-SIEM** với AI phát hiện tấn công và quy trình SOC Analyst. Sản phẩm chạy cục bộ, đọc tệp lưu lượng mạng lịch sử UNSW-NB15, cho phép phân tích tương tác, tạo cảnh báo từ mô hình đã huấn luyện và theo dõi hồ sơ điều tra.
@@ -61,7 +63,7 @@ Sau khi có mô hình: Tab **AI & đánh giá** hiển thị kết quả test ch
 
 ## Cấu trúc mã nguồn
 
-**Kiểm kê kiến trúc hiện tại:** [Sentinel Lab implementation status](docs/SENTINEL_LAB_IMPLEMENTATION_STATUS.md). Dataset Mode và Cyber Lab Mode là hai luồng riêng; phần Zeek chỉ là nghiên cứu offline, không phải AI phát hiện live. Tài liệu [Cyber Lab architecture](docs/CYBER_LAB_ARCHITECTURE.md) có cả nhật ký các giai đoạn trước, không được hiểu mọi mục "pending" cũ là trạng thái hiện tại.
+**Kiến trúc hiện hành:** [Kiến trúc DA005](docs/DA005_SYSTEM_ARCHITECTURE.md) mô tả cả suy luận trên Zeek live và phân tích dataset ngoại tuyến. Các hướng dẫn Streamlit dưới đây mô tả công cụ ngoại tuyến. [Kiểm kê triển khai](docs/SENTINEL_LAB_IMPLEMENTATION_STATUS.md) và [lịch sử Cyber Lab](docs/CYBER_LAB_ARCHITECTURE.md) ghi lại các giai đoạn phát triển trước đó.
 
 ```text
 app.py                       Dataset Mode Streamlit / UNSW-NB15

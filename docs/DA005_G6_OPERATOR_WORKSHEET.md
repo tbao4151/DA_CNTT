@@ -13,7 +13,7 @@ $private = Read-Host 'Thư mục chứng cứ riêng ngoài Git'
 $config = Get-Content -Raw (Join-Path $private 'v8-operator/launch-config.json') | ConvertFrom-Json
 $v1 = $config.v1_model
 $v2 = $config.v2_model
-$sessionRoot = Join-Path $private 'v8-operator/monitor'
+$sessionRoot = Read-Host 'Thư mục phiên tuyệt đối ngoài Git (SessionsDir của launcher đang dùng hoặc sẽ dùng)'
 $launch = @{
   ProfilePath = $config.v1_profile
   ProfileSha256 = $config.v1_profile_sha256
@@ -23,10 +23,9 @@ $launch = @{
   PublicCorpusManifest = $true
   ConfirmHostOnly = $true
 }
-& .\scripts\launch_local_demo.ps1 @launch -CheckOnly
 ```
 
-Chỉ tiếp tục sau exit 0, Sensor healthy và đúng schema. Với v2, chọn profile `$config.v2_profile`, pin `$config.v2_profile_sha256` và thêm `$launch.AllowExperimentalV2Model = $true` trước tiền kiểm. Model chạy lúc thu mới có số đo độ trễ live. Hai model sẽ được chấm lại trên cùng dữ liệu sau STOP.
+Nếu các dịch vụ DA005 đã chạy, đối chiếu `SessionsDir` với cấu hình khởi động của chính backend, kiểm tra Host-only đã duyệt, trạng thái phiên, Sensor healthy và đúng model. Nếu chưa chạy, dùng `& .\scripts\launch_local_demo.ps1 @launch -CheckOnly` khi cả hai cổng trống và kiểm tra exit 0. Trên máy dùng lệnh PowerShell theo từng process, lệnh tương đương ở [runbook mục 1](DA005_DEMO_RUNBOOK.md). Với v2, chọn profile `$config.v2_profile`, pin `$config.v2_profile_sha256` và thêm `$launch.AllowExperimentalV2Model = $true` trước tiền kiểm. Model chạy lúc thu mới có số đo độ trễ live. Hai model sẽ được chấm lại trên cùng dữ liệu sau STOP.
 
 ## 2. Khóa thiết kế rồi ghi sự kiện độc lập
 
@@ -47,7 +46,7 @@ $pre = Join-Path $caseDir 'session_protocol.json'
   --experiment-type $kind --purpose $purpose --authorized-cidr $cidr --host-utc $hostUtc --guest-utc $guestUtc
 ```
 
-3. Ghi `protocol_sha256` trả về vào sổ độc lập. Kiểm tra `within_clock_tolerance=true`. Khởi động `& .\scripts\launch_local_demo.ps1 @launch` một lần khi các cổng còn trống. Trên giao diện VMware, xác nhận HEALTHY, bấm START và chờ trạng thái đang theo dõi.
+3. Ghi `protocol_sha256` trả về vào sổ độc lập. Kiểm tra `within_clock_tolerance=true`. Nếu dịch vụ chưa chạy, khởi động `& .\scripts\launch_local_demo.ps1 @launch` một lần sau tiền kiểm. Trên giao diện VMware, xác nhận HEALTHY, bấm START và chờ trạng thái đang theo dõi.
 4. Người có thẩm quyền trực tiếp điều khiển hoạt động đã duyệt. Người ghi sự kiện dùng đồng hồ riêng, ghi UTC bắt đầu và kết thúc **thực tế** của từng sự kiện, loại hoạt động và tham chiếu chứng cứ. Giữ nguyên bản ghi tại thời điểm quan sát. Sau STOP dùng chứng cứ mạng mù để liên kết UID. Lưu danh sách dưới `events.json` bên ngoài detector. Mỗi phần tử có `event_id`, `category`, `started_at_utc`, `ended_at_utc` và, khi đối chiếu được, `linked_uids` hoặc `linked_correlation_groups`. Phiên không có sự kiện được ghi nhận dùng `[]`. Công cụ giữ latency chưa đo nếu liên kết thiếu hoặc mơ hồ. Không suy ra liên kết từ cảnh báo AI.
 5. Sau STOP tải báo cáo SOC vào thư mục người vận hành, ghi monitor session ID từ báo cáo và khóa hash của bản tải xuống. Người gắn nhãn chỉ nhận log mù cùng chứng cứ sự kiện độc lập.
 

@@ -71,6 +71,8 @@ Bằng chứng định lượng trong [zeek_v2_frozen_artifact_eval_20261129.jso
 
 ## 3. Đối chiếu Tiêu chí Hoàn thành (Definition of Done)
 
+**Bàn giao V10, 30/11/2026.** Đã kiểm tra lại export của phiên V9-3 đã dừng, chạy fallback replay và đối chiếu các bảng chính trong Word với JSON tại SHA sản phẩm `394a283`. Đã kiểm tra cài đặt demo trên bản source sạch và bàn giao [hướng dẫn cùng danh mục thành phần](../readme.txt). Hai hồ sơ calibration khớp dữ liệu đã niêm phong, các phiếu A/B còn trống. Nhóm xác nhận chưa có hồ sơ G6 mới. G6 giữ `PENDING_STUDENT_EVIDENCE`, G7 giữ `PARTIAL` tới khi đủ điều kiện nghiệm thu cuối.
+
 - [x] Hiểu rõ phạm vi Mini-SIEM / Network Logs (`conn.log`) và kiến trúc SOC tách biệt.
 - [x] Đánh giá dữ liệu chuẩn kèm làm sạch, schema, manifest SHA-256 và quy trình chống rò rỉ.
 - [x] Đánh giá baseline và các biến thể trên held-out/external kèm phân tích lỗi & domain shift.
