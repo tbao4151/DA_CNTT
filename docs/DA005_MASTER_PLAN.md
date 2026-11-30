@@ -2,7 +2,7 @@
 
 **Đề tài:** Ứng dụng AI trong phân tích nhật ký hệ thống và phát hiện tấn công  
 **Tên sản phẩm đề xuất:** SENTINEL LAB — AI-Powered Mini-SIEM & SOC Cybersecurity Platform  
-**Phiên bản:** 1.2 | **Ngày cập nhật:** 29/11/2026
+**Phiên bản:** 1.3 | **Ngày cập nhật:** 30/11/2026
 **Học phần:** Dự án CNTT — Trường Đại học Tôn Đức Thắng  
 **GVHD:** Trương Đình Tú | **Nhóm:** 2 sinh viên  
 **Repository:** https://github.com/tbao4151/DA_CNTT  
@@ -30,7 +30,7 @@ DA005 là nguyên mẫu **Mini-SIEM ứng dụng AI, tập trung vào Network Co
 
 SIEM cung cấp năng lực quản lý, tìm kiếm, tương quan và phân tích sự kiện. SOC là chức năng vận hành gồm con người, quy trình và công nghệ; dashboard chỉ là công cụ hỗ trợ SOC. Zeek là cảm biến/công cụ phân tích mạng, không phải dataset hay bản thân mô hình AI.
 
-## 2. Mục tiêu cố định
+## 2. Mục tiêu nghiên cứu
 
 ### 2.1. Mục tiêu tổng quát
 
@@ -47,6 +47,8 @@ Xây dựng hệ thống Mini-SIEM có khả năng tự động tiếp nhận, c
 7. Kiểm chứng trong VMware Host-only bằng lưu lượng bình thường và các thực nghiệm an ninh được nhóm/GVHD cho phép, có ground truth độc lập.
 8. Đo Precision, Recall, F1, FPR, PR-AUC và độ trễ từ sự kiện tới cảnh báo; nêu rõ giới hạn.
 9. Cung cấp quy trình demo tái lập, tài liệu kỹ thuật, mã nguồn và báo cáo khoa học.
+10. V11 (định hướng mở rộng): xây dựng corpus Zeek với hơn 100.000 flow TRAIN hợp lệ, không trùng lặp; tăng đa dạng nhãn hành vi và đánh giá phân loại đa lớp trên các capture độc lập.
+11. V11 (định hướng mở rộng): tự động điều phối tương tác mô phỏng vô hại và lưu lượng bình thường trên dịch vụ thử nghiệm chuyên dụng; Blue Team suy luận độc lập trên log được sinh thực tế, hiển thị loại hành vi dự đoán, độ tin cậy và cảnh báo có chứng cứ.
 
 ### 2.3. Nguyên tắc thiết kế và đánh giá
 
@@ -62,7 +64,7 @@ Xây dựng hệ thống Mini-SIEM có khả năng tự động tiếp nhận, c
 |---|---|
 | P0 — Bắt buộc | Zeek conn.log, chất lượng dữ liệu, AI detection, tiếp nhận log mới, cảnh báo, chứng cứ, đánh giá độc lập, demo thực tế |
 | P1 — Quan trọng | Tương quan theo thời gian, phân tích lỗi, SOC triage, tìm kiếm, quản lý phiên, báo cáo, độ trễ |
-| P2 — Mở rộng | Nguồn Zeek bổ sung (DNS/HTTP/SSH nếu phù hợp), giải thích mô hình, giao diện nâng cao, nghiên cứu policy lựa chọn fixture offline |
+| P2 — Mở rộng | Corpus Zeek quy mô lớn, phân loại đa lớp, điều phối mô phỏng vô hại, nguồn Zeek bổ sung (DNS/HTTP/SSH nếu phù hợp), giải thích mô hình |
 | Ngoài phạm vi | SIEM cấp doanh nghiệp, bảo đảm phát hiện mọi loại tấn công, SOC đầy đủ nhân sự/quy trình 24/7, khai thác tự động, malware thực thi, tấn công ngoài lab, phản ứng tự động gây gián đoạn |
 
 Nguồn lực được ưu tiên cho mô hình phát hiện, chất lượng dữ liệu và pipeline xử lý nhật ký; chức năng hỗ trợ SOC và hạ tầng thực nghiệm được triển khai tương ứng với nhu cầu kiểm chứng.
@@ -97,7 +99,7 @@ Ground truth chỉ được kết hợp ở giai đoạn đánh giá sau khi d�
 | Blue Team AI | Nạp artifact tin cậy, suy luận, trả điểm và trạng thái lỗi rõ ràng |
 | Alert engine | Áp ngưỡng đã chọn từ validation, tương quan/cảnh báo, lưu provenance |
 | SOC backend/UI | Quản lý phiên, trạng thái, alert, analyst triage, báo cáo, kiểm tra toàn vẹn |
-| Red Team nghiên cứu | Tổ chức fixture offline và hồ sơ thực nghiệm; không điều khiển tấn công tự động |
+| Red Team nghiên cứu | Hiện tại: chọn fixture offline và hồ sơ thực nghiệm. Mục tiêu V11: điều phối mô phỏng vô hại trên dịch vụ giả lập chuyên dụng; không điều khiển khai thác hoặc tấn công tự động |
 | Evaluator | Đối chiếu dự đoán với ground truth độc lập, tính chỉ số và giới hạn |
 
 ### Chế độ vận hành và thiết kế đánh giá
@@ -112,6 +114,19 @@ Ground truth chỉ được kết hợp ở giai đoạn đánh giá sau khi d�
 Red Team AI chọn kịch bản từ danh mục bằng UCB1 hoặc baseline ngẫu nhiên có seed. Người có thẩm quyền kiểm soát hoạt động trong lab. Kết quả chọn kịch bản đi vào hồ sơ thực nghiệm. Blue Team suy luận từ đặc trưng Zeek và lịch sử khả dụng tại thời điểm quan sát. Khi điểm đạt ngưỡng của artifact, hệ thống lưu ứng viên cùng chứng cứ để SOC tra cứu, triage và xuất báo cáo. Một phiên có thể kết thúc với 0 ứng viên.
 
 G6 là thiết kế đánh giá độc lập trên các phiên được cấp phép. Nhãn và sự kiện được đối chiếu sau STOP. Trong khi chờ G6, nhóm tiếp tục hoàn thiện sản phẩm, phân tích dữ liệu công khai và chuẩn bị bản gửi GVHD.
+
+### Định hướng mở rộng V11 (chưa triển khai)
+
+V10 là bản bàn giao ổn định tại `a624b9d7c76186fe20fdde7d99fc9d8c6d2b7bcc`; mã sản phẩm V9-3 tại `394a28375d6d70f92732fe32ce286a6723e1340c`. Giữ nguyên bản đóng gói, hai artifact và profile đã khóa: v1 mặc định 0,40; v2 experimental opt-in 0,15. Không tự promote model mới.
+
+- **Corpus:** hơn 100.000 flow TRAIN duy nhất và hợp lệ (mục tiêu 120.000); VALIDATION và TEST độc lập theo capture/host/session, quy mô dự kiến khoảng 30.000 mỗi tập nếu nguồn hỗ trợ. Ưu tiên log IoT-23 có nhãn; khảo sát nguồn công khai khác sau khi kiểm tra license, schema và provenance. Không dùng UNSW-NB15 thay cho Zeek, không nhân bản mẫu để đạt số lượng. Không gọi tập đã quan sát (như 34-1) là test độc lập mới.
+- **Phân loại:** giữ nhãn chi tiết gốc, lập taxonomy có version dựa trên support thực tế (ví dụ Normal, reconnaissance/scan, DoS/DDoS, C&C, file download, brute force hoặc cryptomining nếu nguồn và đặc trưng đủ căn cứ). Xử lý nhãn kết hợp và lớp hiếm. Unknown/Unclassified là trạng thái từ chối phân loại, không mặc nhiên là nhãn thật để train. Không suy diễn các hành vi tầng ứng dụng từ conn.log nếu thiếu chứng cứ.
+- **Model:** đối chiếu baseline nhị phân, multiclass trực tiếp và phương án hai tầng; ưu tiên Logistic Regression và Random Forest/boosting phù hợp tài nguyên. Fit preprocessing trên TRAIN; chọn ngưỡng/hiệu chỉnh confidence trên VALIDATION; khóa thiết kế trước TEST. Đo macro F1, per-class precision/recall/F1/support, confusion matrix, benign FPR, coverage khi từ chối phân loại, độ trễ, và domain shift. Model mới chỉ là experimental opt-in sau kiểm chứng artifact và parity.
+- **Red Team và lưu lượng nền:** duy trì policy lựa chọn kịch bản hiện có, bổ sung điều phối mô phỏng vô hại trên dịch vụ giả lập chuyên dụng đã duyệt; chỉ dùng tương tác ứng dụng bình thường, dữ liệu giả lập nội bộ hoặc fixture/replay có provenance. Mục tiêu là xen kẽ tương tác bình thường và các phiên mô phỏng an toàn, kiểm chứng log Zeek phát sinh và luồng xử lý. Không xây dựng trình thực thi tấn công, cơ chế khai thác, quét, brute force, gây quá tải, malware, persistence, stealth hoặc gọi lệnh tùy ý. Không tự mở rộng scope, quyền hay thay đổi isolation. Nếu chưa xác nhận môi trường/hoạt động, giới hạn mô phỏng trong fixture ngoại tuyến. Thực nghiệm an ninh thực tế do người có thẩm quyền trực tiếp kiểm soát riêng.
+- **SOC:** từ inference thật, lưu score phát hiện, loại hành vi dự đoán nếu được hỗ trợ, confidence có diễn giải, model/version/hash, correlation và evidence. Phân biệt dự đoán, manual triage và ground truth. Không phát cảnh báo dựng sẵn từ sự kiện Red Team.
+- **Đánh giá:** tách offline corpus, fixture, live benign, live simulation và authorized security telemetry. Mô phỏng có log thật vẫn không phải bằng chứng phát hiện tấn công thật; G6 giữ PENDING_STUDENT_EVIDENCE cho đến khi đủ hồ sơ acceptance và nhãn độc lập. Không thay đổi tiêu chí G0–G7 đã khóa của V10.
+
+Mục tiêu V11 là đề xuất của nhóm ngày 30/11/2026, chưa có phê duyệt GVHD hoặc bằng chứng thực hiện. Ưu tiên hoàn thành corpus và benchmark trước khi tích hợp; bảo toàn bản V10 nếu không kịp hạn nộp 04/12/2026.
 
 ## 5. Nguồn nhật ký và chiến lược dataset
 
@@ -163,6 +178,7 @@ Tính chuẩn hóa của nguồn dữ liệu không đồng nghĩa với việc 
 - RQ2: Tương quan log theo thời gian có cải thiện Precision/F1 và giảm cảnh báo sai so với mô hình từng flow không?
 - RQ3: Mô hình học từ dữ liệu công khai suy giảm thế nào khi chuyển sang VMware lab, và phương án thích nghi có cải thiện kết quả trên tập lab độc lập không?
 - RQ4: Hệ thống ingestion và inference tự động có độ trễ, độ ổn định và chất lượng cảnh báo ra sao?
+- RQ5 (V11, đề xuất): corpus Zeek lớn hơn và đa dạng capture/nhãn cải thiện khả năng phân loại hành vi trên tập độc lập đến mức nào, xét đồng thời macro F1, recall từng lớp, FPR và khả năng từ chối dự đoán không chắc chắn?
 
 Các câu hỏi nghiên cứu là cơ sở xây dựng giả thuyết, thiết kế thí nghiệm và đánh giá kết quả.
 
@@ -214,6 +230,16 @@ Kế hoạch được tổ chức theo các cổng nghiệm thu. Mỗi giai đo�
 | G7 | Nghiệm thu hệ thống | Regression/CI/build, browser E2E, launcher, runbook, báo cáo và demo |
 
 Thứ tự ưu tiên tiếp theo là hoàn thiện kiểm thử hồi quy, cải thiện chất lượng dữ liệu và mô hình, triển khai tiếp nhận nhật ký liên tục, tích hợp suy luận và cảnh báo tự động, đánh giá độc lập trong lab và nghiệm thu tổng thể. Phát triển giao diện phục vụ trực tiếp việc quan sát, điều tra và kiểm chứng hệ thống.
+
+### Milestone mở rộng V11 (mục tiêu, chưa nghiệm thu)
+
+| Milestone | Đầu ra cần kiểm chứng |
+|---|---|
+| V11-1 | Manifest corpus, số flow sạch và support từng lớp/từng split; kiểm tra leakage; mục tiêu TRAIN >100.000. |
+| V11-2 | Benchmark so sánh frozen baseline với ứng viên mới, khóa protocol/threshold trước TEST; kết quả và phân tích lỗi. |
+| V11-3 | Tích hợp model đa lớp experimental opt-in, cảnh báo và SOC có provenance; regression và parity. |
+| V11-4 | Kiểm thử mô phỏng vô hại có kiểm soát và lưu lượng nền xen kẽ, ưu tiên fixture nếu chưa xác nhận scope; đánh giá offline riêng và ghi rõ giới hạn. |
+| V11-5 | Đồng bộ tài liệu, demo, kết quả tổng hợp và checkpoint GitHub; chỉ cập nhật hồ sơ G6 khi đủ evidence độc lập. |
 
 ### Mốc hoàn thiện trước khi nộp
 
@@ -314,6 +340,7 @@ Khảo sát tài liệu tiếp theo tập trung vào hệ thống phát hiện x
 | 1.0 | 29/11/2026 | Xác lập phạm vi Mini-SIEM, AI, SOC, nhật ký mạng, phát hiện trực tiếp và tiêu chí nghiệm thu. |
 | 1.1 | 29/11/2026 | Chuẩn hóa văn phong học thuật, tách quy trình triển khai nội bộ khỏi kế hoạch nghiên cứu; giữ nguyên mục tiêu và tiêu chí đánh giá. |
 | 1.2 | 29/11/2026 | Theo yêu cầu triển khai V9 của nhóm, làm rõ vai trò Red/Blue/SOC, bốn chế độ vận hành, bằng chứng live, checkpoint và mốc gửi bản góp ý trước hạn nộp. Giữ tiêu chí G0–G7. Phạm vi thực nghiệm, mục tiêu định lượng và nghiệm thu cuối còn cần nhóm/GVHD xác nhận. |
+| 1.3 | 30/11/2026 | Nhóm đề xuất V11: corpus Zeek hơn 100.000 flow TRAIN, multiclass detection, điều phối mô phỏng vô hại và lưu lượng nền, cảnh báo có loại dự đoán. Giữ V10 làm baseline, không thay đổi tiêu chí nghiệm thu hiện hành. Phạm vi mới và mục tiêu định lượng còn cần GVHD xác nhận. |
 
 Mỗi lần đổi phạm vi, câu hỏi nghiên cứu hoặc tiêu chí nghiệm thu, ghi quyết định, lý do, người xác nhận và tác động. Trạng thái triển khai được cập nhật trong hồ sơ tiến độ; mục tiêu nghiên cứu chỉ thay đổi khi có quyết định được ghi nhận.
 

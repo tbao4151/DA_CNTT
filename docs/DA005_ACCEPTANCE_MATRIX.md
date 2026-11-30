@@ -1,10 +1,12 @@
 # DA005 · Ma trận Nghiệm thu, Số liệu Kiểm chứng & Giới hạn (G0–G7)
 
-Tài liệu đối chiếu trung thực hiện trạng đề tài **DA005 — SENTINEL LAB** với [Kế hoạch tổng thể v1.2](DA005_MASTER_PLAN.md), phân tách rõ kết quả kiểm thử phần mềm (`SYNTHETIC`), đánh giá tập công khai (`OFFLINE_CORPUS`), telemetry bình thường thực tế (`REAL_BENIGN_TELEMETRY_PASS`) và các hạng mục còn chờ thực nghiệm có nhãn độc lập (`PENDING_STUDENT_EVIDENCE`).
+Tài liệu đối chiếu trung thực hiện trạng baseline V10 của đề tài **DA005 — SENTINEL LAB** với tiêu chí Master Plan v1.2 (giữ nguyên trong [Kế hoạch tổng thể v1.3](DA005_MASTER_PLAN.md)), phân tách rõ kết quả kiểm thử phần mềm (`SYNTHETIC`), đánh giá tập công khai (`OFFLINE_CORPUS`), telemetry bình thường thực tế (`REAL_BENIGN_TELEMETRY_PASS`) và các hạng mục còn chờ thực nghiệm có nhãn độc lập (`PENDING_STUDENT_EVIDENCE`).
 
 ---
 
-## 1. Bảng tổng hợp cổng nghiệm thu G0–G7 (Master Plan v1.2)
+**V11-0 — đề xuất mở rộng:** corpus >100.000 flow TRAIN, multiclass và mô phỏng vô hại là mục tiêu mới chưa triển khai/kiểm chứng. Các trạng thái dưới đây chỉ phản ánh bằng chứng V10; không suy rộng PASS sang V11. G6 vẫn `PENDING_STUDENT_EVIDENCE`.
+
+## 1. Bảng tổng hợp cổng nghiệm thu G0–G7 (baseline V10, Master Plan v1.2)
 
 | Cổng | Nội dung theo Master Plan v1.2 | Trạng thái | Bằng chứng xác minh trực tiếp | Điều kiện còn lại để đóng hoàn toàn |
 |---|---|---|---|---|

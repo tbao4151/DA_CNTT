@@ -1,6 +1,6 @@
 # DA005 · Kiến trúc Hệ thống SENTINEL LAB (Mini-SIEM & SOC)
 
-Tài liệu mô tả luồng dữ liệu, nguồn gốc mô hình, chất lượng cảm biến và cách đo độ trễ của nguyên mẫu **SENTINEL LAB** theo [Kế hoạch tổng thể v1.2](DA005_MASTER_PLAN.md).
+Tài liệu mô tả luồng dữ liệu, nguồn gốc mô hình, chất lượng cảm biến và cách đo độ trễ của nguyên mẫu **SENTINEL LAB** tại baseline sản phẩm V9-3/V10. [Kế hoạch tổng thể v1.3](DA005_MASTER_PLAN.md) ghi riêng mục tiêu mở rộng V11 chưa triển khai.
 
 ---
 
@@ -80,3 +80,9 @@ flowchart LR
 Mỗi lần đọc báo cáo, SQLite trả tổng số flow, ứng viên và triage của phiên cùng tối đa 50 bản ghi khớp truy vấn. Nhật ký thô của các dòng trên trang là đầu vào tính chất lượng telemetry. Khi xuất JSON, giao diện ghép các trang theo ID tăng dần và tính lại latency từ toàn bộ bản ghi. Trường `summary_scope` mô tả phạm vi từng thống kê. `page_summary_range` xác định trang cuối theo khoảng ID mở bên trái, đóng bên phải và số dòng thực tế. Bộ lọc cụm trong trình duyệt chỉ áp dụng trên trang đang xem.
 
 G6 V8 đọc journal bằng SQLite `mode=ro`. Sau STOP, `seal-session` kiểm tra metadata phiên, khung thời gian, CIDR và khóa hash theo thứ tự của các bản ghi. Bộ đánh giá đối chiếu nguồn của nhãn, hai phiếu gốc, worksheet và điểm live trước khi chấm v1/v2 trên cùng dữ liệu. Các phương án V8 chỉ chạy trong phép so sánh ngoại tuyến. [Quy trình và giới hạn đo](DA005_G6_OPERATOR_WORKSHEET.md)
+
+## Định hướng V11 (thiết kế nghiên cứu, chưa triển khai)
+
+Giữ nguyên pipeline và artifact V10. Corpus Zeek mới dự kiến hơn 100.000 flow TRAIN hợp lệ; UNSW-NB15 không đi vào pipeline Zeek. Nghiên cứu classifier đa lớp trực tiếp hoặc hai tầng trên feature contract có phiên bản. Model mới chỉ tích hợp opt-in sau benchmark, kiểm chứng pin và parity. SOC dự kiến hiển thị score, nhóm hành vi dự đoán, confidence đã kiểm chứng/Unknown, correlation và evidence; dự đoán không phải verdict.
+
+Red Team dự kiến điều phối mô phỏng vô hại và lưu lượng ứng dụng bình thường trên dịch vụ giả lập chuyên dụng trong lab đã duyệt. Không triển khai thực thi tấn công tự động, khai thác hoặc lệnh tùy ý. Blue Team chỉ nhận log Zeek, không nhận nhãn/kịch bản. Offline fixture, live simulation và thực nghiệm an ninh do người có thẩm quyền kiểm soát là các nguồn chứng cứ khác nhau. Chưa có kết quả kiểm chứng V11; theo dõi [Master Plan](DA005_MASTER_PLAN.md) và [handoff](CODEX_HANDOFF.md).
