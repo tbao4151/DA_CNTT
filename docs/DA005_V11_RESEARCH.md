@@ -69,3 +69,7 @@ Bổ sung `29` flow hiệu chuẩn vô hại VMware vào `TRAIN`, khóa trước
 ## V11-8 · Tích hợp Runtime opt-in, Chrome E2E Live Benign & Phân tích DoS
 
 Hoàn thiện [start_vmware_demo.py](../scripts/start_vmware_demo.py), [launch_local_demo.ps1](../scripts/launch_local_demo.ps1), [VMwareMonitor.tsx](../frontend/src/components/VMwareMonitor.tsx) và kiểm chứng runtime trên cả hai mô hình khóa `V11-7 direct` và `V11-7 two_stage` (bao gồm live VMware benign + Chrome E2E `0/2` FP mỗi mô hình trong kho session riêng, rồi khôi phục V10), đánh giá hỗn hợp 4 luồng A/B/C/D ([v11_8_mixed_traffic_evaluation.json](../reports/v11_8_mixed_traffic_evaluation.json)) và phân tích gốc rễ `DoS/DDoS` `17-1` ([v11_8_dos_root_cause_analysis.json](../reports/v11_8_dos_root_cause_analysis.json)). Chi tiết xem [Báo cáo V11-8](DA005_V11_8_FINAL_INTEGRATION.md).
+
+## V12 · Tích hợp giao diện Web và đóng gói bàn giao
+
+Quy trình đánh giá hỗn hợp trên được đưa trực tiếp lên giao diện web `/automated-lab` ([MixedTrafficLab.tsx](../frontend/src/components/MixedTrafficLab.tsx), [mixed_ai_sessions.py](../src/api/mixed_ai_sessions.py)) để trình diễn tương tác cả hai mô hình `v11_7_direct` và `v11_7_two_stage` cùng `ucb1`/`random` và xác minh SHA-256 trên Chrome ([v12_web_mixed_demo_verification.json](../reports/v12_web_mixed_demo_verification.json)). Dàn ý slide/poster xem tại [DA005_SLIDE_AND_POSTER_OUTLINE_V12.md](DA005_SLIDE_AND_POSTER_OUTLINE_V12.md) và hướng dẫn vận hành tại [DA005_DEMO_RUNBOOK.md](DA005_DEMO_RUNBOOK.md).

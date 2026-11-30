@@ -2,7 +2,7 @@
 
 **Đề tài:** Ứng dụng AI trong phân tích nhật ký hệ thống và phát hiện tấn công  
 **Tên sản phẩm đề xuất:** SENTINEL LAB — AI-Powered Mini-SIEM & SOC Cybersecurity Platform  
-**Phiên bản:** 1.3 | **Ngày cập nhật:** 30/11/2026
+**Phiên bản:** 1.4 | **Ngày cập nhật:** 30/11/2026
 **Học phần:** Dự án CNTT — Trường Đại học Tôn Đức Thắng  
 **GVHD:** Trương Đình Tú | **Nhóm:** 2 sinh viên  
 **Repository:** https://github.com/tbao4151/DA_CNTT  
@@ -127,6 +127,10 @@ V10 là bản bàn giao ổn định tại `a624b9d7c76186fe20fdde7d99fc9d8c6d2b
 - **Đánh giá:** tách offline corpus, fixture, live benign, live simulation và authorized security telemetry. Mô phỏng có log thật vẫn không phải bằng chứng phát hiện tấn công thật; G6 giữ PENDING_STUDENT_EVIDENCE cho đến khi đủ hồ sơ acceptance và nhãn độc lập. Không thay đổi tiêu chí G0–G7 đã khóa của V10.
 
 Mục tiêu V11 là đề xuất của nhóm ngày 30/11/2026, chưa có phê duyệt GVHD hoặc bằng chứng G6 live. Nhánh tích hợp đã có bằng chứng nghiên cứu ngoại tuyến và đối chứng live benign V11-7/V11-8 ([báo cáo V11-8](DA005_V11_8_FINAL_INTEGRATION.md)); vẫn bảo toàn bản ổn định V10 làm mặc định và giữ nguyên tiêu chí G0–G7.
+
+### Tích hợp sản phẩm Web và đóng gói bàn giao V12
+
+Ở phiên bản **V12**, quy trình nghiên cứu đánh giá hỗn hợp AI đa lớp (Red Team policy `ucb1`/`random` -> Zeek `conn.log` -> Blue Team `.skops` khóa `V11-7 direct` hoặc `V11-7 two_stage` -> SQLite `Journal` -> SOC triage `Unclassified` -> xuất JSON xác minh SHA-256) được tích hợp trực tiếp vào giao diện web `/automated-lab` qua API `/api/v1/mixed-ai-sessions`, đặt song song cùng chế độ dự phòng `V10 Synthetic Replay` và giữ nguyên trang giám sát VMware live `/vmware-session`. Thiết kế giữ ranh giới fail-closed khi thiếu artifact riêng, tuyệt đối không rò rỉ nhãn Red sang Blue AI, và phân tách rõ chỉ số trên hỗn hợp lưu lượng có provenance với bằng chứng tấn công trực tiếp `G6`. Tất cả tiêu chí nghiệm thu `G0–G7` được giữ nguyên không thay đổi.
 
 ## 5. Nguồn nhật ký và chiến lược dataset
 
@@ -341,6 +345,7 @@ Khảo sát tài liệu tiếp theo tập trung vào hệ thống phát hiện x
 | 1.1 | 29/11/2026 | Chuẩn hóa văn phong học thuật, tách quy trình triển khai nội bộ khỏi kế hoạch nghiên cứu; giữ nguyên mục tiêu và tiêu chí đánh giá. |
 | 1.2 | 29/11/2026 | Theo yêu cầu triển khai V9 của nhóm, làm rõ vai trò Red/Blue/SOC, bốn chế độ vận hành, bằng chứng live, checkpoint và mốc gửi bản góp ý trước hạn nộp. Giữ tiêu chí G0–G7. Phạm vi thực nghiệm, mục tiêu định lượng và nghiệm thu cuối còn cần nhóm/GVHD xác nhận. |
 | 1.3 | 30/11/2026 | Nhóm đề xuất V11: corpus Zeek hơn 100.000 flow TRAIN, multiclass detection, điều phối mô phỏng vô hại và lưu lượng nền, cảnh báo có loại dự đoán. Giữ V10 làm baseline, không thay đổi tiêu chí nghiệm thu hiện hành. Phạm vi mới và mục tiêu định lượng còn cần GVHD xác nhận. |
+| 1.4 | 30/11/2026 | Hoàn thiện sản phẩm web thống nhất V12 tích hợp đánh giá hỗn hợp AI đa lớp trên `/automated-lab` cạnh Synthetic Replay V10 và `/vmware-session`; cập nhật hồ sơ Word/PDF, dàn ý slide/poster và gói bàn giao GVHD V12. Giữ nguyên tiêu chí nghiệm thu G0–G7 và bản mặc định V10. |
 
 Mỗi lần đổi phạm vi, câu hỏi nghiên cứu hoặc tiêu chí nghiệm thu, ghi quyết định, lý do, người xác nhận và tác động. Trạng thái triển khai được cập nhật trong hồ sơ tiến độ; mục tiêu nghiên cứu chỉ thay đổi khi có quyết định được ghi nhận.
 

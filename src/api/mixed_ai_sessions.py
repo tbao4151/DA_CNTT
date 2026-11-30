@@ -203,6 +203,16 @@ def _evaluate_post_hoc(y_true: list[str], y_pred: list[str], classes: list[str])
     }
 
 
+def _vmware_sources(priv_root: Path) -> list[tuple[str, Path]]:
+    return [
+        ("log", priv_root / "v5-benign-lab-sessions" / "benign-heldout-03" / "conn.log"),
+        ("sqlite", priv_root / "v11-iot23" / "benign-vmnet2-01" / "sessions" / "continuous" / "88e19e2f4a5240dbbc5a4cb6c00bb24e" / "records.sqlite3"),
+        ("log", priv_root / "v8-operator" / "evaluation" / "g6-cal-benign-20261129-192700" / "blinded" / "conn.log"),
+        ("log", priv_root / "v8-operator" / "evaluation" / "g6-cal-observed-20261129155028" / "blinded" / "conn.log"),
+        ("sqlite", priv_root / "v8-operator" / "v93-demo" / "continuous" / "e007be315cda4833b1b59287ef04ee92" / "records.sqlite3"),
+    ]
+
+
 def _default_runtime_provider(model_id: str, dataset_id: str) -> dict[str, Any]:
     if model_id not in REGISTERED_MODELS:
         raise ValueError("Unsupported registered model_id")
@@ -237,16 +247,9 @@ def _default_runtime_provider(model_id: str, dataset_id: str) -> dict[str, Any]:
             excluded = _EXCLUDED_KEY_CACHE[V11_6_MANIFEST_SHA256]
 
     # Build label-blind ordered pools per dataset outside V11 TRAIN
-    vmware_sources = [
-        ("log", priv_root / "v5-benign-lab-sessions" / "benign-heldout-03" / "conn.log"),
-        ("sqlite", priv_root / "v11-iot23" / "benign-vmnet2-01" / "sessions" / "continuous" / "88e19e2f4a5240dbbc5a4cb6c00bb24e" / "records.sqlite3"),
-        ("log", priv_root / "v8-operator" / "evaluation" / "g6-cal-benign-20261129-192700" / "blinded" / "conn.log"),
-        ("log", priv_root / "v8-operator" / "evaluation" / "g6-cal-observed-20261129-155028" / "blinded" / "conn.log"),
-        ("sqlite", priv_root / "v8-operator" / "v93-demo" / "continuous" / "e007be315cda4833b1b59287ef04ee92" / "records.sqlite3"),
-    ]
     vmware_normal: list[dict] = []
     if dataset_id in ("vmware_benign_plus_public_attack_v11_8", "vmware_benign_only_v11_8"):
-        for kind, src_path in vmware_sources:
+        for kind, src_path in _vmware_sources(priv_root):
             if not src_path.is_file():
                 raise FileNotFoundError(f"Missing authorized VMware benign archive: {src_path.name}")
             evs = parse_zeek_conn_log(src_path.read_bytes()) if kind == "log" else _read_sqlite_raw_events(src_path)
@@ -328,13 +331,7 @@ def _default_catalog_probe() -> dict[str, Any]:
         manifest_ok = (corpus_dir / "manifest.json").is_file() and (
             hashlib.sha256((corpus_dir / "manifest.json").read_bytes()).hexdigest() == V11_6_MANIFEST_SHA256
         )
-        vmware_ok = all([
-            (priv_root / "v5-benign-lab-sessions" / "benign-heldout-03" / "conn.log").is_file(),
-            (priv_root / "v11-iot23" / "benign-vmnet2-01" / "sessions" / "continuous" / "88e19e2f4a5240dbbc5a4cb6c00bb24e" / "records.sqlite3").is_file(),
-            (priv_root / "v8-operator" / "evaluation" / "g6-cal-benign-20261129-192700" / "blinded" / "conn.log").is_file(),
-            (priv_root / "v8-operator" / "evaluation" / "g6-cal-observed-20261129-155028" / "blinded" / "conn.log").is_file(),
-            (priv_root / "v8-operator" / "v93-demo" / "continuous" / "e007be315cda4833b1b59287ef04ee92" / "records.sqlite3").is_file(),
-        ])
+        vmware_ok = all(src_path.is_file() for _, src_path in _vmware_sources(priv_root))
     except Exception:
         manifest_ok = False
         vmware_ok = False

@@ -7,17 +7,21 @@
 
 ## Sentinel Lab: Mini-SIEM + AI + SOC Workflow (Prototype)
 
-**Bàn giao V10.** Để mở báo cáo, cài bản sản phẩm hoặc chạy demo dự phòng bằng replay, bắt đầu từ [readme.txt](readme.txt). Mã sản phẩm được khóa tại [checkpoint V9-3](https://github.com/tbao4151/DA_CNTT/commit/394a28375d6d70f92732fe32ce286a6723e1340c).
+**Bàn giao V12 (cập nhật trên nền ổn định V10).** Để mở báo cáo, dàn ý slide/poster, cài bản sản phẩm hoặc chạy demo dự phòng bằng replay, bắt đầu từ [readme.txt](readme.txt) và [Kế hoạch tổng thể v1.4](docs/DA005_MASTER_PLAN.md). Checkpoint V9-3/V10 ổn định được bảo toàn tại `394a28375d6d70f92732fe32ce286a6723e1340c`.
 
-Bản demo V9-3 dùng Next.js và FastAPI trên loopback. Tại `/vmware-session`, Zeek gửi flow từ VMware Host-only để Blue Team chấm điểm bằng v1 (ngưỡng 0,40). SOC xem ứng viên, ghi triage và xuất chứng cứ sau STOP. V2 (0,15) dành cho thử nghiệm opt-in. Chế độ Dataset và các hướng dẫn Streamlit bên dưới phục vụ phân tích ngoại tuyến. [Khởi động và demo](docs/DA005_DEMO_RUNBOOK.md) · [Số liệu và hình cho báo cáo](docs/DA005_RESEARCH_REPORT_V8.md) · [Nghiệm thu G0–G7](docs/DA005_ACCEPTANCE_MATRIX.md).
+Bản sản phẩm thống nhất **V12** dùng Next.js và FastAPI trên loopback:
+- Tại `/automated-lab`, người dùng có thể chạy trực tiếp **Đánh giá Hỗn hợp AI Đa lớp V12** (`v11_7_direct` 9 đặc trưng / `v11_7_two_stage` 15 đặc trưng + Red Team `ucb1`/`random` + SSE + triage `Unclassified` + JSON SHA-256 khi máy có artifact `.skops` khóa) ngay phía trên chế độ dự phòng **V10 Synthetic Replay** (tự động chạy trên máy sạch không cần VMware).
+- Tại `/vmware-session`, Zeek Host-only gửi flow liên tục để Blue Team chấm điểm bằng v1 (ngưỡng 0,40 mặc định) hoặc v2 (0,15 opt-in) và xuất chứng cứ SHA-256 sau STOP.
+
+[Khởi động và demo](docs/DA005_DEMO_RUNBOOK.md) · [Dàn ý Slide & Poster V12](docs/DA005_SLIDE_AND_POSTER_OUTLINE_V12.md) · [Kiểm chứng Web E2E V12](reports/v12_web_mixed_demo_verification.json) · [Số liệu và hình cho báo cáo](docs/DA005_RESEARCH_REPORT_V8.md) · [Nghiệm thu G0–G7](docs/DA005_ACCEPTANCE_MATRIX.md).
 
 Nhóm lựa chọn **Network Flow Logs**, thiết kế một **bản mô phỏng Mini-SIEM** với AI phát hiện tấn công và quy trình SOC Analyst. Sản phẩm chạy cục bộ, đọc tệp lưu lượng mạng lịch sử UNSW-NB15, cho phép phân tích tương tác, tạo cảnh báo từ mô hình đã huấn luyện và theo dõi hồ sơ điều tra.
 
 **Phân biệt quan trọng:** Đây là prototype nghiên cứu, không phải SIEM/SOC vận hành thật; bản UNSW-NB15 train/test không cung cấp IP nguồn/đích và thời gian sự kiện gốc. Không được diễn giải thứ tự dòng là timeline thời gian. Các nhãn `label` / `attack_cat` chỉ là ground truth, **không phải input AI**.
 
-## Nghiên cứu Zeek V11
+## Nghiên cứu Zeek V11–V12
 
-Corpus ngoại tuyến DA005-IoT23-V11.1 (`189.036` flow TRAIN sạch) được mở rộng ở V11-6 sang DA005-IoT23-V11.6 (`22` capture / `14` host tách biệt), và ở V11-7/V11-8 bổ sung thích ứng miền vô hại VMware (`0/28` FP ngoài TRAIN + `0/2` FP trên live VMware Chrome E2E cho cả `v11_7_direct` và `v11_7_two_stage`), đánh giá hỗn hợp 4 luồng và phân tích gốc rễ `DoS/DDoS`. Toàn bộ mô hình V11 chạy **opt-in**, giữ nguyên bản demo ổn định V10 (`v1` 0,40 mặc định / `v2` 0,15 opt-in) và giữ `G6 = PENDING_STUDENT_EVIDENCE`. [Báo cáo tổng hợp V11-8](docs/DA005_V11_8_FINAL_INTEGRATION.md) · [Báo cáo V11-7](docs/DA005_V11_7_DOMAIN_ADAPTATION.md) · [Chứng cứ live benign V11-8](reports/v11_8_live_benign_vmware.json) · [Đánh giá hỗn hợp V11-8](reports/v11_8_mixed_traffic_evaluation.json) · [Hướng dẫn chạy](docs/DA005_DEMO_RUNBOOK.md)
+Corpus ngoại tuyến DA005-IoT23-V11.1 (`189.036` flow TRAIN sạch) được mở rộng ở V11-6 sang DA005-IoT23-V11.6 (`395.773` flow trên `22` capture / `14` host tách biệt, công khai đính chính provenance V11-7a `39-1+49-1`), và ở V11-7/V11-8 bổ sung thích ứng miền vô hại VMware (`0/28` FP ngoài TRAIN + `0/2` FP trên live VMware Chrome E2E cho cả `v11_7_direct` và `v11_7_two_stage`), đánh giá hỗn hợp 4 luồng và phân tích gốc rễ `DoS/DDoS`. Bản V12 đưa quy trình đánh giá hỗn hợp đa lớp này lên giao diện web `/automated-lab` ([v12_web_mixed_demo_verification.json](reports/v12_web_mixed_demo_verification.json)) với `0/16` và `0/10` benign FP, `2/2` attack TP và `Journal PASS`, đồng thời vẫn giữ nguyên bản demo ổn định V10 (`v1` 0,40 mặc định / `v2` 0,15 opt-in) và giữ **`G0/G1/G2/G7: PARTIAL`**, **`G3/G4/G5: PASS`**, **`G6: PENDING_STUDENT_EVIDENCE`**. [Báo cáo tổng hợp V11-8](docs/DA005_V11_8_FINAL_INTEGRATION.md) · [Báo cáo V11-7](docs/DA005_V11_7_DOMAIN_ADAPTATION.md) · [Dàn ý Slide & Poster V12](docs/DA005_SLIDE_AND_POSTER_OUTLINE_V12.md) · [Hướng dẫn chạy](docs/DA005_DEMO_RUNBOOK.md)
 
 ## Giao diện SOC mới · hướng dẫn người dùng
 

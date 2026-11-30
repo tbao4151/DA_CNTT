@@ -74,6 +74,19 @@ Tài liệu chuẩn hóa quy trình kiểm tra môi trường, khởi chạy th�
 
 ---
 
+## 2B. Trình diễn Đánh giá Hỗn hợp AI Đa lớp V12 trên `/automated-lab`
+
+1. Mở `http://127.0.0.1:3000/automated-lab`.
+2. **Khi máy lab có sẵn artifact khóa `V11-7` (chế độ mặc định trên laptop demo)**:
+   - Chọn mô hình AI (`v11_7_direct` 9 đặc trưng hoặc `v11_7_two_stage` 15 đặc trưng), chiến lược Red Team (`ucb1` hoặc `random`), nguồn dữ liệu có provenance (`VMware Benign + Public Attack`, `Public IoT-23 Mixed`, hoặc `VMware Benign Only`) và số vòng (`1–12`).
+   - Nhấn **Bắt đầu đánh giá hỗn hợp AI**, theo dõi bảng kết quả SSE theo thời gian thực (`Normal` / `C&C` / `Port Scan` / `Unknown/Unclassified`), thực hiện triage thủ công (`Ghi triage Unclassified`) và **Xuất báo cáo JSON** (xác minh `journal_integrity = PASS` và `max_batch_online_difference = 0,0`).
+   - Kết quả đối chứng Chrome E2E lưu tại [v12_web_mixed_demo_verification.json](../reports/v12_web_mixed_demo_verification.json).
+3. **Khi chạy trên máy sạch từ Git / ZIP bàn giao (không có artifact riêng hoặc không có VMware)**:
+   - Khung Mixed-Traffic AI V12 tự động giữ trạng thái an toàn fail-closed (`503` / thông báo thiếu artifact `.skops` riêng, không giả lập dự đoán).
+   - Kéo xuống khung **V10 Synthetic Replay** ngay trên cùng trang `/automated-lab` (hoặc chọn tab `Synthetic Replay`), chọn số vòng và nhấn **Bắt đầu replay tự động** -> **Xuất báo cáo JSON** để trình diễn trọn vẹn luồng SSE + Red/Blue/SOC (`5 flow fixture`, `0` cảnh báo AI xác minh).
+
+---
+
 ## 3. Kịch bản trình diễn 9 bước trên `/vmware-session`
 
 **Diễn tập trên máy đang mở dịch vụ.** Đọc `/api/v1/health` của FastAPI và mở `/vmware-session` trên frontend. Với phiên V9-3 đã dừng, kiểm tra HEALTHY, ngưỡng 0,40, hai flow và hai ứng viên; tải lại JSON và đối chiếu SHA-256 với `browser_export_sha256` trong [số liệu V9-3](../reports/vmware_v93_verification.json). Có thể minh họa START/STOP từ lịch sử phiên. Để trình bày khi thiếu VM, dùng quy trình một vòng replay trong [readme.txt](../readme.txt), hoặc mở tóm tắt PDF khi máy chưa cài dependency.
