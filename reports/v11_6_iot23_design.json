@@ -1,0 +1,31 @@
+{
+  "version": "DA005-IoT23-V11.6",
+  "doi": "10.5281/zenodo.4743746",
+  "license": "CC BY 4.0",
+  "selection": "Expanded 22-capture, 14-subject-host corpus fixing V11-2/V11-6a missing DoS/DDoS split coverage and sparse TEST benign/C&C support. Both TRAIN and VALIDATION cover all 5 taxonomy classes across disjoint subject hosts. TEST comprises 4 previously unopened captures (honeypot-5-1, 39-1, 44-1, 49-1) on 4 unseen subject hosts.",
+  "taxonomy_version": "iot23-behavior-v2",
+  "captures": [
+    {"id": "1-1", "kind": "malware", "split": "train", "subject_address": "192.168.100.103", "prefix_bytes": 5242880},
+    {"id": "20-1", "kind": "malware", "split": "train", "subject_address": "192.168.100.103", "prefix_bytes": 1048576},
+    {"id": "3-1", "kind": "malware", "split": "train", "subject_address": "192.168.2.5", "prefix_bytes": 5242880},
+    {"id": "8-1", "kind": "malware", "split": "train", "subject_address": "192.168.100.113", "prefix_bytes": 2097152},
+    {"id": "21-1", "kind": "malware", "split": "train", "subject_address": "192.168.100.113", "prefix_bytes": 1048576},
+    {"id": "42-1", "kind": "malware", "split": "train", "subject_address": "192.168.1.197", "prefix_bytes": 1048576},
+    {"id": "33-1", "kind": "malware", "split": "train", "subject_address": "192.168.1.197", "prefix_bytes": 4194304},
+    {"id": "52-1", "kind": "malware", "split": "train", "subject_address": "192.168.1.197", "prefix_bytes": 4194304},
+    {"id": "7-1", "kind": "malware", "split": "train", "subject_address": "192.168.100.108", "prefix_bytes": 2621440},
+    {"id": "48-1", "kind": "malware", "split": "train", "subject_address": "192.168.1.200", "prefix_bytes": 2621440},
+    {"id": "4-1", "kind": "honeypot", "split": "train", "subject_address": "192.168.1.132", "readme_marker": "Philips hue Bridge", "prefix_bytes": 1048576},
+    {"id": "34-1", "kind": "malware", "split": "train", "subject_address": "192.168.1.195", "prefix_bytes": 3145728},
+    {"id": "35-1", "kind": "malware", "split": "train", "subject_address": "192.168.1.195", "prefix_bytes": 5242880},
+    {"id": "60-1", "kind": "malware", "split": "train", "subject_address": "192.168.1.195", "prefix_bytes": 5242880},
+    {"id": "17-1", "kind": "malware", "split": "validation", "subject_address": "192.168.100.111", "readme_marker": "Infected device: 192.168.100.xx", "prefix_bytes": 4194304},
+    {"id": "9-1", "kind": "malware", "split": "validation", "subject_address": "192.168.100.111", "prefix_bytes": 2097152},
+    {"id": "36-1", "kind": "malware", "split": "validation", "subject_address": "192.168.1.198", "prefix_bytes": 2097152},
+    {"id": "43-1", "kind": "malware", "log_directory": "labeled", "split": "validation", "subject_address": "192.168.1.198", "prefix_bytes": 1048576},
+    {"id": "5-1", "kind": "honeypot", "split": "test", "subject_address": "192.168.2.3", "readme_marker": "Amazon Echo Dot", "prefix_bytes": 1048576},
+    {"id": "39-1", "kind": "malware", "split": "test", "subject_address": "192.168.1.194", "prefix_bytes": 3145728},
+    {"id": "44-1", "kind": "malware", "split": "test", "subject_address": "192.168.1.199", "prefix_bytes": 1048576},
+    {"id": "49-1", "kind": "malware", "split": "test", "subject_address": "192.168.1.193", "prefix_bytes": 3145728}
+  ]
+}
