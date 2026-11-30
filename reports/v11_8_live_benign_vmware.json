@@ -1,0 +1,62 @@
+{
+  "controls_smoke": "PASS",
+  "distinction_note": "Fresh live VMware Host-only benign sensor checks under newly started sessions; strictly distinct from archived 0/28 historical benign sessions.",
+  "g6": "PENDING_STUDENT_EVIDENCE",
+  "independent_attack_recall": null,
+  "kind": "authorized_live_benign_technical_verification_v11_7",
+  "models": {
+    "direct": {
+      "adjudication": "PENDING_STUDENT_EVIDENCE",
+      "architecture": "direct",
+      "browser_export_sha256": "b7203a90fc81d907db753abb75eba7e77166ced0e07db148cb0d616c1c9777af",
+      "candidates": 0,
+      "duplicates": 0,
+      "feature_count": 9,
+      "health": "healthy",
+      "journal_integrity": "PASS",
+      "journal_sha256": "f2bff15f24f041de96f64f2bcde13dbf678772ca179c26f2ac268446b75bfb9a",
+      "median_inference_ms": 17.0155,
+      "model_sha256": "43e2e867b5c624983dc204ca4d201e3e6d15d23b70974c3c3b3cbfbc4bd20373",
+      "model_version": "DA005-V11.7",
+      "offline_replay_max_abs_difference": 0.0,
+      "page_errors": 0,
+      "predicted_categories": {
+        "Normal": 2
+      },
+      "records_match_browser_export": true,
+      "reload": true,
+      "scored": 2,
+      "screenshot_captured": true,
+      "source": "live_vmware_technical_smoke",
+      "stopped": true,
+      "verified_export": true
+    },
+    "two_stage": {
+      "adjudication": "PENDING_STUDENT_EVIDENCE",
+      "architecture": "two_stage",
+      "browser_export_sha256": "6eb83c1e7f4cf9c92f66b07e082a472a1dacab5438ae5f8f11f99ffcc1d6aa09",
+      "candidates": 0,
+      "duplicates": 0,
+      "feature_count": 15,
+      "health": "healthy",
+      "journal_integrity": "PASS",
+      "journal_sha256": "96d299a68f62c1e6fe335914a12e23a9af1b6163f89755529f9e7f0f494bee63",
+      "median_inference_ms": 29.6495,
+      "model_sha256": "1b7e7e7ddbf786abcfe3592c6cdd48a804f98cbeae5387dd76c13ebf5586f12d",
+      "model_version": "DA005-V11.7",
+      "offline_replay_max_abs_difference": 0.0,
+      "page_errors": 0,
+      "predicted_categories": {
+        "Normal": 2
+      },
+      "records_match_browser_export": true,
+      "reload": true,
+      "scored": 2,
+      "screenshot_captured": true,
+      "source": "live_vmware_technical_smoke",
+      "stopped": true,
+      "verified_export": true
+    }
+  },
+  "selection_lock_sha256": "16dd9c3ba27cbda47d4e5f29b66cd110e3a15a6b767d1317c7ffab920391b462"
+}
