@@ -1350,11 +1350,13 @@ def create_app() -> FastAPI:
                 detail="Không thể đọc chi tiết hồ sơ SOC riêng tư.",
             ) from exc
 
-    # Bounded offline-only replay sessions; no VMware access or model inference.
+    # Bounded offline-only replay sessions; no VMware access or live exploitation.
     from .live_sessions import create_live_router
+    from .mixed_ai_sessions import create_mixed_ai_router
     from .vmware_sessions import create_vmware_router
     from .vmware_monitor import create_monitor_router
     app.include_router(create_live_router(_SYNTHETIC_ZEEK_SAMPLE))
+    app.include_router(create_mixed_ai_router())
     app.include_router(create_vmware_router())
     app.include_router(create_monitor_router())
 

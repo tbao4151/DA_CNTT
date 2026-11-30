@@ -67,7 +67,7 @@ const NAV_ITEMS: NavItem[] = [
   {
     href: "/automated-lab",
     label: "Dual-AI Live Monitor",
-    subtitle: "SYNTHETIC REPLAY · SSE",
+    subtitle: "MIXED AI · SYNTHETIC · SSE",
     group: "red",
     icon: Activity,
   },
