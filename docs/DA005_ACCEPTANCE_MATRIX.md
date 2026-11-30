@@ -99,3 +99,5 @@ Bằng chứng định lượng trong [zeek_v2_frozen_artifact_eval_20261129.jso
 ## V11-1 · G1 dữ liệu ngoại tuyến
 
 PASS tiêu chí quy mô và kiểm kê với 189.036 TRAIN sạch, 37.041 VALIDATION và 35.727 TEST. Capture và địa chỉ thiết bị chủ thể được tách theo split. Độc lập phần cứng chưa xác minh. Phạm vi G6 vẫn chờ chứng cứ của sinh viên. [Số liệu và giới hạn](DA005_V11_RESEARCH.md)
+
+**V11-2 · G2 offline PASS về quy trình benchmark.** Ba họ thuật toán, hai schema, ba kiến trúc đã được so sánh trên VALIDATION. Sau khi khóa, TEST có 35.727 flow. Macro F1 đa lớp HGB 0,1692 và coverage 46,71%. Chất lượng nhận dạng nhóm thấp, nhất là C&C và Other Attack. [Kết quả chi tiết](DA005_V11_RESEARCH.md)

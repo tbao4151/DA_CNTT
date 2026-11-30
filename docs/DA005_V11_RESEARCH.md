@@ -27,3 +27,19 @@ Nhãn `PartOfAHorizontalPortScan` ánh xạ sang Port Scan, `DDoS` sang DoS/DDoS
 - Trên VALIDATION chọn nhiệt độ trong {0,5; 1; 2; 4} theo log loss, ngưỡng detector trong {0,15; 0,4; 0,5; 0,7}, và ngưỡng nhận nhóm khi phát hiện trong {0,5; 0,7; 0,85}. Điểm detector B bằng tổng score các lớp tấn công. Khi detector vượt ngưỡng, nhóm tốt nhất phải đủ điểm có điều kiện mới được nhận. Unknown vẫn là một phát hiện dương.
 - A tối đa macro F1 nhị phân. B và C tối đa macro F1 trên lớp có ground truth ở VALIDATION, tính cả lỗi do từ chối. Khi hòa, ưu tiên FPR thấp, sau đó coverage cao, rồi phương án đầu tiên theo thứ tự duyệt. Chọn đại diện của A, B, C và ghim artifact cùng tham số trước khi mở flow TEST. Chọn ứng viên đa lớp giữa B và C theo cùng quy tắc trên VALIDATION.
 - Trên TEST giữ cố định mô hình, báo kết quả của ba đại diện cùng hai baseline v1/v2 trên đúng các flow. Báo riêng theo capture, support, độ tin cậy theo bin, AP, FPR, recall, độ trễ và throughput. Đo tốc độ phần dự đoán trên feature đã trích. Không dùng TEST để sửa lựa chọn. Chỉ có hai capture TEST, 101 flow Normal, 30 C&C và một số lớp vắng mặt. Hiệu năng VMware độc lập cần dữ liệu G6.
+
+## V11-2 · Kết quả TEST đã khóa
+
+Đã chọn ba đại diện tại commit `84930dd` trước suy luận TEST. Cả ba artifact nạp lại từ skops qua SHA-256 và danh sách kiểu cho phép. Confusion matrix và Brier trên VALIDATION khớp sau khi nạp. A là Logistic Regression flow-only, B là HGB flow-only, C gồm hai Logistic Regression dùng schema causal. RF được thử ở cả hai schema. Nhiệt độ của B là 4, ngưỡng phát hiện 0,40 và điểm tối thiểu nhận nhóm 0,50. Ba đại diện, mọi model đã thử và metrics VALIDATION có trong [lock](../reports/v11_selection_lock.json).
+
+| Phương án | Tác vụ tính macro F1 | Macro F1 | Attack recall | Benign FPR (FP/101) | AP nhị phân |
+|---|---|---:|---:|---:|---:|
+| Frozen v1 | Nhị phân | 0,3216 | 46,31% | 3/101 | 0,9983 |
+| Frozen v2 | Nhị phân | 0,0042 | 0,14% | 1/101 | 0,9892 |
+| V11 A | Nhị phân | 0,9600 | 99,96% | 3/101 | 0,99998 |
+| V11 B | Đa lớp | 0,1692 | 76,41% | 4/101 | 0,9997 |
+| V11 C | Đa lớp | 0,0124 | 2,36% | 1/101 | 0,9941 |
+
+HGB B có accuracy 23,02%, balanced accuracy 36,17% và weighted F1 0,3060. Trong 18.893 Other Attack, 18.868 bị từ chối gán nhóm, 14 bị gọi là Port Scan và 11 đúng nhóm. B nhận đúng 8.118/16.703 Port Scan, 0/30 C&C và 97/101 Normal. Không thể ước lượng recall DoS/DDoS trên TEST vì support bằng 0. Unknown gồm 19.038 flow, coverage gán nhóm hoặc Normal đạt 46,71%. Điểm detector sau hiệu chỉnh có Brier 0,2729 và ECE 0,4997 trên TEST. Nên đọc đầu ra như model score. Độ lệch miền thể hiện ở benign FPR của B trên VALIDATION là 77,02% so với 3,96% trên TEST. Binary A cũng có FPR 76,08% trên VALIDATION. Cả hai số FPR TEST dựa trên 101 flow từ hai capture.
+
+Trên 128 lần dự đoán một dòng đã có feature, trung vị B là 8,48 ms và p95 là 9,52 ms. Chấm theo batch 35.727 flow đạt 141.324 flow/giây. Hai cách đo này dùng kích thước batch khác nhau. Export ngoại tuyến của B có 27.225 ứng viên, 27.044 cụm theo cặp endpoint và phút sự kiện trong capture. Đã đọc lại từng bản ghi để đối chiếu UID, SHA log, nhóm dự đoán, điểm và quyết định. Đây là kết quả theo flow, chưa có event-to-alert latency live hoặc verdict SOC độc lập. [Toàn bộ kết quả, ma trận, calibration và kết quả từng capture](../reports/v11_heldout_evaluation.json)

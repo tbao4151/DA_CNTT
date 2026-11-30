@@ -100,3 +100,5 @@ Khi G6 chưa đủ nhãn, trình chiếu [kết quả capture giữ kín và gi�
 ## Minh chứng corpus V11 ngoại tuyến
 
 Trong môi trường Python của dự án, chạy `python scripts/prepare_iot23_v11.py --output E:/DA005_Private/v11-iot23 --verify reports/v11_iot23_manifest.json`. Lần đầu cần kết nối tới CTU, các lần kế tiếp có thể tái tạo từ cache. Đối chiếu digest in ra với [báo cáo V11](DA005_V11_RESEARCH.md) và chứng cứ trong handoff. Demo VMware V10 dùng launcher ở mục 2.
+
+Để tái lập benchmark V11, dùng `python -m pip install -r requirements-v11-research.txt`. Chạy `python scripts/benchmark_iot23_v11.py select --corpus <corpus> --artifacts <thu-muc-moi>`. Ghi riêng SHA-256 lock in ra trước khi chấm TEST. Chạy `python scripts/benchmark_iot23_v11.py evaluate --corpus <corpus> --artifacts <thu-muc-model> --lock-sha256 <sha-lock> --v1 <v1.json> --v2 <v2.json> --report <json-moi> --evidence-dir <thu-muc-moi-ngoai-Git>`. Để tái lập đúng artifact lần này, dùng `selection-01` và pin trong handoff. Một lượt fit mới có thể có SHA archive khác. [So sánh và giới hạn](DA005_V11_RESEARCH.md)
