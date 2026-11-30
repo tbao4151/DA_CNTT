@@ -3,7 +3,16 @@ from __future__ import annotations
 
 import math
 
-from .features import ZEEK_MISSING_CATEGORY_TOKEN, extract_zeek_features
+from .features import LAB_FEATURE_COLUMNS, ZEEK_MISSING_CATEGORY_TOKEN, extract_zeek_features
+
+BEHAVIORAL_DERIVED_COLUMNS = (
+    "log1p_orig_bytes",
+    "log1p_resp_bytes",
+    "orig_zero_resp",
+    "tcp_zero_resp",
+    "pkt_ratio_resp_orig",
+    "bytes_per_orig_pkt",
+)
 
 BEHAVIORAL_PORTLESS_COLUMNS = (
     "proto",
@@ -13,13 +22,9 @@ BEHAVIORAL_PORTLESS_COLUMNS = (
     "resp_bytes",
     "orig_pkts",
     "resp_pkts",
-    "log1p_orig_bytes",
-    "log1p_resp_bytes",
-    "orig_zero_resp",
-    "tcp_zero_resp",
-    "pkt_ratio_resp_orig",
-    "bytes_per_orig_pkt",
-)
+) + BEHAVIORAL_DERIVED_COLUMNS
+
+FLOW_BEHAVIORAL_V4_COLUMNS = LAB_FEATURE_COLUMNS + BEHAVIORAL_DERIVED_COLUMNS
 
 
 def extract_behavioral_portless_features(flow: dict) -> dict[str, object]:
@@ -47,3 +52,10 @@ def extract_behavioral_portless_features(flow: dict) -> dict[str, object]:
         "pkt_ratio_resp_orig": resp_pkts / (orig_pkts + 1.0),
         "bytes_per_orig_pkt": orig_bytes / (orig_pkts + 1.0),
     }
+
+
+def extract_flow_behavioral_v4_features(flow: dict) -> dict[str, object]:
+    """Combine 9 base v1 Zeek fields (raw missing service preserved) with 6 behavioral transforms."""
+    base = extract_zeek_features(flow)
+    beh = extract_behavioral_portless_features(flow)
+    return {**base, **{k: beh[k] for k in BEHAVIORAL_DERIVED_COLUMNS}}
