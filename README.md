@@ -15,6 +15,10 @@ Nhóm lựa chọn **Network Flow Logs**, thiết kế một **bản mô phỏng
 
 **Phân biệt quan trọng:** Đây là prototype nghiên cứu, không phải SIEM/SOC vận hành thật; bản UNSW-NB15 train/test không cung cấp IP nguồn/đích và thời gian sự kiện gốc. Không được diễn giải thứ tự dòng là timeline thời gian. Các nhãn `label` / `attack_cat` chỉ là ground truth, **không phải input AI**.
 
+## Nghiên cứu Zeek V11
+
+Corpus ngoại tuyến DA005-IoT23-V11.1 có 189.036 flow TRAIN sạch. Có thể tái lập từ các đoạn log CTU được ghim và kiểm SHA-256 từng capture. [Báo cáo corpus và protocol](docs/DA005_V11_RESEARCH.md) · [Hướng dẫn chạy](docs/DA005_DEMO_RUNBOOK.md)
+
 ## Giao diện SOC mới · hướng dẫn người dùng
 
 Dashboard đã được thiết kế lại theo bộ nguyên tắc [UI UX Pro Max](https://github.com/tbao4151/ui-ux-skill): nền sáng có độ tương phản tốt, sidebar navy, KPI dễ đọc, biểu đồ gọn, nhãn trạng thái AI rõ ràng và giải thích ngay trong từng tab. Giao diện Streamlit không làm thay đổi pipeline dự đoán, ngưỡng cảnh báo mặc định hoặc quản lý SQLite.

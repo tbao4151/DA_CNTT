@@ -86,3 +86,7 @@ G6 V8 đọc journal bằng SQLite `mode=ro`. Sau STOP, `seal-session` kiểm tr
 Giữ nguyên pipeline và artifact V10. Corpus Zeek mới dự kiến hơn 100.000 flow TRAIN hợp lệ; UNSW-NB15 không đi vào pipeline Zeek. Nghiên cứu classifier đa lớp trực tiếp hoặc hai tầng trên feature contract có phiên bản. Model mới chỉ tích hợp opt-in sau benchmark, kiểm chứng pin và parity. SOC dự kiến hiển thị score, nhóm hành vi dự đoán, confidence đã kiểm chứng/Unknown, correlation và evidence; dự đoán không phải verdict.
 
 Red Team dự kiến điều phối mô phỏng vô hại và lưu lượng ứng dụng bình thường trên dịch vụ giả lập chuyên dụng trong lab đã duyệt. Không triển khai thực thi tấn công tự động, khai thác hoặc lệnh tùy ý. Blue Team chỉ nhận log Zeek, không nhận nhãn/kịch bản. Offline fixture, live simulation và thực nghiệm an ninh do người có thẩm quyền kiểm soát là các nguồn chứng cứ khác nhau. Chưa có kết quả kiểm chứng V11; theo dõi [Master Plan](DA005_MASTER_PLAN.md) và [handoff](CODEX_HANDOFF.md).
+
+## Pipeline corpus V11-1
+
+Lệnh chuẩn bị V11 lấy từng đoạn đầu log CTU, kiểm schema và biến đổi bằng parser Zeek hiện có. Đầu ra ngoài Git gồm một conn.log và một bảng nhãn theo UID cho mỗi capture. Split, hash và tổng hợp nằm trong manifest. Nhánh dữ liệu này phục vụ huấn luyện ngoại tuyến. [Thiết kế và số liệu](DA005_V11_RESEARCH.md)

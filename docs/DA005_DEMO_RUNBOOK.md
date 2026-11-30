@@ -96,3 +96,7 @@ Khi G6 chưa đủ nhãn, trình chiếu [kết quả capture giữ kín và gi�
 - **Nếu chế độ Continuous gặp gián đoạn kết nối SSH tạm thời**: Giao diện hiển thị `Đang nối lại SSH`; có thể dùng **Tiếp tục từ checkpoint** mà không trùng hoặc mất con trỏ SQLite.
 - **Nếu cảm biến báo `DEGRADED` (`zeek_bad_responder_checksum_detected`)**: Kiểm tra lại `redef ignore_checksums = T;` trong `local.zeek` và deploy lại Zeek trước khi đánh giá mô hình.
 - **Nếu Demo tại hội đồng không có mạng VMware tại chỗ**: Sử dụng đường dẫn `/new-log-review` hoặc `/automated-lab` kèm công bố rõ đây là dữ liệu lịch sử / `SYNTHETIC REPLAY` — tuyệt đối không gọi là phát hiện live.
+
+## Minh chứng corpus V11 ngoại tuyến
+
+Trong môi trường Python của dự án, chạy `python scripts/prepare_iot23_v11.py --output E:/DA005_Private/v11-iot23 --verify reports/v11_iot23_manifest.json`. Lần đầu cần kết nối tới CTU, các lần kế tiếp có thể tái tạo từ cache. Đối chiếu digest in ra với [báo cáo V11](DA005_V11_RESEARCH.md) và chứng cứ trong handoff. Demo VMware V10 dùng launcher ở mục 2.

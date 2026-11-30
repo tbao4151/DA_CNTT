@@ -95,3 +95,7 @@ Bằng chứng định lượng trong [zeek_v2_frozen_artifact_eval_20261129.jso
 1. **Chưa chứng minh được Attack Recall trong VMware lab thực tế**: Tỷ lệ cảnh báo nhầm `0/5` (live) và `0/16` (held-out) chứng minh hiệu quả thích nghi miền trên nền lưu lượng bình thường, nhưng **không thay thế** cho đánh giá phát hiện tấn công thật tại cổng G6.
 2. **Đánh đổi của `ignore_checksums = T`**: Thiết lập này bắt buộc để khắc phục lỗi `bad_resp_checksum` của virtual NIC VMware, đồng nghĩa Zeek không còn loại bỏ gói tin hỏng checksum lớp vận chuyển trên card mạng ảo này; do đó hệ thống chỉ được phép chạy trong mạng Host-only cô lập.
 3. **Độ trễ phát hiện phụ thuộc Zeek**: Tốc độ suy luận AI dưới `0,2 ms`, nhưng tổng độ trễ từ lúc mở kết nối tới khi có cảnh báo (`~1,7–5,6 s`) phụ thuộc chủ yếu vào thời điểm đóng kết nối để Zeek ghi dòng `conn.log` và chu kỳ poll `1 s`.
+
+## V11-1 · G1 dữ liệu ngoại tuyến
+
+PASS tiêu chí quy mô và kiểm kê với 189.036 TRAIN sạch, 37.041 VALIDATION và 35.727 TEST. Capture và địa chỉ thiết bị chủ thể được tách theo split. Độc lập phần cứng chưa xác minh. Phạm vi G6 vẫn chờ chứng cứ của sinh viên. [Số liệu và giới hạn](DA005_V11_RESEARCH.md)

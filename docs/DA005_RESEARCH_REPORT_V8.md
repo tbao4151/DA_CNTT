@@ -72,3 +72,7 @@ Với hai giao dịch đã ghép, từ lúc client Windows ghi nhận lệnh SSH
 G3–G5 có bằng chứng vận hành. G0 còn chờ xác nhận phạm vi của nhóm/GVHD. G1 và G2 còn thiếu bộ đo VMware đa phiên có nhãn độc lập. G6 ở trạng thái **PENDING_STUDENT_EVIDENCE**. G7 còn mở đến khi có hồ sơ thực nghiệm và phần xác nhận cuối của nhóm. Các bài kiểm thử dùng fixture kiểm tra hành vi phần mềm, bao gồm trường hợp không thể đo latency hoặc từ chối chứng cứ sai hash. [Ma trận nghiệm thu](DA005_ACCEPTANCE_MATRIX.md)
 
 Khi bổ sung G6, báo riêng mỗi phiên calibration và acceptance. Cho từng model, ghi số flow mỗi lớp, ma trận nhầm lẫn, Precision, Recall, F1, FPR, AP, ROC-AUC và khoảng bất định. Cho phiên live, ghi số sự kiện độc lập, số sự kiện có TP liên kết, số sự kiện chưa phát hiện, thời gian suy luận và độ trễ tới cảnh báo liên kết đầu tiên. Nêu rõ những trường hợp chưa xác định. Hai người gắn nhãn khóa phiếu riêng và cùng giải quyết bất đồng có dẫn chứng. Nhóm và GVHD điền tên, phân công thực tế, người xác nhận và ngày nghiệm thu vào hồ sơ nộp. [Phiếu thao tác G6](DA005_G6_OPERATOR_WORKSHEET.md) · [Quy trình demo](DA005_DEMO_RUNBOOK.md)
+
+## Phụ lục mở rộng V11
+
+Nghiên cứu tiếp nối dùng 12 capture CTU với 189.036 flow TRAIN và hai capture TEST mới. Bảng phân bố, mapping nhãn và thiết kế so sánh đã khóa được trình bày trong [báo cáo V11](DA005_V11_RESEARCH.md).

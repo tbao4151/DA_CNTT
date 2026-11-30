@@ -1,0 +1,483 @@
+{
+  "captures": {
+    "1-1": {
+      "classes": {
+        "Normal": 15763,
+        "Port Scan": 19757
+      },
+      "clean_log_sha256": "33dc8e2a714560357765482a3cd980517ceb14ff61cd807bf4093c92df4e89f9",
+      "downloaded_bytes": 5242880,
+      "duplicate_time_tuple_groups": 0,
+      "duplicate_uid_groups": 0,
+      "id": "1-1",
+      "labels_sha256": "3ceb70b6b84a71697e80809b55c98f254492cca6a3e3bc3f0849f63a60974d39",
+      "missing_feature_counts": {
+        "duration_s": 27649,
+        "orig_bytes": 27649,
+        "resp_bytes": 27649,
+        "service": 35391
+      },
+      "partial_tail_bytes": 62,
+      "prefix_bytes": 5242880,
+      "publisher_labels": {
+        "Benign/-": 15763,
+        "Malicious/PartOfAHorizontalPortScan": 19757
+      },
+      "readme_sha256": "27b932e5777c5b457eafc2f9cd8db3792527e509b31b123dfdf70d6e0c86fcfa",
+      "readme_url": "https://mcfp.felk.cvut.cz/publicDatasets/IoT-23-Dataset/IndividualScenarios/CTU-IoT-Malware-Capture-1-1/README.md",
+      "rows_before": 35520,
+      "rows_clean": 35520,
+      "rows_quarantined": 0,
+      "source_bytes_full": 148305428,
+      "source_sha256_downloaded": "33f57a346beb26bffdc8c54518d27977721b4f521ae521e64c62bb33e4dd6cce",
+      "split": "train",
+      "subject_address": "192.168.100.103",
+      "url": "https://mcfp.felk.cvut.cz/publicDatasets/IoT-23-Dataset/IndividualScenarios/CTU-IoT-Malware-Capture-1-1/bro/conn.log.labeled"
+    },
+    "3-1": {
+      "classes": {
+        "C&C": 6,
+        "Normal": 1385,
+        "Other Attack": 1233,
+        "Port Scan": 31079
+      },
+      "clean_log_sha256": "b28a560e4a1a47f75408aa19fa806da31435a412ae09840601f47b0348e0da67",
+      "downloaded_bytes": 5242880,
+      "duplicate_time_tuple_groups": 0,
+      "duplicate_uid_groups": 0,
+      "id": "3-1",
+      "labels_sha256": "28c3a5645cc9e8dd3e9b819ce46b559736068f0c8a46a1755e8fd8c9046bff25",
+      "missing_feature_counts": {
+        "duration_s": 15848,
+        "orig_bytes": 15848,
+        "resp_bytes": 15848,
+        "service": 32455
+      },
+      "partial_tail_bytes": 42,
+      "prefix_bytes": 5242880,
+      "publisher_labels": {
+        "Benign/-": 1385,
+        "Malicious/Attack": 1233,
+        "Malicious/C&C": 6,
+        "Malicious/PartOfAHorizontalPortScan": 31079
+      },
+      "readme_sha256": "426f8ce8680c2593815f6d8bdc4f1f9cf183210a26d9459f135d4d100e91558f",
+      "readme_url": "https://mcfp.felk.cvut.cz/publicDatasets/IoT-23-Dataset/IndividualScenarios/CTU-IoT-Malware-Capture-3-1/README.md",
+      "rows_before": 33703,
+      "rows_clean": 33703,
+      "rows_quarantined": 0,
+      "source_bytes_full": 24383537,
+      "source_sha256_downloaded": "c4ac6aa4aa3f8d17093919eb029b345b701655a85715a5a4eec6a629a6c32b1c",
+      "split": "train",
+      "subject_address": "192.168.2.5",
+      "url": "https://mcfp.felk.cvut.cz/publicDatasets/IoT-23-Dataset/IndividualScenarios/CTU-IoT-Malware-Capture-3-1/bro/conn.log.labeled"
+    },
+    "34-1": {
+      "classes": {
+        "C&C": 6706,
+        "DoS/DDoS": 14394,
+        "Normal": 1923,
+        "Port Scan": 122
+      },
+      "clean_log_sha256": "66ad998854908e14ebcafa49066d4fc688bb6428e50a378609d3bf7eb25bd380",
+      "downloaded_bytes": 2926718,
+      "duplicate_time_tuple_groups": 0,
+      "duplicate_uid_groups": 0,
+      "id": "34-1",
+      "labels_sha256": "b18239dfecee3ab1a772fc8ad93aa28ab2b30cd837e9b29bfa091d4c106a1be0",
+      "missing_feature_counts": {
+        "duration_s": 17824,
+        "orig_bytes": 17824,
+        "resp_bytes": 17824,
+        "service": 21298
+      },
+      "partial_tail_bytes": 0,
+      "prefix_bytes": 3145728,
+      "publisher_labels": {
+        "Benign/-": 1923,
+        "Malicious/C&C": 6706,
+        "Malicious/DDoS": 14394,
+        "Malicious/PartOfAHorizontalPortScan": 122
+      },
+      "readme_sha256": "940e8778cba292b4c9d2f8b7e10d77976c8eccfc8b6b8bfa79faa53230203f7f",
+      "readme_url": "https://mcfp.felk.cvut.cz/publicDatasets/IoT-23-Dataset/IndividualScenarios/CTU-IoT-Malware-Capture-34-1/README.md",
+      "rows_before": 23145,
+      "rows_clean": 23145,
+      "rows_quarantined": 0,
+      "source_bytes_full": 2926718,
+      "source_sha256_downloaded": "d69e49b2aae8c1bd33286936531658202dec47d989f0439bad3f8be180467a6e",
+      "split": "train",
+      "subject_address": "192.168.1.195",
+      "url": "https://mcfp.felk.cvut.cz/publicDatasets/IoT-23-Dataset/IndividualScenarios/CTU-IoT-Malware-Capture-34-1/bro/conn.log.labeled"
+    },
+    "35-1": {
+      "classes": {
+        "C&C": 53,
+        "Normal": 41655,
+        "Other Attack": 5
+      },
+      "clean_log_sha256": "bac21e42ea13f33d2eebab1b82ed3a9300534dd9c20803ebd7ba592e3e2c52ab",
+      "downloaded_bytes": 5242880,
+      "duplicate_time_tuple_groups": 0,
+      "duplicate_uid_groups": 0,
+      "id": "35-1",
+      "labels_sha256": "a756736b3a9aa75037bfdf472561ca0cb7d78a97770cbde622e83dc23a75949c",
+      "missing_feature_counts": {
+        "duration_s": 20927,
+        "orig_bytes": 20927,
+        "resp_bytes": 20927,
+        "service": 41622
+      },
+      "partial_tail_bytes": 81,
+      "prefix_bytes": 5242880,
+      "publisher_labels": {
+        "Benign/-": 41655,
+        "Malicious/C&C": 53,
+        "Malicious/C&C-FileDownload": 5
+      },
+      "readme_sha256": "62e48b0391f2ea036c3cf197a6d88fcf81f0f2e07d9c38533ee931c4a0579cd8",
+      "readme_url": "https://mcfp.felk.cvut.cz/publicDatasets/IoT-23-Dataset/IndividualScenarios/CTU-IoT-Malware-Capture-35-1/README.md",
+      "rows_before": 41713,
+      "rows_clean": 41713,
+      "rows_quarantined": 0,
+      "source_bytes_full": 1340179107,
+      "source_sha256_downloaded": "c62702581bdd8795207c6a25cae08baf96159300918c9e473b87fdc317f95984",
+      "split": "train",
+      "subject_address": "192.168.1.195",
+      "url": "https://mcfp.felk.cvut.cz/publicDatasets/IoT-23-Dataset/IndividualScenarios/CTU-IoT-Malware-Capture-35-1/bro/conn.log.labeled"
+    },
+    "36-1": {
+      "classes": {
+        "C&C": 19,
+        "Normal": 2,
+        "Other Attack": 15980
+      },
+      "clean_log_sha256": "8af9256978bf9793227366fead641b6267ca4dbdff57a73182b97381292e11ba",
+      "downloaded_bytes": 2097152,
+      "duplicate_time_tuple_groups": 0,
+      "duplicate_uid_groups": 0,
+      "id": "36-1",
+      "labels_sha256": "7faaae4aedcf818f0f9fc3ac579bd008f31f1a4059a28b36fa3b1345358d9b33",
+      "missing_feature_counts": {
+        "duration_s": 15988,
+        "orig_bytes": 15988,
+        "resp_bytes": 15988,
+        "service": 16001
+      },
+      "partial_tail_bytes": 103,
+      "prefix_bytes": 2097152,
+      "publisher_labels": {
+        "Benign/-": 2,
+        "Malicious/C&C-HeartBeat": 19,
+        "Malicious/Okiru": 15980
+      },
+      "readme_sha256": "071bf8a9d801b6890d6065aa93835a9a68d33a06acc11dadae3e680040b80794",
+      "readme_url": "https://mcfp.felk.cvut.cz/publicDatasets/IoT-23-Dataset/IndividualScenarios/CTU-IoT-Malware-Capture-36-1/README.md",
+      "rows_before": 16001,
+      "rows_clean": 16001,
+      "rows_quarantined": 0,
+      "source_bytes_full": 1787852355,
+      "source_sha256_downloaded": "3e625bfaf3e77e2e02518885b8fef91caf1f80e03f2cb91d8155c0366fce8065",
+      "split": "validation",
+      "subject_address": "192.168.1.198",
+      "url": "https://mcfp.felk.cvut.cz/publicDatasets/IoT-23-Dataset/IndividualScenarios/CTU-IoT-Malware-Capture-36-1/bro/conn.log.labeled"
+    },
+    "42-1": {
+      "classes": {
+        "Malicious File Download": 3,
+        "Normal": 4420,
+        "Other Attack": 3
+      },
+      "clean_log_sha256": "bb550dac30e37c6784d7d11cb6c3e799d54eac7fe1db5614fec175459cac8c1e",
+      "downloaded_bytes": 585829,
+      "duplicate_time_tuple_groups": 0,
+      "duplicate_uid_groups": 0,
+      "id": "42-1",
+      "labels_sha256": "2090869fd48f371569c676aacd5d5ebe8007eec20258198b7317ac9d5f78fcd6",
+      "missing_feature_counts": {
+        "duration_s": 992,
+        "orig_bytes": 992,
+        "resp_bytes": 992,
+        "service": 2710
+      },
+      "partial_tail_bytes": 0,
+      "prefix_bytes": 1048576,
+      "publisher_labels": {
+        "Benign/-": 4420,
+        "Malicious/C&C-FileDownload": 3,
+        "Malicious/FileDownload": 3
+      },
+      "readme_sha256": "3b3ca5b655db82a93e7f69fcbba76bb9de3f4fff3ea2938726062abe4ff889b3",
+      "readme_url": "https://mcfp.felk.cvut.cz/publicDatasets/IoT-23-Dataset/IndividualScenarios/CTU-IoT-Malware-Capture-42-1/README.md",
+      "rows_before": 4426,
+      "rows_clean": 4426,
+      "rows_quarantined": 0,
+      "source_bytes_full": 585829,
+      "source_sha256_downloaded": "269fa1b22d9a37e159cf41b81a213a0032d21306f5d39b4c20cb0d211b04e8aa",
+      "split": "train",
+      "subject_address": "192.168.1.197",
+      "url": "https://mcfp.felk.cvut.cz/publicDatasets/IoT-23-Dataset/IndividualScenarios/CTU-IoT-Malware-Capture-42-1/bro/conn.log.labeled"
+    },
+    "43-1": {
+      "classes": {
+        "C&C": 17,
+        "Normal": 2202,
+        "Other Attack": 972,
+        "Port Scan": 4320
+      },
+      "clean_log_sha256": "f9c4886da492abf7f56a1d07d77c53fde3d2c2ebbdf4d909c2a2923c0b991466",
+      "downloaded_bytes": 1048576,
+      "duplicate_time_tuple_groups": 0,
+      "duplicate_uid_groups": 0,
+      "id": "43-1",
+      "labels_sha256": "255692a72525a178a8c394ba77308c4a8330fd1d2db38e2a4ecd0abd2fcd9338",
+      "log_directory": "labeled",
+      "missing_feature_counts": {
+        "duration_s": 7475,
+        "orig_bytes": 7475,
+        "resp_bytes": 7475,
+        "service": 7489
+      },
+      "partial_tail_bytes": 77,
+      "prefix_bytes": 1048576,
+      "publisher_labels": {
+        "Benign/-": 2202,
+        "Malicious/C&C": 17,
+        "Malicious/C&C-FileDownload": 12,
+        "Malicious/Okiru": 960,
+        "Malicious/PartOfAHorizontalPortScan": 4320
+      },
+      "readme_sha256": "cc44f42a855e76d1836e6fb3bf3ddef8778333689a72b736378eda3b2eb05037",
+      "readme_url": "https://mcfp.felk.cvut.cz/publicDatasets/IoT-23-Dataset/IndividualScenarios/CTU-IoT-Malware-Capture-43-1/README.md",
+      "rows_before": 7511,
+      "rows_clean": 7511,
+      "rows_quarantined": 0,
+      "source_bytes_full": 9363261631,
+      "source_sha256_downloaded": "4c343abbee9e992d73ee04516045c53ed451b09ba70ebae7821aa6dc75e44f60",
+      "split": "validation",
+      "subject_address": "192.168.1.198",
+      "url": "https://mcfp.felk.cvut.cz/publicDatasets/IoT-23-Dataset/IndividualScenarios/CTU-IoT-Malware-Capture-43-1/labeled/conn.log.labeled"
+    },
+    "48-1": {
+      "classes": {
+        "Normal": 12,
+        "Other Attack": 28,
+        "Port Scan": 16703
+      },
+      "clean_log_sha256": "6fb76868569a3a9aa8fe1372ee1ec2e095bbcc9c5d81e98b09970eed7ddd572c",
+      "downloaded_bytes": 2621440,
+      "duplicate_time_tuple_groups": 0,
+      "duplicate_uid_groups": 0,
+      "id": "48-1",
+      "labels_sha256": "44fa0ec9dfddf373b04a29326f2d25b09888258518919609e8b3e264f3b1df10",
+      "missing_feature_counts": {
+        "service": 16732
+      },
+      "partial_tail_bytes": 132,
+      "prefix_bytes": 2621440,
+      "publisher_labels": {
+        "Benign/-": 12,
+        "Malicious/Attack": 17,
+        "Malicious/C&C-HeartBeat-FileDownload": 11,
+        "Malicious/PartOfAHorizontalPortScan": 16703
+      },
+      "readme_sha256": "fd8035f10bc57f4fe6114ade18eaae7de26b9385f1b9ed67ccedd1b3a51e7f83",
+      "readme_url": "https://mcfp.felk.cvut.cz/publicDatasets/IoT-23-Dataset/IndividualScenarios/CTU-IoT-Malware-Capture-48-1/README.md",
+      "rows_before": 16743,
+      "rows_clean": 16743,
+      "rows_quarantined": 0,
+      "source_bytes_full": 531738215,
+      "source_sha256_downloaded": "bfcfdee8f030f029586617a0c9ace5a5eaeb111782fe82c783aabf7c6418b24a",
+      "split": "test",
+      "subject_address": "192.168.1.200",
+      "url": "https://mcfp.felk.cvut.cz/publicDatasets/IoT-23-Dataset/IndividualScenarios/CTU-IoT-Malware-Capture-48-1/bro/conn.log.labeled"
+    },
+    "60-1": {
+      "classes": {
+        "C&C": 94,
+        "DoS/DDoS": 39567,
+        "Normal": 465
+      },
+      "clean_log_sha256": "f794b3a0d5802622b10ad70c4df532388c52ed95039efc0e30838e7ab30d9f43",
+      "downloaded_bytes": 5242880,
+      "duplicate_time_tuple_groups": 0,
+      "duplicate_uid_groups": 0,
+      "id": "60-1",
+      "labels_sha256": "48e3028c81d8d6bb7cedb4d04a6e1cdb1bd2fc0ad05477d4c70c481b1c0489fc",
+      "missing_feature_counts": {
+        "duration_s": 39559,
+        "orig_bytes": 39559,
+        "resp_bytes": 39559,
+        "service": 40124
+      },
+      "partial_tail_bytes": 64,
+      "prefix_bytes": 5242880,
+      "publisher_labels": {
+        "Benign/-": 465,
+        "Malicious/C&C-HeartBeat": 94,
+        "Malicious/DDoS": 39567
+      },
+      "readme_sha256": "6ab25ea8b2cc2d95b19c5b9f477d81c4a8e9ae0e04c3cf489d1e8461e3ce2fba",
+      "readme_url": "https://mcfp.felk.cvut.cz/publicDatasets/IoT-23-Dataset/IndividualScenarios/CTU-IoT-Malware-Capture-60-1/README.md",
+      "rows_before": 40126,
+      "rows_clean": 40126,
+      "rows_quarantined": 0,
+      "source_bytes_full": 467559811,
+      "source_sha256_downloaded": "41b228c9f71f33339319c57e93fc825bbc91d8370b1e891c63d88f002aedf891",
+      "split": "train",
+      "subject_address": "192.168.1.195",
+      "url": "https://mcfp.felk.cvut.cz/publicDatasets/IoT-23-Dataset/IndividualScenarios/CTU-IoT-Malware-Capture-60-1/bro/conn.log.labeled"
+    },
+    "7-1": {
+      "classes": {
+        "C&C": 30,
+        "Normal": 89,
+        "Other Attack": 18865
+      },
+      "clean_log_sha256": "7ab765d755cf82867808746e833aa12487fb524d6c76978b50767a37a1af7ad7",
+      "downloaded_bytes": 2621440,
+      "duplicate_time_tuple_groups": 0,
+      "duplicate_uid_groups": 0,
+      "id": "7-1",
+      "labels_sha256": "6e4e402036b839e16fca8fea6361dbedbc8f8860410debd7a5d1a271d9b6ca87",
+      "missing_feature_counts": {
+        "duration_s": 18852,
+        "orig_bytes": 18852,
+        "resp_bytes": 18852,
+        "service": 18976
+      },
+      "partial_tail_bytes": 107,
+      "prefix_bytes": 2621440,
+      "publisher_labels": {
+        "Benign/-": 89,
+        "Malicious/C&C-HeartBeat": 30,
+        "Malicious/Okiru": 18865
+      },
+      "readme_sha256": "58b07e98594bc61f7d639822fc0a58e5d7d9ec4dac568024cb206770db15c941",
+      "readme_url": "https://mcfp.felk.cvut.cz/publicDatasets/IoT-23-Dataset/IndividualScenarios/CTU-IoT-Malware-Capture-7-1/README.md",
+      "rows_before": 18984,
+      "rows_clean": 18984,
+      "rows_quarantined": 0,
+      "source_bytes_full": 1581263847,
+      "source_sha256_downloaded": "8ff99504bbf0d4fcd82e9cdd5fe8a493254053b6f3e4dad2231f6a83cd9020a9",
+      "split": "test",
+      "subject_address": "192.168.100.108",
+      "url": "https://mcfp.felk.cvut.cz/publicDatasets/IoT-23-Dataset/IndividualScenarios/CTU-IoT-Malware-Capture-7-1/bro/conn.log.labeled"
+    },
+    "8-1": {
+      "classes": {
+        "C&C": 8222,
+        "Normal": 2181
+      },
+      "clean_log_sha256": "58ad0a87ec7bdea7b3fcb803049e528885f2ee87f97eb88c628badc54118aa6c",
+      "downloaded_bytes": 1431000,
+      "duplicate_time_tuple_groups": 0,
+      "duplicate_uid_groups": 0,
+      "id": "8-1",
+      "labels_sha256": "6dbaf1ab57c3488f624dd8a9f01798975e83d5f04137e53267784db0b59c557b",
+      "missing_feature_counts": {
+        "duration_s": 6185,
+        "orig_bytes": 6185,
+        "resp_bytes": 6185,
+        "service": 10403
+      },
+      "partial_tail_bytes": 0,
+      "prefix_bytes": 2097152,
+      "publisher_labels": {
+        "Benign/-": 2181,
+        "Malicious/C&C": 8222
+      },
+      "readme_sha256": "1788755a075f580c3628e4698ba4dad699f91c058dede73bae3f480bb5cba840",
+      "readme_url": "https://mcfp.felk.cvut.cz/publicDatasets/IoT-23-Dataset/IndividualScenarios/CTU-IoT-Malware-Capture-8-1/README.md",
+      "rows_before": 10403,
+      "rows_clean": 10403,
+      "rows_quarantined": 0,
+      "source_bytes_full": 1431000,
+      "source_sha256_downloaded": "4877ca8f0f01902fbd18d28b7d06cb3d0be082355b7f2c8862c9deef1782eb8a",
+      "split": "train",
+      "subject_address": "192.168.100.113",
+      "url": "https://mcfp.felk.cvut.cz/publicDatasets/IoT-23-Dataset/IndividualScenarios/CTU-IoT-Malware-Capture-8-1/bro/conn.log.labeled"
+    },
+    "9-1": {
+      "classes": {
+        "Normal": 677,
+        "Port Scan": 12852
+      },
+      "clean_log_sha256": "7f2f58b85d928b7f98c978585886ca1f91e89f19a9f8f1e8b26b9074091bfd35",
+      "downloaded_bytes": 2097152,
+      "duplicate_time_tuple_groups": 0,
+      "duplicate_uid_groups": 0,
+      "id": "9-1",
+      "labels_sha256": "a1174cb98ca049997f04a5af589c98c8ade991fba99a2313f5e9a395869ad547",
+      "missing_feature_counts": {
+        "duration_s": 13107,
+        "orig_bytes": 13107,
+        "resp_bytes": 13107,
+        "service": 13415
+      },
+      "partial_tail_bytes": 62,
+      "prefix_bytes": 2097152,
+      "publisher_labels": {
+        "Benign/-": 677,
+        "Malicious/PartOfAHorizontalPortScan": 12852
+      },
+      "readme_sha256": "4faafd766fb8f0637df8b704ab9fd69ca4bb041d41158c83aee123b088b25fb4",
+      "readme_url": "https://mcfp.felk.cvut.cz/publicDatasets/IoT-23-Dataset/IndividualScenarios/CTU-IoT-Malware-Capture-9-1/README.md",
+      "rows_before": 13529,
+      "rows_clean": 13529,
+      "rows_quarantined": 0,
+      "source_bytes_full": 993459767,
+      "source_sha256_downloaded": "1e48eda3e305a224a4c8c74a19539bc5b62dc65a0527b6ec244ece5b1b12a9ff",
+      "split": "validation",
+      "subject_address": "192.168.100.111",
+      "url": "https://mcfp.felk.cvut.cz/publicDatasets/IoT-23-Dataset/IndividualScenarios/CTU-IoT-Malware-Capture-9-1/bro/conn.log.labeled"
+    }
+  },
+  "cross_split_duplicate_time_tuples": 0,
+  "cross_split_duplicate_uids": 0,
+  "cross_split_subject_addresses": 0,
+  "design_sha256": "e4c0ee8a329de9fd636b54791b585b86e612e7fc43662fa3f32d67df4b426a3f",
+  "doi": "10.5281/zenodo.4743746",
+  "license": "CC BY 4.0",
+  "max_min_supported_class_ratio": {
+    "test": 629.7666666666667,
+    "train": 22597.333333333332,
+    "validation": 477.0
+  },
+  "rows_before": 261804,
+  "rows_by_split": {
+    "test": 35727,
+    "train": 189036,
+    "validation": 37041
+  },
+  "rows_clean": 261804,
+  "shared_originator_addresses": {
+    "train/test": 2,
+    "train/validation": 1,
+    "validation/test": 1
+  },
+  "support": {
+    "test": {
+      "C&C": 30,
+      "Normal": 101,
+      "Other Attack": 18893,
+      "Port Scan": 16703
+    },
+    "train": {
+      "C&C": 15081,
+      "DoS/DDoS": 53961,
+      "Malicious File Download": 3,
+      "Normal": 67792,
+      "Other Attack": 1241,
+      "Port Scan": 50958
+    },
+    "validation": {
+      "C&C": 36,
+      "Normal": 2881,
+      "Other Attack": 16952,
+      "Port Scan": 17172
+    }
+  },
+  "taxonomy_version": "iot23-behavior-v1",
+  "version": "DA005-IoT23-V11.1"
+}
