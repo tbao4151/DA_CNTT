@@ -91,7 +91,8 @@ class Journal:
                    "origin": "public_corpus_research_domain_shift" if public else "pinned_lab_manifest",
                    "cidr": profile["cidr"],
                    **({key: model[key] for key in ("model_version", "model_maturity", "taxonomy_version",
-                                                    "selection_sha256")} if multiclass else {}),
+                                                    "selection_sha256", "architecture", "feature_count")
+                       if key in model} if multiclass else {}),
                    **({"model_maturity": model["model_maturity"]} if schema_ver == CAUSAL_FEATURE_SCHEMA_VERSION else {})}
         header = base64.b64decode(packet["header"], validate=True)
         raw = base64.b64decode(packet["data"], validate=True)

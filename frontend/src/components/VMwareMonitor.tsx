@@ -11,8 +11,10 @@ type Evidence = {
   event_start_to_observed_ms?: number;
   observed_to_issued_ms?: number;
   correlation_group?: string;
+  predicted_binary_class?: string;
   predicted_category?: string;
   conditional_category_score?: number | null;
+  unknown?: boolean;
 };
 type LatencySummary = {
   sample_count: number;
@@ -60,6 +62,7 @@ type Report = {
   model: null | {
     origin: string; threshold: number; model_sha256: string;
     feature_version?: number; model_maturity?: string; model_version?: string;
+    architecture?: string; feature_count?: number; selection_sha256?: string;
   };
 };
 
@@ -325,7 +328,10 @@ export function VMwareMonitor() {
         </p>
       )}
       {report.generation_changes_possible_loss > 0 && <p className="text-amber-300">Đã đổi hoặc cắt log {report.generation_changes_possible_loss} lần. Cần kiểm tra mất bản ghi.</p>}
-      {report.model && <p className="break-all">Model nghiên cứu {report.model.model_version ?? (report.model.feature_version === 2 ? "(v2 Experimental Causal Window)" : "(v1 Fallback)")} · Ngưỡng {report.model.threshold} · SHA-256 {report.model.model_sha256}
+      {report.model && <p className="break-all">Model nghiên cứu {report.model.model_version ?? (report.model.feature_version === 2 ? "(v2 Experimental Causal Window)" : "(v1 Fallback)")}
+        {report.model.architecture && ` · Kiến trúc ${report.model.architecture}`}
+        {typeof report.model.feature_count === "number" && ` · ${report.model.feature_count} đặc trưng`}
+        {" · Ngưỡng "}{report.model.threshold}{" · SHA-256 "}{report.model.model_sha256}
         {report.model.origin === "public_corpus_research_domain_shift" && " · IoT-23 có phân bố khác VMware (chỉ dùng nghiên cứu)."}</p>}
       <form className="flex flex-wrap items-center gap-2" onSubmit={e => { e.preventDefault(); setSearch(uid.trim()); }}>
         <label>UID <input value={uid} maxLength={256} onChange={e => setUid(e.target.value)} className="rounded bg-slate-950 px-2 py-1"/></label>
@@ -367,6 +373,16 @@ export function VMwareMonitor() {
             <span className={`rounded px-1.5 py-0.5 text-[11px] font-semibold ${r.candidate ? "bg-amber-900/60 text-amber-200" : "bg-slate-800 text-slate-300"}`}>
               {r.candidate ? "Ứng viên" : "Dưới ngưỡng"}
             </span>
+            {r.predicted_binary_class && (
+              <span className={`rounded border px-1.5 py-0.5 font-mono text-[11px] ${r.predicted_binary_class === "Suspicious" ? "border-amber-700/70 bg-amber-950/50 text-amber-200" : "border-emerald-800/70 bg-emerald-950/40 text-emerald-200"}`}>
+                {r.predicted_binary_class}
+              </span>
+            )}
+            {r.unknown && (
+              <span className="rounded border border-fuchsia-700/70 bg-fuchsia-950/40 px-1.5 py-0.5 font-mono text-[11px] text-fuchsia-200">
+                Unknown/Unclassified
+              </span>
+            )}
             <p className="break-all">
               {r.uid} · {r.event_start} · Điểm {r.score.toFixed(4)} · Suy luận {infMs.toFixed(3)} ms
               {r.observed_to_issued_ms !== undefined && ` · Xử lý/cảnh báo ${r.observed_to_issued_ms.toFixed(1)} ms`}
@@ -380,7 +396,7 @@ export function VMwareMonitor() {
             SHA-256 chứng cứ {r.sha256}
             {r.correlation_group ? ` · Nhóm tương quan ${r.correlation_group.slice(0, 8)}` : ""}
           </p>
-          {r.candidate && (r.verdict ? <span className="text-xs text-emerald-300">Đã ghi triage · {r.verdict}</span> :
+          {r.candidate && (r.verdict ? <span className="text-xs text-emerald-300">Đã ghi triage thủ công · {r.verdict}</span> :
             <button className={button} disabled={busy} onClick={() => void action(path + "/candidates/" + r.id + "/review")}>Ghi triage Unclassified</button>)}
         </div>;
       })}

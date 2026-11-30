@@ -27,6 +27,12 @@ param(
 
     [switch]$AllowExperimentalV2Model,
 
+    [switch]$AllowExperimentalV11Model,
+
+    [string]$V11LockSha256 = "",
+
+    [string]$V11Arch = "",
+
     [switch]$ConfirmHostOnly,
 
     [switch]$CheckOnly
@@ -39,6 +45,18 @@ $FrontendDir = Join-Path $RepoRoot "frontend"
 
 if (-not $ConfirmHostOnly) {
     throw "Operator must pass -ConfirmHostOnly after verifying VMware Host-only networking."
+}
+if ($AllowExperimentalV11Model -and ($AllowExperimentalV2Model -or -not $PublicCorpusManifest)) {
+    throw "-AllowExperimentalV11Model requires -PublicCorpusManifest and cannot be combined with -AllowExperimentalV2Model."
+}
+if (($V11LockSha256 -or $V11Arch) -and -not $AllowExperimentalV11Model) {
+    throw "-V11LockSha256 and -V11Arch require -AllowExperimentalV11Model."
+}
+if ($V11LockSha256 -and ($V11LockSha256 -notmatch "^[a-f0-9]{64}$")) {
+    throw "-V11LockSha256 must be a 64-char lowercase SHA-256 hex digest."
+}
+if ($V11Arch -and ($V11Arch -notin @("direct", "two_stage"))) {
+    throw "-V11Arch must be 'direct' or 'two_stage'."
 }
 if (-not (Test-Path -LiteralPath $PythonExe)) {
     throw "Missing virtualenv Python at $PythonExe"
@@ -86,6 +104,15 @@ if ($PublicCorpusManifest) {
 }
 if ($AllowExperimentalV2Model) {
     $backendArgs += "--allow-experimental-v2-model"
+}
+if ($AllowExperimentalV11Model) {
+    $backendArgs += "--allow-experimental-v11-model"
+}
+if ($V11LockSha256) {
+    $backendArgs += @("--v11-lock-sha256", $V11LockSha256)
+}
+if ($V11Arch) {
+    $backendArgs += @("--v11-arch", $V11Arch)
 }
 
 Write-Host "Loopback ports 8000 and 3000 are free."

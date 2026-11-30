@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { AppShell } from "@/components/AppShell";
 import { VMwareTriage } from "@/components/VMwareTriage";
@@ -154,6 +155,13 @@ export default function VMwareSessionPage() {
           <div><strong className="text-slate-100">Snapshot Mode (bên dưới):</strong> Xuất snapshot conn.log sau phiên kiểm tra.</div>
           <div><strong className="text-emerald-300">Live Continuous Mode:</strong> Đọc tăng dần conn.log trực tiếp, không nạp nhãn Red Team.</div>
         </div>
+        <p className="mt-2 border-t border-slate-800/80 pt-2 text-[11px] text-slate-400">
+          Luồng nghiên cứu đầy đủ:{" "}
+          <Link href="/red-team-lab" className="text-slate-200 underline hover:text-white">Red Team Policy (/red-team-lab · EXECUTION OFF)</Link>
+          {" → "}
+          <Link href="/automated-lab" className="text-slate-200 underline hover:text-white">Mixed Replay (/automated-lab)</Link>
+          {" → Live Zeek → Blue Team AI → Multiclass Classification → SOC Triage & Export (V10 v1 mặc định; V2/V11 opt-in)."}
+        </p>
       </section>
       <VMwareMonitor />
       <section className={card}>

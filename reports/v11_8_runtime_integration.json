@@ -1,0 +1,59 @@
+{
+  "corpus_manifest_sha256": "90e931f6cd9936380ce79c4b078ca1dc51c995ff20ded45ca6333f26832bb2ea",
+  "lock_sha256": "16dd9c3ba27cbda47d4e5f29b66cd110e3a15a6b767d1317c7ffab920391b462",
+  "mode": "local_fastapi_runtime_real_artifacts",
+  "models": {
+    "direct": {
+      "architecture": "direct",
+      "candidates": 5,
+      "duplicates": 0,
+      "feature_count": 9,
+      "journal_reload_match": true,
+      "max_batch_online_difference": 0.0,
+      "median_inference_ms": 11.6914,
+      "model_sha256": "43e2e867b5c624983dc204ca4d201e3e6d15d23b70974c3c3b3cbfbc4bd20373",
+      "model_version": "DA005-V11.7",
+      "predicted_categories": {
+        "C&C": 3,
+        "Normal": 9,
+        "Port Scan": 2
+      },
+      "reviewed_total": 1,
+      "scored": 14,
+      "selection_sha256": "16dd9c3ba27cbda47d4e5f29b66cd110e3a15a6b767d1317c7ffab920391b462",
+      "stop_status": "stopped",
+      "unique_correlation_groups": 1,
+      "unknown_count": 0,
+      "vmware_benign_slice_candidates": 0
+    },
+    "two_stage": {
+      "architecture": "two_stage",
+      "candidates": 4,
+      "duplicates": 0,
+      "feature_count": 15,
+      "journal_reload_match": true,
+      "max_batch_online_difference": 0.0,
+      "median_inference_ms": 13.0401,
+      "model_sha256": "1b7e7e7ddbf786abcfe3592c6cdd48a804f98cbeae5387dd76c13ebf5586f12d",
+      "model_version": "DA005-V11.7",
+      "predicted_categories": {
+        "C&C": 2,
+        "Normal": 10,
+        "Port Scan": 2
+      },
+      "reviewed_total": 1,
+      "scored": 14,
+      "selection_sha256": "16dd9c3ba27cbda47d4e5f29b66cd110e3a15a6b767d1317c7ffab920391b462",
+      "stop_status": "stopped",
+      "unique_correlation_groups": 1,
+      "unknown_count": 0,
+      "vmware_benign_slice_candidates": 0
+    }
+  },
+  "stream_composition": {
+    "honeypot_5_1": 6,
+    "malware_39_1": 4,
+    "total": 14,
+    "vmware_benign_heldout_03": 4
+  }
+}

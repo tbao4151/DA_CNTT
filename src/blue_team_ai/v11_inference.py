@@ -146,7 +146,7 @@ def registered_scorer(model_path, model_pin, *, lock_path=None, lock_sha256=None
                 "selected_threshold": policy["threshold"], "feature_schema_version": 1,
                 "model_maturity": lock["maturity"], "taxonomy_version": lock["taxonomy_version"],
                 "selection_sha256": chosen_sha, "artifact_sha256": model_pin,
-                "architecture": chosen_arch}
+                "architecture": chosen_arch, "feature_count": len(policy["features"])}
     return V11Scorer(models, policy, classes, metadata)
 
 
