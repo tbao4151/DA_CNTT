@@ -67,7 +67,7 @@ Tài liệu chuẩn hóa quy trình kiểm tra môi trường, khởi chạy th�
   ```
   Khởi động Frontend ở Terminal 2:
   ```powershell
-  Set-Location E:\DA_CNTT\frontend
+  Set-Location frontend
   npm.cmd run start -- --hostname 127.0.0.1 --port 3000
   ```
 - Truy cập bảng điều khiển tại `http://127.0.0.1:3000/vmware-session`.
@@ -123,6 +123,10 @@ Khi G6 chưa đủ nhãn, trình chiếu [kết quả capture giữ kín và gi�
 
 ## Minh chứng corpus V11 ngoại tuyến
 
-Trong môi trường Python của dự án, chạy `python scripts/prepare_iot23_v11.py --output E:/DA005_Private/v11-iot23 --verify reports/v11_iot23_manifest.json`. Lần đầu cần kết nối tới CTU, các lần kế tiếp có thể tái tạo từ cache. Đối chiếu digest in ra với [báo cáo V11](DA005_V11_RESEARCH.md) và chứng cứ trong handoff. Demo VMware V10 dùng launcher ở mục 2.
+Trong môi trường Python của dự án, chạy `python scripts/prepare_iot23_v11.py --output <thu-muc-corpus-ngoai-Git> --verify reports/v11_iot23_manifest.json`. Lần đầu cần kết nối tới CTU, các lần kế tiếp có thể tái tạo từ cache. Đối chiếu digest in ra với [báo cáo V11](DA005_V11_RESEARCH.md) và chứng cứ trong handoff. Demo VMware V10 dùng launcher ở mục 2.
 
 Để tái lập benchmark V11, dùng `python -m pip install -r requirements-v11-research.txt`. Chạy `python scripts/benchmark_iot23_v11.py select --corpus <corpus> --artifacts <thu-muc-moi>`. Ghi riêng SHA-256 lock in ra trước khi chấm TEST. Chạy `python scripts/benchmark_iot23_v11.py evaluate --corpus <corpus> --artifacts <thu-muc-model> --lock-sha256 <sha-lock> --v1 <v1.json> --v2 <v2.json> --report <json-moi> --evidence-dir <thu-muc-moi-ngoai-Git>`. Để tái lập đúng artifact lần này, dùng `selection-01` và pin trong handoff. Một lượt fit mới có thể có SHA archive khác. [So sánh và giới hạn](DA005_V11_RESEARCH.md)
+
+## Trình diễn từ ZIP cuối kỳ
+
+Giải nén, kiểm SHA-256 rồi chạy hai terminal theo `readme.txt`. Đối với Mixed AI, đặt `DA005_PRIVATE_ROOT` trên backend tới kho đã duyệt. Khi thiếu artifact, dùng V10 Synthetic Replay trong cùng trang. Đối với G6, dành hai phiên nghiệm thu riêng cho đối chứng và hoạt động an ninh do người được phép kiểm soát. [Chỉ dẫn bàn giao](DA005_FINAL_SUBMISSION.md)

@@ -245,6 +245,8 @@ Thứ tự ưu tiên tiếp theo là hoàn thiện kiểm thử hồi quy, cải
 | V11-4 | Kiểm thử mô phỏng vô hại có kiểm soát và lưu lượng nền xen kẽ, ưu tiên fixture nếu chưa xác nhận scope; đánh giá offline riêng và ghi rõ giới hạn. |
 | V11-5 | Đồng bộ tài liệu, demo, kết quả tổng hợp và checkpoint GitHub; chỉ cập nhật hồ sơ G6 khi đủ evidence độc lập. |
 
+Hồ sơ cuối kỳ theo mẫu Dự án CNTT gồm báo cáo năm chương, bộ slide thuyết trình, poster và mã nguồn có hướng dẫn chạy. Bằng chứng nghiệm thu và các xác nhận hành chính được lưu theo mục đích sử dụng. [Danh mục bàn giao](DA005_FINAL_SUBMISSION.md)
+
 ### Mốc hoàn thiện trước khi nộp
 
 | Thời điểm | Công việc và đầu ra |

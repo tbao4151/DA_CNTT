@@ -76,3 +76,7 @@ Khi bổ sung G6, báo riêng mỗi phiên calibration và acceptance. Cho từn
 ## Phụ lục mở rộng V11
 
 Nghiên cứu tiếp nối dùng 12 capture CTU với 189.036 flow TRAIN và hai capture TEST mới. Bảng phân bố, mapping nhãn và thiết kế so sánh đã khóa được trình bày trong [báo cáo V11](DA005_V11_RESEARCH.md).
+
+## Báo cáo cuối kỳ V12
+
+Bản năm chương đối chiếu theo checkpoint V12, giữ riêng kết quả IoT-23 thăm dò, benchmark UNSW, replay và giám sát lành tính. Trong lần kiểm tra v1 trước bàn giao, sensor Zeek ghi một flow và journal ghi một ứng viên. Bộ nhãn acceptance độc lập còn thiếu. Các chỉ số Attack Recall live và event-to-alert latency chưa xác định. [Hồ sơ cuối kỳ](DA005_FINAL_SUBMISSION.md) · [Kiểm chứng](../reports/final_submission_verification.json)

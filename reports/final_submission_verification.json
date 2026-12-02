@@ -1,0 +1,131 @@
+{
+  "date_local": "2026-12-03",
+  "plan": "1.4",
+  "research_base": "7ae0b724f9705a348d21857a3ce9f3a3b598fae5",
+  "unsw_offline_api": {
+    "rows": 100,
+    "predictions_available": true
+  },
+  "browser_routes": {
+    "/": 200,
+    "/automated-lab": 200,
+    "/cyber-lab": 200,
+    "/new-log-review": 200,
+    "/red-team-lab": 200,
+    "/vmware-progress": 200,
+    "/vmware-session": 200
+  },
+  "browser_page_errors": 0,
+  "mixed_replays": [
+    {
+      "model_id": "v11_7_direct",
+      "dataset_id": "vmware_benign_plus_public_attack_v11_8",
+      "strategy": "ucb1",
+      "rounds": 6,
+      "total_flows": 18,
+      "candidate_count": 2,
+      "reviewed_total": 1,
+      "journal_integrity": "PASS",
+      "max_batch_online_difference": 0,
+      "post_hoc_evaluation": {
+        "benign_support": 16,
+        "benign_fp": 0,
+        "benign_fpr": 0,
+        "attack_support": 2,
+        "attack_tp": 2,
+        "attack_recall": 1,
+        "macro_f1_present_classes": 1,
+        "weighted_f1": 1
+      },
+      "export_sha256": "b2587e49651c5bc67bf91e12bdab25dc9ff30bbe906d877f38167b0742d01403",
+      "median_inference_ms": 5.7879
+    },
+    {
+      "model_id": "v11_7_two_stage",
+      "dataset_id": "public_iot23_mixed_v11_8",
+      "strategy": "random",
+      "rounds": 4,
+      "total_flows": 12,
+      "candidate_count": 2,
+      "reviewed_total": 0,
+      "journal_integrity": "PASS",
+      "max_batch_online_difference": 0,
+      "post_hoc_evaluation": {
+        "benign_support": 10,
+        "benign_fp": 0,
+        "benign_fpr": 0,
+        "attack_support": 2,
+        "attack_tp": 2,
+        "attack_recall": 1,
+        "macro_f1_present_classes": 1,
+        "weighted_f1": 1
+      },
+      "export_sha256": "ee9e21d0f0c7427b5c0ce5e1fcd874d281e85f5c39c948511e18176a8c70f4e9",
+      "median_inference_ms": 9.2686
+    }
+  ],
+  "v10_synthetic_replay": "PASS",
+  "live_technical_smoke": {
+    "sensor": "Zeek 8.0.11",
+    "preflight": "PASS",
+    "model": "v1",
+    "threshold": 0.4,
+    "scored": 1,
+    "candidates": 1,
+    "duplicates": 0,
+    "stopped": true,
+    "reload": "PASS",
+    "export_matches_journal": "PASS",
+    "sqlite_integrity_check": "ok",
+    "export_sha256": "9c216ed87f8c9098fc3fea52e9239754eab963d732dbd93361d9c4766e0010ff",
+    "median_inference_ms": 0.0939,
+    "independent_ground_truth": false
+  },
+  "g6_inventory": {
+    "operator_protocols": [
+      {
+        "purpose": "calibration",
+        "experiment_type": "benign_control",
+        "status": "stopped",
+        "scored": 5,
+        "candidates": 0,
+        "sealed_events": 1,
+        "events_linked_to_uid": 0,
+        "clock_skew_ms": 220.661
+      },
+      {
+        "purpose": "calibration",
+        "experiment_type": "benign_control",
+        "status": "stopped",
+        "scored": 4,
+        "candidates": 4,
+        "sealed_events": 2,
+        "events_linked_to_uid": 2,
+        "clock_skew_ms": 207.1
+      }
+    ],
+    "source_event_and_protocol_hashes": "PASS",
+    "original_blinded_forms_all_null": true,
+    "transferred_ai_assisted_a": {
+      "normal": 2,
+      "attack": 0,
+      "null": 7
+    },
+    "b_draft": {
+      "null": 9
+    },
+    "verified_acceptance_sessions": 0,
+    "independently_reviewed_pairs": 0,
+    "live_attack_recall": null,
+    "event_to_alert_latency_ms": null,
+    "status": "PENDING_STUDENT_EVIDENCE"
+  },
+  "targeted_pytest": {
+    "passed": 3,
+    "warnings": 4,
+    "files": [
+      "tests/test_v12_mixed_ai_sessions.py",
+      "tests/test_g6_experiment_toolkit.py"
+    ]
+  }
+}

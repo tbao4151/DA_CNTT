@@ -1,24 +1,14 @@
-DA005 — SENTINEL LAB | BẢN BÀN GIAO V12 GỬI GVHD
-30/11/2026 · Master Plan v1.4 · Hạn nộp chính thức 04/12/2026
+DA005 — SENTINEL LAB | HỒ SƠ CUỐI KỲ 2026
+Master Plan v1.4 · Sản phẩm V12 · Hạn theo kế hoạch của Khoa 04/12/2026
 
 1. Mở hồ sơ
-
-   Giải nén ZIP vào một thư mục mới có đường dẫn ngắn, ví dụ C:\DA005_V12.
-   Mở Bao-cao/DA005_Tom_tat_V12_GVHD.pdf để xem tóm tắt V11–V12, số liệu và hai hình trong 2 trang.
-   Báo cáo Word đầy đủ là Bao-cao/DA005_Bao_cao_V12_GVHD.docx (giữ nguyên Chương 1–5 & Phụ lục A–C bản V10, bổ sung Phụ lục D cho V11–V12).
-   Dàn ý 12 slide bảo vệ và bố cục Poster A0 tại Bao-cao/DA005_SLIDE_AND_POSTER_OUTLINE_V12.md.
-
-   readme.txt              Danh mục, cách cài đặt và các bước kiểm tra V12.
-   VERSION.txt             Nhánh và SHA của sản phẩm V12, SHA của Word/PDF/Outline.
-   SHA256SUMS.txt          SHA-256 của từng tệp trong gói, trừ chính danh sách.
-   Bao-cao/                Word V12, tóm tắt PDF 2 trang V12, dàn ý Slide & Poster A0.
-   San-pham/               Mã nguồn từ Git, cấu hình mẫu, tài liệu, tests.
-   San-pham/reports/       Số liệu công khai và kết quả tổng hợp đã lọc.
-   San-pham/docs/figures/  Ảnh Chrome V12 đã lọc dữ liệu nhạy cảm (v12-mixed-ai-demo.png, v12-vmware-session.png).
-
-   Nếu đang đọc từ GitHub, gốc repository tương ứng với San-pham/.
-   Nhánh tích hợp: codex/da005-integrated-20261129 (SHA cụ thể xem tại VERSION.txt).
-   Gói V10 trước đó (DA005_V10_GVHD.zip) vẫn được bảo toàn nguyên vẹn.
+   Bao-cao/DA005_BAO_CAO_CUOI_KY_2026.pdf là báo cáo đầy đủ; bản Word cùng tên.
+   Bao-ve/DA005_BAO_VE_2026.pptx gồm 13 slide và ghi chú trình bày.
+   Bao-ve/DA005_POSTER_2026.pptx dùng kích thước gốc của mẫu Khoa. Mỗi tệp có một PDF dự phòng.
+   San-pham/ chứa source, tài liệu, số liệu JSON và các công cụ đánh giá.
+   Hanh-chinh/HUONG_DAN_NOP.txt ghi cách bổ sung scan, xác nhận của GVHD và nộp.
+   VERSION.txt định danh commit mã nguồn và tình trạng đính kèm bản scan kế hoạch.
+   Khi đọc hướng dẫn từ Git hoặc San-pham, bắt đầu lệnh ngay tại gốc mã nguồn.
 
 2. Chạy demo dự phòng trên Windows không cần VMware (và kích hoạt Mixed AI V12 khi có artifact)
 
@@ -71,7 +61,7 @@ DA005 — SENTINEL LAB | BẢN BÀN GIAO V12 GỬI GVHD
 4. Tài liệu nghiên cứu, số liệu V11–V12 và G6
 
    docs/DA005_MASTER_PLAN.md                Kế hoạch tổng thể v1.4 và cổng nghiệm thu G0–G7.
-   docs/DA005_SLIDE_AND_POSTER_OUTLINE_V12.md Dàn ý 12 Slide bảo vệ & bố cục Poster A0 V12.
+   docs/DA005_SLIDE_AND_POSTER_OUTLINE_V12.md Dàn ý ban đầu và kích thước poster xác minh theo mẫu Khoa.
    docs/DA005_V11_6_MODEL_IMPROVEMENT.md    Mở rộng corpus 395.773 flow & cải thiện đa lớp.
    docs/DA005_V11_7_DOMAIN_ADAPTATION.md    Đính chính provenance V11-7a & thích ứng miền 0/28 FP.
    docs/DA005_V11_8_FINAL_INTEGRATION.md    Runtime V11-7, Chrome live benign 0/2, 4 luồng & DoS 17-1.
@@ -82,16 +72,17 @@ DA005 — SENTINEL LAB | BẢN BÀN GIAO V12 GỬI GVHD
    reports/v11_8_dos_root_cause_analysis.json Phân tích gốc rễ DoS/DDoS 17-1 (7.040/7.040 nhị phân).
    reports/v12_web_mixed_demo_verification.json Chứng cứ Chrome E2E 7 tuyến & Dual-AI V12.
 
-   G6 = PENDING_STUDENT_EVIDENCE. Tất cả kết quả VMware hiện tại mới chứng minh tỷ lệ cảnh báo giả
-   0/28 (lưu trữ) và 0/2 (live) trên lưu lượng bình thường; đo Attack Recall tấn công thật trên VMware
+   G6 = PENDING_STUDENT_EVIDENCE. V11-7 ghi 0/28 ứng viên trên nhóm lưu trữ và 0/2 mỗi mô hình
+   trên hai phiên live lành tính. Lần kiểm tra v1 cuối kỳ ghi 1/1 ứng viên chưa phân xử. Đo Attack Recall live
    cần người có thẩm quyền vận hành phiên acceptance, đồng hồ UTC độc lập và 2 người gán nhãn mù.
 
-5. Phạm vi gói và kiểm tra tính toàn vẹn SHA-256
+5. Dữ liệu và kiểm tra toàn vẹn
 
-   Gói gồm mã nguồn Git tại checkpoint V12-3, báo cáo Word V12, tóm tắt PDF 2 trang V12,
-   dàn ý slide/poster, hình đã lọc, VERSION.txt và SHA256SUMS.txt. Dữ liệu VMware riêng, khóa SSH,
-   model .skops/.json cục bộ, SQLite và ba tệp corpus gốc quá khổ (2 CSV UNSW-NB15 và 1 binetflow CTU-13)
-   không đưa vào ZIP để giữ gói gọn và an toàn.
+   Dataset Mode cần CSV chuẩn. Từ San-pham có thể dùng python scripts/download_unsw_nb15.py
+   để tải file có kiểm tra SHA-256. Suy luận UNSW cần artifact cục bộ tin cậy.
+   Mixed AI V12 cần kho riêng qua DA005_PRIVATE_ROOT và có thể đặt DA005_V11_7_ARTIFACTS_DIR,
+   DA005_V11_6_CORPUS_DIR đến các thư mục tuyệt đối ngoài mã nguồn. V10 Synthetic Replay dùng được trên máy sạch.
+   Tệp Khong-dua-vao-goi/DANH_MUC_LOAI_TRU.txt ghi các loại dữ liệu, artifact và cấu hình giữ ngoài ZIP.
 
    Sau giải nén, chạy tại thư mục chứa VERSION.txt để kiểm từng tệp:
      $ErrorActionPreference = 'Stop'

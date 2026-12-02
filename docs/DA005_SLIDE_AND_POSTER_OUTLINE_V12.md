@@ -1,4 +1,4 @@
-# DA005 · Dàn ý Slide Bảo vệ & Bố cục Poster A0 (Phiên bản V12)
+# DA005 · Dàn ý Slide Bảo vệ & Bố cục Poster (Phiên bản V12)
 
 **Đề tài:** Ứng dụng AI trong phân tích nhật ký hệ thống và phát hiện tấn công  
 **Sản phẩm:** SENTINEL LAB — AI-Powered Mini-SIEM & SOC Cybersecurity Platform  
@@ -27,7 +27,9 @@
 
 ---
 
-## Phần B — Bố cục Poster khoa học A0 dọc (`841 × 1189 mm`, 3 cột)
+Bản cuối dùng đúng mẫu PowerPoint của Khoa, 593,725 × 841,022 mm, và bộ trình chiếu 13 trang. Dưới đây là phương án phác thảo ban đầu.
+
+## Phần B — Phác thảo poster ban đầu (`841 × 1189 mm`, 3 cột)
 
 ```text
 +---------------------------------------------------------------------------------------------+

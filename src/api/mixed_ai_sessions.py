@@ -38,7 +38,7 @@ from red_team_ai.scenario_policy import SCENARIOS, choose_scenario
 MAX_SESSIONS = 8
 V11_6_MANIFEST_SHA256 = "90e931f6cd9936380ce79c4b078ca1dc51c995ff20ded45ca6333f26832bb2ea"
 ROOT = Path(__file__).resolve().parents[2]
-_DEFAULT_PRIVATE_ROOT = Path("E:/DA005_Private")
+_DEFAULT_PRIVATE_ROOT = ROOT.parent / "DA005_Private"
 
 REGISTERED_MODELS: dict[str, dict[str, Any]] = {
     "v11_7_direct": {
@@ -221,11 +221,11 @@ def _default_runtime_provider(model_id: str, dataset_id: str) -> dict[str, Any]:
 
     lock = json.loads(v11.checked(v11.V11_7_LOCK, v11.V11_7_LOCK_SHA256))
     arch = REGISTERED_MODELS[model_id]["arch"]
-    art_dir = _safe_private_dir("DA005_V11_7_ARTIFACTS_DIR", _DEFAULT_PRIVATE_ROOT / "v11-7-iot23" / "selection-01")
+    priv_root = _safe_private_dir("DA005_PRIVATE_ROOT", _DEFAULT_PRIVATE_ROOT)
+    art_dir = _safe_private_dir("DA005_V11_7_ARTIFACTS_DIR", priv_root / "v11-7-iot23" / "selection-01")
     model_path = art_dir / f"{arch}.skops"
     pin = lock["representatives"][arch]["artifact_sha256"]
 
-    priv_root = _safe_private_dir("DA005_PRIVATE_ROOT", _DEFAULT_PRIVATE_ROOT)
     corpus_dir = _safe_private_dir("DA005_V11_6_CORPUS_DIR", priv_root / "v11-6-iot23" / V11_6_MANIFEST_SHA256)
     manifest_path = corpus_dir / "manifest.json"
     manifest = json.loads(v11.checked(manifest_path, V11_6_MANIFEST_SHA256))
@@ -311,7 +311,8 @@ def _default_catalog_probe() -> dict[str, Any]:
         if lock_ok and lock is not None:
             art_sha = lock["representatives"][arch]["artifact_sha256"]
             try:
-                art_dir = _safe_private_dir("DA005_V11_7_ARTIFACTS_DIR", _DEFAULT_PRIVATE_ROOT / "v11-7-iot23" / "selection-01")
+                priv_root = _safe_private_dir("DA005_PRIVATE_ROOT", _DEFAULT_PRIVATE_ROOT)
+                art_dir = _safe_private_dir("DA005_V11_7_ARTIFACTS_DIR", priv_root / "v11-7-iot23" / "selection-01")
                 path = art_dir / f"{arch}.skops"
                 if not path.is_file():
                     reason = f"Chưa tìm thấy artifact {arch}.skops ngoài Git."
