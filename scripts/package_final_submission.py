@@ -26,6 +26,8 @@ PRODUCT_ROOTS = (
     "readme.txt", "start_backend.ps1", "start_frontend.ps1", "docs/figures",
     "data/raw/unsw_nb15/metadata.json", "data/raw/ctu13_scenario_07/metadata.json",
     ":(glob)docs/DA005*.md",
+    "tests/test_upload.py", "tests/test_zeek_features.py", "tests/test_red_team_scenario_policy.py",
+    "tests/test_iot23_v11_7.py", "tests/test_v11_monitor.py", "tests/test_v12_mixed_ai_sessions.py",
 )
 # Historical packaging or workstation-only analysis utilities outside the product entry points.
 OMIT = {
@@ -80,8 +82,8 @@ def build(materials: Path, output: Path, revision: str, signed_plan: Path | None
         files[SIGNED_PLAN] = data
     files["readme.txt"] = files["San-pham/readme.txt"]
     files["San-pham/README.md"] = files["San-pham/docs/DA005_FINAL_SUBMISSION.md"]
-    version = (f"DA005 Sentinel Lab V12 | Master Plan v1.4\nSource commit: {revision}\n"
-               f"Research checkpoint: 7ae0b724f9705a348d21857a3ce9f3a3b598fae5\n"
+    version = (f"DA005 Sentinel Lab V12 RC | Master Plan v1.4\nSource commit: {revision}\n"
+               f"Previous release checkpoint: deefe0ebf7f4da99c422c549df814c68f6a5da54\n"
                f"Signed plan PDF included: {'yes' if signed_plan else 'no'}\n"
                "G6: PENDING_STUDENT_EVIDENCE\n")
     files["VERSION.txt"] = version.encode()

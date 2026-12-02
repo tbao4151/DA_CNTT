@@ -4,7 +4,7 @@ Tài liệu đối chiếu trung thực hiện trạng baseline V10 và các m�
 
 ---
 
-**V11-0 — đề xuất mở rộng:** corpus >100.000 flow TRAIN, multiclass và mô phỏng vô hại là mục tiêu mới chưa triển khai/kiểm chứng. Các trạng thái dưới đây chỉ phản ánh bằng chứng V10; không suy rộng PASS sang V11. G6 vẫn `PENDING_STUDENT_EVIDENCE`.
+**Đối chiếu ngày 03/12/2026.** V11-6 đã lập manifest 395.773 flow, V11-7 đã khóa các mô hình và V12 đã tích hợp replay đa lớp. Ứng viên bỏ cổng trượt tiêu chí trung bình theo capture. G0/G1/G2/G7 PARTIAL, G3/G4/G5 PASS trong phạm vi kỹ thuật đã kiểm tra, G6 PENDING_STUDENT_EVIDENCE. Bảng V10 bên dưới giữ kết quả lịch sử. [Phép thử theo capture](../reports/v11_rc_subtype_benchmark.json)
 
 ## 1. Bảng tổng hợp cổng nghiệm thu G0–G7 (baseline V10, Master Plan v1.2)
 

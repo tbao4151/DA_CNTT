@@ -14,7 +14,7 @@ Master Plan v1.4 · Sản phẩm V12 · Hạn theo kế hoạch của Khoa 04/12
 
    Cần Python 3.12 (CI dùng 3.12.9), Node.js và npm (CI frontend dùng Node 20),
    PowerShell và trình duyệt. API dùng FastAPI/Uvicorn, pandas, scikit-learn và SQLite.
-   Frontend dùng Next.js 14.2.28, React 18 và TypeScript. Chọn NumPy 2.5.4 đã kiểm chứng
+   Frontend RC dùng Next.js 15.5.29, React 18 và TypeScript. Chọn NumPy 2.5.4 đã kiểm chứng
    (Windows Application Control trên máy demo chặn DLL của NumPy 2.5.5 dù pip check đạt).
 
    Từ thư mục đã giải nén:
@@ -70,6 +70,7 @@ Master Plan v1.4 · Sản phẩm V12 · Hạn theo kế hoạch của Khoa 04/12
    docs/DA005_DEMO_RUNBOOK.md               Hướng dẫn trình diễn `/vmware-session` & `/automated-lab`.
    reports/v11_7_heldout_evaluation.json    So sánh Binary vs Multiclass Macro F1 & VMware 0/28 FP.
    reports/v11_8_dos_root_cause_analysis.json Phân tích gốc rễ DoS/DDoS 17-1 (7.040/7.040 nhị phân).
+   reports/v11_rc_subtype_benchmark.json    Ablation trên 65.203 flow validation; ứng viên chưa được chọn.
    reports/v12_web_mixed_demo_verification.json Chứng cứ Chrome E2E 7 tuyến & Dual-AI V12.
 
    G6 = PENDING_STUDENT_EVIDENCE. V11-7 ghi 0/28 ứng viên trên nhóm lưu trữ và 0/2 mỗi mô hình
@@ -83,6 +84,10 @@ Master Plan v1.4 · Sản phẩm V12 · Hạn theo kế hoạch của Khoa 04/12
    Mixed AI V12 cần kho riêng qua DA005_PRIVATE_ROOT và có thể đặt DA005_V11_7_ARTIFACTS_DIR,
    DA005_V11_6_CORPUS_DIR đến các thư mục tuyệt đối ngoài mã nguồn. V10 Synthetic Replay dùng được trên máy sạch.
    Tệp Khong-dua-vao-goi/DANH_MUC_LOAI_TRU.txt ghi các loại dữ liệu, artifact và cấu hình giữ ngoài ZIP.
+
+   Gói RC kèm sáu mô-đun kiểm thử công khai. Từ San-pham, dùng
+     .\.venv\Scripts\python.exe -m pytest -q tests
+   để kiểm tra CSV, Zeek, replay, kiểm soát model và vòng đời Mixed AI.
 
    Sau giải nén, chạy tại thư mục chứa VERSION.txt để kiểm từng tệp:
      $ErrorActionPreference = 'Stop'

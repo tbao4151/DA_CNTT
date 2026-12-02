@@ -16,6 +16,8 @@ Làm theo `readme.txt` tại gốc gói để chạy FastAPI và Next.js trên l
 
 ## Giới hạn kết quả
 
+Bản RC ngày 03/12 dùng sáu mô-đun kiểm thử công khai trong `San-pham/tests`. Sau khi cài môi trường chạy lệnh `python -m pytest -q tests` tại `San-pham`. Thiết kế loại bỏ cổng và kết quả theo capture có trong hai tệp `reports/v11_rc_subtype_*.json`. Gói dùng ứng viên phát hành của phần mềm, còn mô hình suy luận vẫn dùng các artifact cũ đã khóa.
+
 Corpus IoT-23 có 395.773 flow sạch. Trên 42.803 flow đã khảo sát, macro F1 nhị phân là 0,9672 và macro F1 đa lớp lần lượt là 0,3928 (Direct) và 0,4881 (Two-Stage). Hai phiên replay trên web tái lập 2/2 phát hiện ở mỗi phiên. Hai phiên lành tính V11-8 có 0/2 ứng viên mỗi mô hình. Hai phiên hiệu chuẩn G6 có 9 flow, còn thiếu nhãn A/B độc lập. Attack Recall live và độ trễ sự kiện đến cảnh báo chưa xác định.
 
 G3, G4 và G5 đạt. G0, G1, G2 và G7 hoàn thành một phần. G6 giữ `PENDING_STUDENT_EVIDENCE`. Kết quả kiểm tra cuối kỳ ở `reports/final_submission_verification.json`. Quy trình nghiệm thu ở `docs/DA005_G6_OPERATOR_WORKSHEET.md`.

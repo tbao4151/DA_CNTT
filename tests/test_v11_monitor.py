@@ -44,6 +44,8 @@ def test_unknown_v11_lock_pin_fails_closed(monkeypatch, tmp_path):
 
 
 def test_registered_pin_checked_and_class_order_enforced(tmp_path, monkeypatch):
+    with pytest.raises(ValueError, match="Unregistered"):
+        v11.registered_scorer(tmp_path / "direct.skops", "0"*64, lock_sha256="1"*64)
     lock = json.loads(v11.checked(v11.RESEARCH_LOCK, v11.LOCK_SHA256))
     pin = lock["representatives"]["direct"]["artifact_sha256"]
     path = tmp_path / "direct.skops"

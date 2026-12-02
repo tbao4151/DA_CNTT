@@ -1,13 +1,19 @@
 // Real Chromium E2E verification for V12 Mixed-Traffic AI Evaluation + V10 compatibility + UI figures.
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
-import { readFile, writeFile } from "node:fs/promises";
+import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { chromium } from "playwright-core";
 
-const ORIGIN = "http://127.0.0.1:3000";
-const API_ORIGIN = "http://127.0.0.1:8000";
-const ROOT = path.resolve(process.cwd(), "..");
+function loopback(value) {
+  const url = new URL(value);
+  assert.ok(url.protocol === "http:" && ["127.0.0.1", "localhost"].includes(url.hostname));
+  return url.origin;
+}
+const ORIGIN = loopback(process.env.SMOKE_WEB_ORIGIN || "http://127.0.0.1:3000");
+const API_ORIGIN = loopback(process.env.SMOKE_API_ORIGIN || "http://127.0.0.1:8000");
+const output = process.env.SMOKE_EVIDENCE_DIR;
+if (output) await mkdir(output, { recursive: false });
 
 const ROUTES = [
   "/",
@@ -20,11 +26,6 @@ const ROUTES = [
 ];
 
 const routeStatuses = {};
-for (const route of ROUTES) {
-  const res = await fetch(ORIGIN + route);
-  assert.equal(res.status, 200, `Expected 200 on ${route}, got ${res.status}`);
-  routeStatuses[route] = res.status;
-}
 
 const catRes = await fetch(API_ORIGIN + "/api/v1/mixed-ai-sessions/catalog");
 assert.equal(catRes.status, 200);
@@ -40,6 +41,10 @@ await page.route("**/*", (route) => {
 });
 const pageErrors = [];
 page.on("pageerror", (err) => pageErrors.push(err.message));
+const consoleErrors = [];
+const serverErrors = [];
+page.on("console", msg => { if (msg.type() === "error") consoleErrors.push(msg.text()); });
+page.on("response", res => { if (res.status() >= 500) serverErrors.push(new URL(res.url()).pathname); });
 
 async function runMixedPass({ datasetId, modelId, strategy, rounds, doTriage, screenshotPath }) {
   await page.getByLabel("Nguồn replay").selectOption(datasetId);
@@ -56,6 +61,8 @@ async function runMixedPass({ datasetId, modelId, strategy, rounds, doTriage, sc
     assert.ok((await reviewButtons.count()) >= 1, "Expected at least one candidate to triage");
     await reviewButtons.first().click();
     await page.getByText("Đã ghi triage thủ công · Unclassified").first().waitFor({ timeout: 10000 });
+    await page.reload();
+    await page.getByText("Đã ghi triage thủ công · Unclassified").first().waitFor();
   }
   if (screenshotPath) {
     await page.screenshot({ path: screenshotPath, fullPage: true });
@@ -73,6 +80,7 @@ async function runMixedPass({ datasetId, modelId, strategy, rounds, doTriage, sc
   assert.equal(payload.provenance.network_flows_observed, 0);
   assert.equal(payload.provenance.red_team_label_isolated_from_blue, true);
   assert.equal(payload.operational_summary.journal_integrity, "PASS");
+  assert.equal(typeof payload.operational_summary.max_batch_online_difference, "number");
   assert.ok(payload.operational_summary.max_batch_online_difference <= 1e-12);
   assert.equal(payload.operational_summary.total_flows, rounds * 3);
   assert.equal(payload.records.length, rounds * 3);
@@ -110,9 +118,13 @@ async function runMixedPass({ datasetId, modelId, strategy, rounds, doTriage, sc
 
 let summary;
 try {
+  for (const route of ROUTES) {
+    const response = await page.goto(ORIGIN + route, { waitUntil: "networkidle" });
+    assert.equal(response.status(), 200);
+    routeStatuses[route] = response.status();
+  }
   await page.goto(ORIGIN + "/automated-lab", { waitUntil: "networkidle" });
-  const mixedFigPath = path.join(ROOT, "docs", "figures", "v12-mixed-ai-demo.png");
-  const vmwareFigPath = path.join(ROOT, "docs", "figures", "v12-vmware-session.png");
+  const mixedFigPath = output && path.join(output, "mixed-ai.png");
 
   const directRun = await runMixedPass({
     datasetId: "vmware_benign_plus_public_attack_v11_8",
@@ -133,6 +145,12 @@ try {
     doTriage: false,
     screenshotPath: null,
   });
+  await page.getByLabel("Số vòng Mixed AI").selectOption("12");
+  await page.getByRole("button", { name: "Bắt đầu Mixed-Traffic AI" }).click();
+  await page.getByRole("button", { name: "Dừng phiên Mixed-AI" }).click();
+  await page.getByText(/^stopped \(\d+\/12\)$/).waitFor();
+  await page.reload();
+  await page.getByText(/^stopped \(\d+\/12\)$/).waitFor();
 
   // Also verify Synthetic Replay V10 fallback still runs cleanly in the same browser session
   await page.getByRole("button", { name: "Synthetic Replay (V10)" }).click();
@@ -142,10 +160,12 @@ try {
   // Capture /vmware-session restored V10 demo view
   await page.goto(ORIGIN + "/vmware-session", { waitUntil: "networkidle" });
   await page.getByText("Sức khỏe cảm biến Zeek · HEALTHY").waitFor({ timeout: 20000 });
-  await page.getByText(/Flow đã chấm 2 ·/).waitFor({ timeout: 15000 });
-  await page.screenshot({ path: vmwareFigPath, fullPage: true });
+  await page.getByText(/Flow đã chấm [1-9]\d* ·/).waitFor({ timeout: 15000 });
+  if (output) await page.screenshot({ path: path.join(output, "vmware.png"), fullPage: true });
 
   assert.equal(pageErrors.length, 0, "Uncaught browser errors: " + pageErrors.join("; "));
+  assert.deepEqual(serverErrors, []);
+  assert.deepEqual(consoleErrors, []);
   summary = {
     mode: "v12_web_mixed_traffic_chrome_e2e",
     route_statuses: routeStatuses,
@@ -154,9 +174,11 @@ try {
     synthetic_fallback_verified: true,
     vmware_session_restored_v10_verified: true,
     page_errors: pageErrors.length,
-    figures: ["docs/figures/v12-mixed-ai-demo.png", "docs/figures/v12-vmware-session.png"],
+    console_errors: consoleErrors.length,
+    http_5xx: serverErrors.length,
+    mixed_stop_reload: true,
   };
-  await writeFile(path.join(ROOT, "reports", "v12_web_mixed_demo_verification.json"), JSON.stringify(summary, null, 2) + "\n", "utf8");
+  if (output) await writeFile(path.join(output, "verification.json"), JSON.stringify(summary, null, 2) + "\n", {flag: "wx"});
   console.log(JSON.stringify(summary, null, 2));
 } finally {
   await browser.close();

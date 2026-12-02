@@ -1,0 +1,11 @@
+{
+  "purpose": "Exploratory paired ablation, pre-fit protocol. No deployment or new independent test claim.",
+  "selection_lock_sha256": "16dd9c3ba27cbda47d4e5f29b66cd110e3a15a6b767d1317c7ffab920391b462",
+  "manifest_sha256": "90e931f6cd9936380ce79c4b078ca1dc51c995ff20ded45ca6333f26832bb2ea",
+  "vmware_archived_16_sha256": "64fa9e8ff1c31dfc8394375caac65ca2fb60fe8ce750178016511adf417e4b85",
+  "design": "Keep V11-7 two-stage binary detector, original five classes, threshold 0.50 and reject 0.35. Fit exactly one HGB subtype estimator on all original TRAIN attacks using V11-7 balanced weighting, seed 1106 and the existing 13 portless behavioral columns. No searches, synthetic samples or new inputs.",
+  "calibration": "Leave one of the four previously inspected VALIDATION captures out. For each held capture select subtype temperature by log loss on attack rows of the other three using the original grid. Score held rows once. Apply identical folds to the frozen subtype control. Also show both original locked models with their original decisions. TEST is restricted to historical confusion-matrix verification.",
+  "domain": "Previously inspected 16-flow VMware benign archive, excluded from fitting. Report FPR and denominator. Grouped estimates are by capture, not independent host, session or prospective time estimates.",
+  "screen": "Against the paired temperature-calibrated control require strictly higher pooled macro F1 and mean per-capture present-class macro F1, no increase in pooled or VMware FPR, no decrease in pooled binary recall or coverage. Retain existing binary gate exactly. Record minority support, artifact bytes, feature-to-decision p50/p95 and single-row parity. A positive screen still requires new independent data and approval.",
+  "promotion": "disabled"
+}

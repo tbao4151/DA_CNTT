@@ -6,7 +6,7 @@ from collections import Counter
 from collections.abc import Callable
 import csv
 from datetime import datetime, timezone
-import hashlib
+import io
 import json
 import os
 from pathlib import Path
@@ -148,10 +148,12 @@ def _load_cap_by_cat(man_dir: Path, spec: dict, cid: str, wanted: dict[str, int]
     log_path = man_dir / cid / "conn.log"
     data = v11.checked(log_path, spec["clean_log_sha256"])
     evs = parse_zeek_conn_log(data, max_records=spec["rows_clean"])
-    with (man_dir / cid / "labels.csv").open(newline="", encoding="utf-8") as fh:
-        lbls = list(csv.DictReader(fh))
+    labels = v11.checked(man_dir / cid / "labels.csv", spec["labels_sha256"])
+    lbls = csv.DictReader(io.StringIO(labels.decode("utf-8")))
     out: dict[str, list[dict]] = {k: [] for k in wanted}
     for ev, row in zip(evs, lbls, strict=True):
+        if ev["uid"] != row.get("uid"):
+            raise ValueError("Replay label UID differs from the pinned flow")
         cat = "Other Attack" if row["category"] in ("Malicious File Download", "Okiru") else row["category"]
         if cat in wanted and len(out[cat]) < wanted[cat]:
             out[cat].append(ev)
@@ -316,22 +318,20 @@ def _default_catalog_probe() -> dict[str, Any]:
                 path = art_dir / f"{arch}.skops"
                 if not path.is_file():
                     reason = f"Chưa tìm thấy artifact {arch}.skops ngoài Git."
-                elif hashlib.sha256(path.read_bytes()).hexdigest() != art_sha:
-                    reason = f"SHA-256 của {arch}.skops không khớp bản khóa V11-7."
                 else:
+                    v11.checked(path, art_sha)
                     avail = True
                     reason = "Sẵn sàng (đã xác minh SHA-256 khóa V11-7)."
-            except ValueError as exc:
-                reason = str(exc)
+            except (OSError, ValueError):
+                reason = "Không thể xác minh artifact theo bản khóa V11-7."
         models.append({**spec, "artifact_sha256": art_sha, "available": avail, "status_reason": reason})
 
     datasets = []
     try:
         priv_root = _safe_private_dir("DA005_PRIVATE_ROOT", _DEFAULT_PRIVATE_ROOT)
         corpus_dir = _safe_private_dir("DA005_V11_6_CORPUS_DIR", priv_root / "v11-6-iot23" / V11_6_MANIFEST_SHA256)
-        manifest_ok = (corpus_dir / "manifest.json").is_file() and (
-            hashlib.sha256((corpus_dir / "manifest.json").read_bytes()).hexdigest() == V11_6_MANIFEST_SHA256
-        )
+        v11.checked(corpus_dir / "manifest.json", V11_6_MANIFEST_SHA256)
+        manifest_ok = True
         vmware_ok = all(src_path.is_file() for _, src_path in _vmware_sources(priv_root))
     except Exception:
         manifest_ok = False
@@ -455,7 +455,7 @@ def create_mixed_ai_router(
             return None
         return _evaluate_post_hoc(y_true, y_pred, scorer.classes)
 
-    def snapshot(sess: dict[str, Any], *, include_post_hoc: bool = False) -> dict[str, Any]:
+    def snapshot(sess: dict[str, Any]) -> dict[str, Any]:
         view, delta, integrity = read_verified_records(sess)
         model_spec = REGISTERED_MODELS[sess["model_id"]]
         ds_spec = REGISTERED_DATASETS[sess["dataset_id"]]
@@ -463,7 +463,7 @@ def create_mixed_ai_router(
         summary["journal_integrity"] = integrity
         summary["max_batch_online_difference"] = delta
         terminal = sess["status"] in ("completed", "stopped", "failed")
-        post_hoc = compute_post_hoc(sess, view["records"]) if (include_post_hoc or terminal) else None
+        post_hoc = compute_post_hoc(sess, view["records"]) if terminal else None
         return {
             "session_id": sess["session_id"],
             "status": sess["status"],
@@ -581,7 +581,7 @@ def create_mixed_ai_router(
             sess["scorer"] = scorer
 
             for rnd in range(1, sess["rounds"] + 1):
-                if sess["status"] != "running":
+                if sess.get("stop_requested"):
                     return
                 sess["current_round"] = rnd
                 plan = choose_scenario(history, strategy=sess["strategy"], seed=sess["seed"])
@@ -600,7 +600,7 @@ def create_mixed_ai_router(
                     },
                 )
                 await asyncio.sleep(0.15)
-                if sess["status"] != "running":
+                if sess.get("stop_requested"):
                     return
 
                 emit(
@@ -615,7 +615,7 @@ def create_mixed_ai_router(
                 selected_rec = round_records[-1]
                 history.append({"scenario_id": sc, "blue_flagged": bool(selected_rec["candidate"])})
                 await asyncio.sleep(0.15)
-                if sess["status"] != "running":
+                if sess.get("stop_requested"):
                     return
 
                 cand_in_round = sum(1 for r in round_records if r["candidate"])
@@ -641,7 +641,7 @@ def create_mixed_ai_router(
                 )
                 await asyncio.sleep(0.15)
 
-            if sess["status"] == "running":
+            if not sess.get("stop_requested"):
                 sess["status"] = "completed"
                 sess["finished_at"] = _now()
                 emit(sess, "system", "Hoàn tất phiên Mixed-Traffic AI Evaluation; hậu kiểm ground truth đã sẵn sàng.")
@@ -656,6 +656,10 @@ def create_mixed_ai_router(
             sess["finished_at"] = _now()
             emit(sess, "system", f"Phiên đánh giá lỗi fail-closed: {type(exc).__name__}.")
         finally:
+            if sess.get("stop_requested") and sess["status"] == "running":
+                sess["status"] = "stopped"
+                sess["finished_at"] = _now()
+                emit(sess, "system", "Đã dừng phiên sau khi hoàn tất ghi journal.")
             rdr = sess.pop("reader", None)
             if rdr is not None:
                 try:
@@ -669,17 +673,18 @@ def create_mixed_ai_router(
 
     @router.post("", status_code=201)
     async def start_session(payload: StartMixedAiSessionRequest):
-        try:
-            runtime = await asyncio.to_thread(provider, payload.model_id, payload.dataset_id)
-        except (FileNotFoundError, ValueError) as exc:
-            raise HTTPException(
-                status_code=503,
-                detail=f"Không thể nạp artifact V11-7 hoặc nguồn replay đã ghim ({exc}). Hãy dùng chế độ Synthetic Replay dự phòng.",
-            ) from exc
-
+        if lock.locked():
+            raise HTTPException(status_code=409, detail="Một phiên đang nạp artifact.")
         async with lock:
             if any(s["status"] == "running" for s in sessions.values()):
                 raise HTTPException(status_code=409, detail="Đang có một phiên Mixed-Traffic AI đang chạy.")
+            try:
+                runtime = await asyncio.to_thread(provider, payload.model_id, payload.dataset_id)
+            except (OSError, ValueError, sqlite3.Error) as exc:
+                raise HTTPException(
+                    status_code=503,
+                    detail="Không thể xác minh artifact hoặc nguồn replay. Hãy dùng Synthetic Replay dự phòng.",
+                ) from exc
             if len(sessions) >= MAX_SESSIONS:
                 oldest = next((k for k, v in sessions.items() if v["status"] != "running"), None)
                 if oldest is None:
@@ -744,13 +749,9 @@ def create_mixed_ai_router(
     async def stop_session(session_id: str):
         sess = get_session(session_id)
         if sess["status"] == "running":
-            sess["status"] = "stopped"
-            sess["finished_at"] = _now()
-            emit(sess, "system", "Người vận hành đã nhấn STOP dừng phiên Mixed-Traffic AI.")
-            task = tasks.get(session_id)
-            if task:
-                task.cancel()
-        return snapshot(sess, include_post_hoc=True)
+            sess["stop_requested"] = True
+            await asyncio.shield(tasks[session_id])
+        return snapshot(sess)
 
     @router.post("/{session_id}/records/{record_id}/review")
     async def triage_record(session_id: str, record_id: int):
@@ -763,12 +764,12 @@ def create_mixed_ai_router(
             journal.review(record_id)
         except (ValueError, sqlite3.Error, OverflowError) as exc:
             raise HTTPException(status_code=409, detail="Chỉ có thể triage Unclassified đối với bản ghi ứng viên hợp lệ.") from exc
-        return snapshot(sess, include_post_hoc=(sess["status"] != "running"))
+        return snapshot(sess)
 
     @router.get("/{session_id}/report")
     async def export_report(session_id: str):
         sess = get_session(session_id)
-        snap = snapshot(sess, include_post_hoc=True)
+        snap = snapshot(sess)
         return {
             **snap,
             "report_kind": "mixed_traffic_ai_offline_replay_v12",

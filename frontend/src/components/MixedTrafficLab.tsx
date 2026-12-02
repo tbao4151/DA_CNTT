@@ -188,6 +188,26 @@ export function MixedTrafficLab({ onSwitchToSynthetic }: { onSwitchToSynthetic: 
   const [error, setError] = useState<string | null>(null);
   const [onlyCandidates, setOnlyCandidates] = useState(false);
   const [groupFilter, setGroupFilter] = useState("");
+  const [restoring, setRestoring] = useState(true);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    const restore = async () => {
+      try {
+        const sid = window.sessionStorage.getItem("da005.mixedSession");
+        if (sid && /^[a-f0-9]{32}$/.test(sid)) {
+          const saved = await mixedApi<MixedSession>("/mixed-ai-sessions/" + sid, { signal: controller.signal });
+          if (!controller.signal.aborted) setSession(saved);
+        }
+      } catch (err) {
+        if (!controller.signal.aborted) setError(err instanceof Error ? err.message : "Không thể khôi phục phiên.");
+      } finally {
+        if (!controller.signal.aborted) setRestoring(false);
+      }
+    };
+    void restore();
+    return () => controller.abort();
+  }, []);
 
   useEffect(() => {
     mixedApi<Catalog>("/mixed-ai-sessions/catalog")
@@ -203,7 +223,7 @@ export function MixedTrafficLab({ onSwitchToSynthetic }: { onSwitchToSynthetic: 
 
   const refresh = useCallback(async (sid: string) => {
     const next = await mixedApi<MixedSession>("/mixed-ai-sessions/" + encodeURIComponent(sid));
-    setSession(next);
+    setSession(current => current?.session_id === sid && current.status === "running" ? next : current);
   }, []);
 
   useEffect(() => {
@@ -230,7 +250,7 @@ export function MixedTrafficLab({ onSwitchToSynthetic }: { onSwitchToSynthetic: 
 
   const selectedModel = catalog?.models.find((m) => m.model_id === modelId);
   const selectedDataset = catalog?.datasets.find((d) => d.dataset_id === datasetId);
-  const canStart = Boolean(selectedModel?.available && selectedDataset?.available) && session?.status !== "running" && !busy;
+  const canStart = Boolean(selectedModel?.available && selectedDataset?.available) && session?.status !== "running" && !busy && !restoring;
 
   const start = async () => {
     setBusy(true);
@@ -245,11 +265,16 @@ export function MixedTrafficLab({ onSwitchToSynthetic }: { onSwitchToSynthetic: 
           model_id: modelId,
           dataset_id: datasetId,
           strategy,
-          seed: Math.max(0, Math.min(100000, Number(seed) || 42)),
+          seed: Math.max(0, Math.min(100000, seed)),
           rounds,
         }),
       });
       setSession(started);
+      try {
+        window.sessionStorage.setItem("da005.mixedSession", started.session_id);
+      } catch {
+        setError("Trình duyệt không cho lưu mã phiên để khôi phục sau khi tải lại.");
+      }
     } catch (err) {
       setError(err instanceof Error ? err.message : "Không thể khởi chạy Mixed-Traffic AI.");
     } finally {

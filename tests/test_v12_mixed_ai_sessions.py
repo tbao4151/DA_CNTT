@@ -2,17 +2,22 @@
 from __future__ import annotations
 
 from pathlib import Path
+import hashlib
 import sys
+import threading
 import time
+from concurrent.futures import ThreadPoolExecutor
 
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 import numpy as np
+import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT / "src"), str(ROOT / "scripts")]
 
-from api.mixed_ai_sessions import create_mixed_ai_router
+from api.mixed_ai_sessions import _load_cap_by_cat, _zeek_line_from_event, create_mixed_ai_router
+from red_team_ai.fixture_service import HEADER
 from blue_team_ai import v11_inference as v11
 from blue_team_ai.behavioral_features import FLOW_BEHAVIORAL_V4_COLUMNS
 from blue_team_ai.features import LAB_FEATURE_COLUMNS
@@ -103,7 +108,68 @@ def test_fail_closed_validation_and_missing_artifacts(tmp_path, monkeypatch):
         assert all(not d["available"] for d in cat["datasets"])
         assert client.post("/api/v1/mixed-ai-sessions", json={"model_id": "invalid"}).status_code == 422
         assert client.post("/api/v1/mixed-ai-sessions", json={"rounds": 99}).status_code == 422
-        assert client.post("/api/v1/mixed-ai-sessions", json={"model_id": "v11_7_direct"}).status_code == 503
+        refused = client.post("/api/v1/mixed-ai-sessions", json={"model_id": "v11_7_direct"})
+        assert refused.status_code == 503
+        assert str(empty) not in refused.text
+
+
+def test_replay_requires_pinned_uid_aligned_labels(tmp_path):
+    capture = tmp_path / "capture"
+    capture.mkdir()
+    event = _mock_runtime("v11_7_direct", "")["pools"]["background"][0][0]
+    data = HEADER + _zeek_line_from_event(event, ts=1700600000, uid="C1234")
+    (capture / "conn.log").write_bytes(data)
+    labels = b"uid,category\nC1234,Normal\n"
+    path = capture / "labels.csv"
+    path.write_bytes(labels)
+    meta = {"clean_log_sha256": hashlib.sha256(data).hexdigest(), "rows_clean": 1,
+            "labels_sha256": hashlib.sha256(labels).hexdigest()}
+    assert len(_load_cap_by_cat(tmp_path, meta, "capture", {"Normal": 1})["Normal"]) == 1
+    changed = labels.replace(b"C1234", b"C4321")
+    path.write_bytes(changed)
+    with pytest.raises(ValueError, match="SHA-256"):
+        _load_cap_by_cat(tmp_path, meta, "capture", {"Normal": 1})
+    meta["labels_sha256"] = hashlib.sha256(changed).hexdigest()
+    with pytest.raises(ValueError, match="UID"):
+        _load_cap_by_cat(tmp_path, meta, "capture", {"Normal": 1})
+
+
+def test_single_load_and_cooperative_stop_during_journal_write(monkeypatch):
+    from api.mixed_ai_sessions import Journal
+    loading, release_load = threading.Event(), threading.Event()
+    writing, release_write = threading.Event(), threading.Event()
+    original = Journal.append
+
+    def provider(*args):
+        loading.set()
+        assert release_load.wait(5)
+        return _mock_runtime(*args)
+
+    def append(journal, before, *args):
+        if before is not None:
+            writing.set()
+            assert release_write.wait(5)
+        return original(journal, before, *args)
+
+    monkeypatch.setattr(Journal, "append", append)
+    app = FastAPI()
+    app.include_router(create_mixed_ai_router(runtime_provider=provider))
+    url = "/api/v1/mixed-ai-sessions"
+    with TestClient(app) as client, ThreadPoolExecutor() as workers:
+        starting = workers.submit(client.post, url, json={})
+        assert loading.wait(5)
+        assert client.post(url, json={}).status_code == 409
+        release_load.set()
+        sid = starting.result().json()["session_id"]
+        assert writing.wait(5)
+        uri = f"{url}/{sid}"
+        assert client.get(uri + "/report").json()["post_hoc_evaluation"] is None
+        stopping = workers.submit(client.post, uri + "/stop")
+        release_write.set()
+        stopped = stopping.result().json()
+        assert stopped["status"] == "stopped"
+        assert len(stopped["records"]) == 3
+        assert client.get(uri + "/report").json()["records"] == stopped["records"]
 
 
 def test_mixed_ai_lifecycle_parity_triage_and_post_hoc():

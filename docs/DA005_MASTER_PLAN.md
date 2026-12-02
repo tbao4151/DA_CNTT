@@ -115,7 +115,9 @@ Red Team AI chọn kịch bản từ danh mục bằng UCB1 hoặc baseline ng�
 
 G6 là thiết kế đánh giá độc lập trên các phiên được cấp phép. Nhãn và sự kiện được đối chiếu sau STOP. Trong khi chờ G6, nhóm tiếp tục hoàn thiện sản phẩm, phân tích dữ liệu công khai và chuẩn bị bản gửi GVHD.
 
-### Định hướng mở rộng V11 (chưa triển khai)
+### Định hướng mở rộng V11 và phạm vi đã khảo sát
+
+Corpus V11-6 có 395.773 flow sạch trên 22 capture. V11-7 đã triển khai hai mô hình đa lớp thử nghiệm và V12 đã tích hợp replay vào giao diện. Các mục dưới đây ghi thiết kế nghiên cứu ban đầu. Phép loại bỏ cổng ở tầng subtype được đánh giá trên bốn capture thẩm định từng quan sát. Quyết định chọn mô hình và trạng thái G6 được ghi trong [ma trận nghiệm thu](DA005_ACCEPTANCE_MATRIX.md).
 
 V10 là bản bàn giao ổn định tại `a624b9d7c76186fe20fdde7d99fc9d8c6d2b7bcc`; mã sản phẩm V9-3 tại `394a28375d6d70f92732fe32ce286a6723e1340c`. Giữ nguyên bản đóng gói, hai artifact và profile đã khóa: v1 mặc định 0,40; v2 experimental opt-in 0,15. Không tự promote model mới.
 

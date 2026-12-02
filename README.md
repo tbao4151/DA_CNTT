@@ -7,6 +7,8 @@
 
 Hồ sơ cuối kỳ gồm báo cáo Word/PDF đầy đủ, 13 slide và poster theo mẫu Khoa. Hướng dẫn chạy bản sạch, điều kiện cho replay AI và cách bổ sung bản scan có chữ ký nằm trong [hồ sơ nộp DA005](docs/DA005_FINAL_SUBMISSION.md).
 
+Bản RC dùng Next.js 15.5.29. Trên bốn capture thẩm định, bỏ cổng khỏi tầng subtype làm Macro F1 trung bình theo capture giảm từ 0,4681 xuống 0,4228. Hệ thống tiếp tục dùng v1 mặc định và V11-7 opt-in. [Benchmark theo capture](reports/v11_rc_subtype_benchmark.json) · [Kiểm chứng phần mềm](reports/v12_rc_verification.json)
+
 ## Sentinel Lab: Mini-SIEM + AI + SOC Workflow (Prototype)
 
 **Bàn giao V12 (cập nhật trên nền ổn định V10).** Để mở báo cáo, dàn ý slide/poster, cài bản sản phẩm hoặc chạy demo dự phòng bằng replay, bắt đầu từ [readme.txt](readme.txt) và [Kế hoạch tổng thể v1.4](docs/DA005_MASTER_PLAN.md). Checkpoint V9-3/V10 ổn định được bảo toàn tại `394a28375d6d70f92732fe32ce286a6723e1340c`.

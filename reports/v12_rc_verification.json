@@ -1,0 +1,255 @@
+{
+  "date": "2026-12-03",
+  "base": "deefe0ebf7f4da99c422c549df814c68f6a5da54",
+  "master_plan": "1.4",
+  "previous_zip_sha256": "7163f77641e1addde0f2e64a4dc9d8ac632539c68ec5ea7c7b57b506d708d2a5",
+  "regression": {
+    "python": "3.12.9",
+    "compileall": "PASS",
+    "targeted": {
+      "passed": 18,
+      "warnings": 4
+    },
+    "full": {
+      "passed": 2317,
+      "skipped": 16,
+      "warnings": 7,
+      "seconds": 352.45
+    }
+  },
+  "frontend": {
+    "node": "24.15.0",
+    "npm": "11.12.1",
+    "next_before": "14.2.28",
+    "next_after": "15.5.29",
+    "audit_before": {
+      "info": 0,
+      "low": 0,
+      "moderate": 1,
+      "high": 4,
+      "critical": 2,
+      "total": 7
+    },
+    "audit_after": {
+      "info": 0,
+      "low": 0,
+      "moderate": 0,
+      "high": 0,
+      "critical": 0,
+      "total": 0
+    },
+    "ci_install": "PASS",
+    "typecheck": "PASS",
+    "lint": "PASS",
+    "build_pages": "11/11",
+    "browser_real_backend": {
+      "mode": "v12_web_mixed_traffic_chrome_e2e",
+      "route_statuses": {
+        "/": 200,
+        "/automated-lab": 200,
+        "/cyber-lab": 200,
+        "/new-log-review": 200,
+        "/red-team-lab": 200,
+        "/vmware-progress": 200,
+        "/vmware-session": 200
+      },
+      "direct_vmware_plus_public_ucb1": {
+        "model_id": "v11_7_direct",
+        "dataset_id": "vmware_benign_plus_public_attack_v11_8",
+        "strategy": "ucb1",
+        "rounds": 6,
+        "total_flows": 18,
+        "normal_count": 16,
+        "suspicious_count": 2,
+        "candidate_count": 2,
+        "unknown_count": 0,
+        "reviewed_total": 1,
+        "predicted_categories": {
+          "Normal": 16,
+          "C&C": 1,
+          "Port Scan": 1
+        },
+        "median_inference_ms": 13.3143,
+        "journal_integrity": "PASS",
+        "max_batch_online_difference": 0,
+        "post_hoc_evaluation": {
+          "benign_support": 16,
+          "benign_fp": 0,
+          "benign_fpr": 0,
+          "attack_support": 2,
+          "attack_tp": 2,
+          "attack_recall": 1,
+          "macro_f1_present_classes": 1,
+          "weighted_f1": 1
+        },
+        "export_sha256": "7c98cde33d65143223ceec6bd79db54298f8e27f9a35aa2461de1ec083b44222"
+      },
+      "two_stage_public_mixed_random": {
+        "model_id": "v11_7_two_stage",
+        "dataset_id": "public_iot23_mixed_v11_8",
+        "strategy": "random",
+        "rounds": 4,
+        "total_flows": 12,
+        "normal_count": 10,
+        "suspicious_count": 2,
+        "candidate_count": 2,
+        "unknown_count": 0,
+        "reviewed_total": 0,
+        "predicted_categories": {
+          "Normal": 10,
+          "C&C": 1,
+          "Port Scan": 1
+        },
+        "median_inference_ms": 18.2637,
+        "journal_integrity": "PASS",
+        "max_batch_online_difference": 0,
+        "post_hoc_evaluation": {
+          "benign_support": 10,
+          "benign_fp": 0,
+          "benign_fpr": 0,
+          "attack_support": 2,
+          "attack_tp": 2,
+          "attack_recall": 1,
+          "macro_f1_present_classes": 1,
+          "weighted_f1": 1
+        },
+        "export_sha256": "7768de5ad6c4c039af069dabca9f4c37a2f51f292f6cc2f453f97ac440dfa3f0"
+      },
+      "synthetic_fallback_verified": true,
+      "vmware_session_restored_v10_verified": true,
+      "page_errors": 0,
+      "console_errors": 0,
+      "http_5xx": 0,
+      "mixed_stop_reload": true
+    },
+    "mocked_monitor_controls": "PASS",
+    "responsive_tab_focus": {
+      "390": {
+        "/": {
+          "overflow": 0,
+          "focused": "BUTTON"
+        },
+        "/automated-lab": {
+          "overflow": 0,
+          "focused": "BUTTON"
+        },
+        "/cyber-lab": {
+          "overflow": 0,
+          "focused": "BUTTON"
+        },
+        "/red-team-lab": {
+          "overflow": 0,
+          "focused": "BUTTON"
+        },
+        "/new-log-review": {
+          "overflow": 0,
+          "focused": "BUTTON"
+        },
+        "/vmware-session": {
+          "overflow": 0,
+          "focused": "BUTTON"
+        },
+        "/vmware-progress": {
+          "overflow": 0,
+          "focused": "BUTTON"
+        }
+      },
+      "820": {
+        "/": {
+          "overflow": 0,
+          "focused": "BUTTON"
+        },
+        "/automated-lab": {
+          "overflow": 0,
+          "focused": "BUTTON"
+        },
+        "/cyber-lab": {
+          "overflow": 0,
+          "focused": "BUTTON"
+        },
+        "/red-team-lab": {
+          "overflow": 0,
+          "focused": "BUTTON"
+        },
+        "/new-log-review": {
+          "overflow": 0,
+          "focused": "BUTTON"
+        },
+        "/vmware-session": {
+          "overflow": 0,
+          "focused": "BUTTON"
+        },
+        "/vmware-progress": {
+          "overflow": 0,
+          "focused": "BUTTON"
+        }
+      },
+      "1440": {
+        "/": {
+          "overflow": 0,
+          "focused": "A"
+        },
+        "/automated-lab": {
+          "overflow": 0,
+          "focused": "A"
+        },
+        "/cyber-lab": {
+          "overflow": 0,
+          "focused": "A"
+        },
+        "/red-team-lab": {
+          "overflow": 0,
+          "focused": "A"
+        },
+        "/new-log-review": {
+          "overflow": 0,
+          "focused": "A"
+        },
+        "/vmware-session": {
+          "overflow": 0,
+          "focused": "A"
+        },
+        "/vmware-progress": {
+          "overflow": 0,
+          "focused": "A"
+        }
+      }
+    }
+  },
+  "vmware_benign": {
+    "source": "live_vmware_technical_smoke",
+    "model_sha256": "6b301da05c7c25a5b56df31018731b860788da8a184f7980afc4890849996fd3",
+    "health": "healthy",
+    "scored": 1,
+    "candidates": 1,
+    "duplicates": 0,
+    "median_inference_ms": 0.1205,
+    "reload": true,
+    "stopped": true,
+    "verified_export": true,
+    "page_errors": 0,
+    "adjudication": "PENDING_STUDENT_EVIDENCE"
+  },
+  "vmware_sqlite_browser_hashes_match": true,
+  "unsw_official_sha_verified": {
+    "train": 175341,
+    "test": 82332
+  },
+  "unsw_api_predictions": true,
+  "g6": {
+    "operator_calibrations": 2,
+    "flows": [
+      5,
+      4
+    ],
+    "events": [
+      1,
+      2
+    ],
+    "protocol_events_log_digests_match": true,
+    "empty_original_blind_forms": 4,
+    "acceptance_sessions_found": 0,
+    "live_attack_recall": null,
+    "independent_latency_ms": null
+  }
+}

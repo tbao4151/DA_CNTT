@@ -115,6 +115,8 @@ class V11Scorer:
 def registered_scorer(model_path, model_pin, *, lock_path=None, lock_sha256=None, arch=None):
     chosen_lock = Path(lock_path) if lock_path else RESEARCH_LOCK
     chosen_sha = lock_sha256 or LOCK_SHA256
+    if chosen_sha not in REGISTERED_LOCKS:
+        raise ValueError("Unregistered V11 selection lock SHA-256")
     lock = json.loads(checked(chosen_lock, chosen_sha))
     chosen_arch = arch or lock["selected_multiclass"]
     if chosen_arch not in ("direct", "two_stage"):

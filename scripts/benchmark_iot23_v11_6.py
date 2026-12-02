@@ -42,7 +42,7 @@ from blue_team_ai.temporal_window import (
     CausalWindowState,
     extract_causal_window_features,
 )
-from blue_team_ai.v11_inference import checked, decide, decompose, registered_scorer, tempered
+from blue_team_ai.v11_inference import checked, decide, decompose, load_representative, registered_scorer, tempered
 from blue_team_ai.zeek import parse_zeek_conn_log
 from evaluate_zeek_g2_optimization import CAUSAL_13_COLUMNS, _make_pipeline
 from evaluate_zeek_v8_comparison import load_models, load_protocol
@@ -65,7 +65,6 @@ TEMPERATURES = (0.5, 1.0, 1.5, 2.0, 3.0)
 THRESHOLDS = (0.2, 0.35, 0.5, 0.65, 0.8)
 REJECTION = (0.35, 0.5, 0.65, 0.8)
 SEED = 1106
-SAFE_SKOPS_PREFIXES = ("numpy.", "scipy.", "sklearn.")
 V11_6_WINDOW_MAX_FLOWS_PER_HOST = 256
 
 
@@ -294,14 +293,7 @@ def choose_policy(y: np.ndarray, attack: np.ndarray, cond: np.ndarray | None, cl
 
 
 def load_skops_pinned(directory: Path, name: str, policy: dict):
-    import skops.io as sio
-
-    data = checked(directory / (name + ".skops"), policy["artifact_sha256"])
-    untrusted = sorted(set(sio.get_untrusted_types(data=data)))
-    bad = [t for t in untrusted if not t.startswith(SAFE_SKOPS_PREFIXES)]
-    if bad:
-        raise ValueError(f"Unsafe skops types: {bad}")
-    return sio.loads(data, trusted=untrusted)
+    return load_representative(directory, name, policy)
 
 
 def selection(corpus: Path, output: Path) -> str:

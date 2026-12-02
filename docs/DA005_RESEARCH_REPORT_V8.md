@@ -4,6 +4,8 @@
 
 Hồ sơ kết quả V8 và xác minh tích hợp V9-3, cập nhật ngày 30/11/2026 theo Master Plan v1.2.
 
+Phép đối chiếu tiếp theo ngày 03/12/2026 dùng bốn capture thẩm định đã được xem ở V11-7. Ứng viên chỉ bỏ hai cổng ở tầng subtype, dùng lại detector nhị phân. Macro F1 gộp tăng 0,0059 nhưng trung bình theo capture giảm 0,0452. F1 C&C tăng 0,2400 → 0,5176 trên 52 mẫu, Other Attack giảm 0,9999 → 0,6848 trên 23.970 mẫu. F1 DoS/DDoS vẫn bằng 0 trên 7.040 mẫu. Độ trễ p95 của ứng viên là 8,96 ms từ hàng đặc trưng đến quyết định. Thiết kế không đo độ trễ từ sự kiện đến cảnh báo. [Giao thức](../reports/v11_rc_subtype_protocol.json) · [Bảng theo lớp và capture](../reports/v11_rc_subtype_benchmark.json)
+
 ## Tóm tắt
 
 Nguyên mẫu Mini-SIEM thu liên tục nhật ký kết nối Zeek trên VMware Host-only, chấm điểm từng flow bằng mô hình cục bộ và hiển thị ứng viên cảnh báo kèm bằng chứng trên giao diện SOC. Cửa sổ 60 giây giúp mô hình v2 giảm cảnh báo trên mẫu VMware lành tính đã quan sát. Trên capture IoT-23 mới giữ kín, v2 chỉ phát hiện 5.222 trong 21.222 flow được tác giả bộ dữ liệu gắn nhãn độc hại. Yêu cầu thêm xác nhận bằng mô hình từng flow giảm cảnh báo sai nhưng cũng làm mất phần lớn phát hiện đúng. Kết quả ủng hộ việc giữ v2 ở trạng thái thực nghiệm. Khả năng phát hiện và độ trễ trên **sự kiện an ninh VMware có đối chứng** còn chờ thực nghiệm do sinh viên kiểm soát. [So sánh V8](../reports/zeek_v8_paired_capture_eval.json) · [Tiền kiểm VMware](../reports/vmware_v8_readiness.json)

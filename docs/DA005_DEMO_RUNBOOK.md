@@ -129,4 +129,27 @@ Trong môi trường Python của dự án, chạy `python scripts/prepare_iot23
 
 ## Trình diễn từ ZIP cuối kỳ
 
+1. Giải nén vào một thư mục mới. Tại thư mục chứa `SHA256SUMS.txt`, mở PowerShell và kiểm từng mục trước khi chạy.
+
+   ```powershell
+   foreach ($line in (Get-Content SHA256SUMS.txt)) {
+     $pin, $name = $line -split '  ', 2
+     if ((Get-FileHash -LiteralPath $name -Algorithm SHA256).Hash -ne $pin) { throw "Sai SHA-256: $name" }
+   }
+   Set-Location San-pham
+   py -3.12 -m venv .venv
+   .\.venv\Scripts\python.exe -m pip install -r requirements-app.txt "numpy==2.5.4"
+   .\.venv\Scripts\python.exe -m pytest -q tests
+   Push-Location frontend
+   npm.cmd ci
+   npm.cmd run build
+   Pop-Location
+   ```
+
+2. Để chạy bản sạch, tại terminal hiện tại dùng `.\.venv\Scripts\python.exe -m uvicorn api.main:app --app-dir src --host 127.0.0.1 --port 8000`. Mở terminal thứ hai trong `San-pham/frontend` và chạy `npm.cmd run start`. Mở `http://127.0.0.1:3000/automated-lab`, chọn **Synthetic Replay (V10)**, một vòng, rồi **Bắt đầu replay tự động**. Khi phiên hoàn thành, xuất JSON và xem nguồn synthetic cùng số flow mạng thật bằng 0. Nếu catalog Mixed AI báo thiếu artifact thì bản sạch đang hoạt động đúng thiết kế.
+
+3. Trên laptop lab, dùng môi trường V11 đã ghim theo `requirements-v11-research.txt`. Đặt `$env:DA005_PRIVATE_ROOT = Read-Host 'Thư mục riêng chứa corpus và mô hình'` trong terminal backend. Dùng mục 1 và 2 để tiền kiểm và khởi chạy đúng profile. Truy cập giao diện qua localhost cổng 3000. Với Mixed AI, chọn Direct/UCB1 hoặc Two-Stage/Random, chạy và ghi triage một ứng viên. Tải lại tab, kiểm tra triage, xuất JSON và đối chiếu tổng số dòng, SHA-256 và trường sai lệch batch/online. Với giám sát live, theo mục 3, chỉ START sau HEALTHY, dùng kiểm tra sensor lành tính, STOP rồi xuất báo cáo.
+
+4. Khi cổng bận, xác định dịch vụ hiện hữu trước khi chạy thêm. Nếu hash sai hoặc sensor chưa HEALTHY, lưu thông báo và chuyển sang V10. Nếu backend Mixed khởi động lại, phiên replay trong bộ nhớ có thể hết hạn. Xuất JSON trước khi tắt backend. Quy trình nghiệm thu G6 cần hai người đánh giá độc lập và hồ sơ riêng. [Phiếu vận hành G6](DA005_G6_OPERATOR_WORKSHEET.md)
+
 Giải nén, kiểm SHA-256 rồi chạy hai terminal theo `readme.txt`. Đối với Mixed AI, đặt `DA005_PRIVATE_ROOT` trên backend tới kho đã duyệt. Khi thiếu artifact, dùng V10 Synthetic Replay trong cùng trang. Đối với G6, dành hai phiên nghiệm thu riêng cho đối chứng và hoạt động an ninh do người được phép kiểm soát. [Chỉ dẫn bàn giao](DA005_FINAL_SUBMISSION.md)

@@ -176,9 +176,9 @@ def main(argv: list[str] | None = None) -> int:
             protocol_bytes=pbytes,
             expected_protocol_sha256=args.expected_protocol_sha256,
         )
-        if args.compare_models or args.review_sha256:
+        if report.get("purpose") == "acceptance" or args.compare_models or args.review_sha256:
             if not pbytes or not args.review_sha256:
-                parser.error("Paired assessment requires a sealed protocol and both reviewer pins plus worksheet pin")
+                parser.error("Acceptance or paired assessment requires a sealed protocol and both reviewer pins plus worksheet pin")
             protocol = json.loads(pbytes)
             if (not protocol.get("journal_binding") or protocol.get("monitor_session_id") != jpath.parent.name
                     or protocol.get("purpose") not in {"calibration", "acceptance"}):
@@ -204,7 +204,7 @@ def main(argv: list[str] | None = None) -> int:
                     "live_score_parity_tolerance": 1e-12,
                     "live_latency_measured_for_replay": False,
                 }
-        output = _require_private_path(args.output_report) if args.compare_models or args.review_sha256 else args.output_report
+        output = _require_private_path(args.output_report)
         output.parent.mkdir(parents=True, exist_ok=True)
         with output.open("x", encoding="utf-8") as fh:
             json.dump(report, fh, indent=2, ensure_ascii=False, allow_nan=False)

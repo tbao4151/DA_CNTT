@@ -366,6 +366,11 @@ def test_g6_full_blinded_adjudication_and_separated_detection_latency(tmp_path: 
     toolkit(["seal-session", "--protocol", str(pre), "--expected-protocol-sha256", file_sha(pre),
              "--journal", str(cloned), "--events-json", str(events_path), "--output", str(seal)])
     sealed_report = prep_dir / "report.json"
+    with pytest.raises(SystemExit):
+        toolkit(["evaluate-session", "--journal", str(cloned), "--protocol", str(seal),
+                 "--expected-protocol-sha256", file_sha(seal), "--final-labels", str(exp_dir / "final_labels.json"),
+                 "--expected-labels-sha256", fin_cli_sha, "--output-report", str(sealed_report)])
+    assert not sealed_report.exists()
     toolkit(["evaluate-session", "--journal", str(cloned), "--protocol", str(seal),
              "--expected-protocol-sha256", file_sha(seal), "--final-labels", str(exp_dir / "final_labels.json"),
              "--expected-labels-sha256", fin_cli_sha, "--review-sha256", a_cli_sha, b_cli_sha, ws_cli_sha,

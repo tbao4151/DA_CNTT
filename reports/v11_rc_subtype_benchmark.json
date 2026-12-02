@@ -1,0 +1,2481 @@
+{
+  "protocol_sha256": "8600519017e8c8c9b4698e8b0a9dbbbe3ebab9cf2df9cbab324535db296cc108",
+  "manifest_sha256": "90e931f6cd9936380ce79c4b078ca1dc51c995ff20ded45ca6333f26832bb2ea",
+  "selection_sha256": "16dd9c3ba27cbda47d4e5f29b66cd110e3a15a6b767d1317c7ffab920391b462",
+  "historical_test_from_confusion_matrix": {
+    "direct": {
+      "accuracy": 0.9883185758007617,
+      "balanced_accuracy": 0.628859649122807,
+      "macro_precision": 0.41423819325704925,
+      "macro_recall": 0.628859649122807,
+      "macro_f1": 0.39284859854330795,
+      "weighted_f1": 0.9923001295378256,
+      "benign_fpr": 0.2807017543859649,
+      "attack_recall": 1.0,
+      "confusion_matrix": [
+        [
+          1189,
+          248,
+          85,
+          1,
+          16,
+          114
+        ],
+        [
+          0,
+          17,
+          9,
+          10,
+          4,
+          0
+        ],
+        [
+          0,
+          0,
+          1,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          13,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          41096,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      ],
+      "per_class": {
+        "Normal": {
+          "precision": 1.0,
+          "recall": 0.7192982456140351,
+          "f1": 0.8367346938775511,
+          "support": 1653
+        },
+        "C&C": {
+          "precision": 0.06115107913669065,
+          "recall": 0.425,
+          "f1": 0.1069182389937107,
+          "support": 40
+        },
+        "DoS/DDoS": {
+          "precision": 0.010526315789473684,
+          "recall": 1.0,
+          "f1": 0.020833333333333332,
+          "support": 1
+        },
+        "Other Attack": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 13
+        },
+        "Port Scan": {
+          "precision": 0.9995135713590816,
+          "recall": 1.0,
+          "f1": 0.9997567265119447,
+          "support": 41096
+        },
+        "Unknown/Unclassified": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 0
+        }
+      },
+      "class_order": [
+        "Normal",
+        "C&C",
+        "DoS/DDoS",
+        "Other Attack",
+        "Port Scan",
+        "Unknown/Unclassified"
+      ],
+      "unknown": 114,
+      "coverage": 0.9973366352825737
+    },
+    "two_stage": {
+      "accuracy": 0.9971263696469873,
+      "balanced_accuracy": 0.6988687235329704,
+      "macro_precision": 0.47630023038254504,
+      "macro_recall": 0.6988687235329704,
+      "macro_f1": 0.4881439844632343,
+      "weighted_f1": 0.997874026000985,
+      "benign_fpr": 0.05565638233514821,
+      "attack_recall": 0.9998055893074119,
+      "confusion_matrix": [
+        [
+          1561,
+          24,
+          62,
+          0,
+          6,
+          0
+        ],
+        [
+          8,
+          22,
+          9,
+          0,
+          1,
+          0
+        ],
+        [
+          0,
+          0,
+          1,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          13,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          41096,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      ],
+      "per_class": {
+        "Normal": {
+          "precision": 0.9949012109623965,
+          "recall": 0.9443436176648518,
+          "f1": 0.9689633767846059,
+          "support": 1653
+        },
+        "C&C": {
+          "precision": 0.3728813559322034,
+          "recall": 0.55,
+          "f1": 0.4444444444444444,
+          "support": 40
+        },
+        "DoS/DDoS": {
+          "precision": 0.013888888888888888,
+          "recall": 1.0,
+          "f1": 0.0273972602739726,
+          "support": 1
+        },
+        "Other Attack": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 13
+        },
+        "Port Scan": {
+          "precision": 0.9998296961292363,
+          "recall": 1.0,
+          "f1": 0.9999148408131486,
+          "support": 41096
+        },
+        "Unknown/Unclassified": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 0
+        }
+      },
+      "class_order": [
+        "Normal",
+        "C&C",
+        "DoS/DDoS",
+        "Other Attack",
+        "Port Scan",
+        "Unknown/Unclassified"
+      ],
+      "unknown": 0,
+      "coverage": 1.0
+    }
+  },
+  "classes": [
+    "Normal",
+    "C&C",
+    "DoS/DDoS",
+    "Other Attack",
+    "Port Scan"
+  ],
+  "train_attack_rows": 212220,
+  "validation_rows": 65203,
+  "seed": 1106,
+  "sklearn": "1.9.1",
+  "python": "3.12.9",
+  "threads": 2,
+  "candidate_subtype_sha256": "ad755f357fd9edf393778bf63ed330bfb9d9d49db31b54154b747d6075fb8274",
+  "candidate_subtype_bytes": 590777,
+  "shared_originator_addresses": {
+    "train/test": 2,
+    "train/validation": 1,
+    "validation/test": 0
+  },
+  "results": {
+    "direct": {
+      "pooled": {
+        "accuracy": 0.613836786650921,
+        "balanced_accuracy": 0.6021984024027521,
+        "macro_precision": 0.42489392873792564,
+        "macro_recall": 0.6021984024027521,
+        "macro_f1": 0.43131625296619214,
+        "weighted_f1": 0.6413948929134524,
+        "benign_fpr": 0.005874222529371113,
+        "attack_recall": 0.9457221268195606,
+        "confusion_matrix": [
+          [
+            2877,
+            6,
+            5,
+            0,
+            6,
+            0
+          ],
+          [
+            0,
+            31,
+            11,
+            0,
+            9,
+            1
+          ],
+          [
+            0,
+            4,
+            0,
+            0,
+            6840,
+            196
+          ],
+          [
+            0,
+            0,
+            0,
+            23970,
+            0,
+            0
+          ],
+          [
+            3382,
+            4068,
+            6331,
+            0,
+            13146,
+            4320
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        ],
+        "per_class": {
+          "Normal": {
+            "precision": 0.45965809234702026,
+            "recall": 0.9941257774706289,
+            "f1": 0.6286463454605048,
+            "support": 2894
+          },
+          "C&C": {
+            "precision": 0.007544414699440253,
+            "recall": 0.5961538461538461,
+            "f1": 0.014900264359528959,
+            "support": 52
+          },
+          "DoS/DDoS": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "support": 7040
+          },
+          "Other Attack": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "support": 23970
+          },
+          "Port Scan": {
+            "precision": 0.6572671366431678,
+            "recall": 0.4207123883892854,
+            "f1": 0.5130346550109273,
+            "support": 31247
+          },
+          "Unknown/Unclassified": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "support": 0
+          }
+        },
+        "class_order": [
+          "Normal",
+          "C&C",
+          "DoS/DDoS",
+          "Other Attack",
+          "Port Scan",
+          "Unknown/Unclassified"
+        ],
+        "unknown": 4517,
+        "coverage": 0.930724046439581
+      },
+      "by_capture": {
+        "malware-17-1": {
+          "accuracy": 0.524820680349407,
+          "balanced_accuracy": 0.5869195245252083,
+          "macro_precision": 0.5633221315410466,
+          "macro_recall": 0.5869195245252083,
+          "macro_f1": 0.5080541596873255,
+          "weighted_f1": 0.5199670296142154,
+          "benign_fpr": 0.6153846153846154,
+          "attack_recall": 1.0,
+          "confusion_matrix": [
+            [
+              5,
+              3,
+              5,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              4,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              4,
+              0,
+              0,
+              6840,
+              196
+            ],
+            [
+              0,
+              0,
+              0,
+              7030,
+              0,
+              0
+            ],
+            [
+              0,
+              3,
+              6331,
+              0,
+              7741,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          ],
+          "per_class": {
+            "Normal": {
+              "precision": 1.0,
+              "recall": 0.38461538461538464,
+              "f1": 0.5555555555555556,
+              "support": 13
+            },
+            "C&C": {
+              "precision": 0.2857142857142857,
+              "recall": 1.0,
+              "f1": 0.4444444444444444,
+              "support": 4
+            },
+            "DoS/DDoS": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "support": 7040
+            },
+            "Other Attack": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0,
+              "support": 7030
+            },
+            "Port Scan": {
+              "precision": 0.5308963719909471,
+              "recall": 0.5499822380106572,
+              "f1": 0.5402707984366276,
+              "support": 14075
+            },
+            "Unknown/Unclassified": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "support": 0
+            }
+          },
+          "class_order": [
+            "Normal",
+            "C&C",
+            "DoS/DDoS",
+            "Other Attack",
+            "Port Scan",
+            "Unknown/Unclassified"
+          ],
+          "unknown": 196,
+          "coverage": 0.9930402670264896
+        },
+        "malware-36-1": {
+          "accuracy": 0.9994375351540529,
+          "balanced_accuracy": 0.8421052631578947,
+          "macro_precision": 1.0,
+          "macro_recall": 0.8421052631578947,
+          "macro_f1": 0.896551724137931,
+          "weighted_f1": 0.999631488549207,
+          "benign_fpr": 0.0,
+          "attack_recall": 1.0,
+          "confusion_matrix": [
+            [
+              2,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              10,
+              0,
+              0,
+              9,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              15980,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          ],
+          "per_class": {
+            "Normal": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0,
+              "support": 2
+            },
+            "C&C": {
+              "precision": 1.0,
+              "recall": 0.5263157894736842,
+              "f1": 0.6896551724137931,
+              "support": 19
+            },
+            "DoS/DDoS": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "support": 0
+            },
+            "Other Attack": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0,
+              "support": 15980
+            },
+            "Port Scan": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "support": 0
+            },
+            "Unknown/Unclassified": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "support": 0
+            }
+          },
+          "class_order": [
+            "Normal",
+            "C&C",
+            "DoS/DDoS",
+            "Other Attack",
+            "Port Scan",
+            "Unknown/Unclassified"
+          ],
+          "unknown": 0,
+          "coverage": 1.0
+        },
+        "malware-43-1": {
+          "accuracy": 0.4232459060045267,
+          "balanced_accuracy": 0.646551724137931,
+          "macro_precision": 0.75,
+          "macro_recall": 0.646551724137931,
+          "macro_f1": 0.6847826086956521,
+          "weighted_f1": 0.4238363443760745,
+          "benign_fpr": 0.0,
+          "attack_recall": 1.0,
+          "confusion_matrix": [
+            [
+              2202,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              17,
+              11,
+              0,
+              0,
+              1
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              960,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              4320
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          ],
+          "per_class": {
+            "Normal": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0,
+              "support": 2202
+            },
+            "C&C": {
+              "precision": 1.0,
+              "recall": 0.5862068965517241,
+              "f1": 0.7391304347826086,
+              "support": 29
+            },
+            "DoS/DDoS": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "support": 0
+            },
+            "Other Attack": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0,
+              "support": 960
+            },
+            "Port Scan": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "support": 4320
+            },
+            "Unknown/Unclassified": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "support": 0
+            }
+          },
+          "class_order": [
+            "Normal",
+            "C&C",
+            "DoS/DDoS",
+            "Other Attack",
+            "Port Scan",
+            "Unknown/Unclassified"
+          ],
+          "unknown": 4321,
+          "coverage": 0.4247104247104247
+        },
+        "malware-9-1": {
+          "accuracy": 0.44888757483923425,
+          "balanced_accuracy": 0.7036315839317837,
+          "macro_precision": 0.581914709633554,
+          "macro_recall": 0.7036315839317837,
+          "macro_f1": 0.43726941246681994,
+          "weighted_f1": 0.5764307893243052,
+          "benign_fpr": 0.013293943870014771,
+          "attack_recall": 0.7368502956738251,
+          "confusion_matrix": [
+            [
+              668,
+              3,
+              0,
+              0,
+              6,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              3382,
+              4065,
+              0,
+              0,
+              5405,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          ],
+          "per_class": {
+            "Normal": {
+              "precision": 0.16493827160493826,
+              "recall": 0.9867060561299852,
+              "f1": 0.28263169028982443,
+              "support": 677
+            },
+            "C&C": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "support": 0
+            },
+            "DoS/DDoS": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "support": 0
+            },
+            "Other Attack": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "support": 0
+            },
+            "Port Scan": {
+              "precision": 0.9988911476621697,
+              "recall": 0.42055711173358235,
+              "f1": 0.5919071346438154,
+              "support": 12852
+            },
+            "Unknown/Unclassified": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "support": 0
+            }
+          },
+          "class_order": [
+            "Normal",
+            "C&C",
+            "DoS/DDoS",
+            "Other Attack",
+            "Port Scan",
+            "Unknown/Unclassified"
+          ],
+          "unknown": 0,
+          "coverage": 1.0
+        }
+      },
+      "mean_capture_macro_f1": 0.6316644762469322,
+      "fold_subtype_temperatures": {},
+      "vmware_benign": {
+        "support": 16,
+        "fp": 0,
+        "fpr": 0.0
+      },
+      "single_precomputed_feature_ms_64_rows": {
+        "p50": 5.153050002263626,
+        "p95": 8.87217500021506
+      },
+      "single_batch_max_probability_delta": 0.0
+    },
+    "two_stage": {
+      "pooled": {
+        "accuracy": 0.5346073033449381,
+        "balanced_accuracy": 0.4966106424608888,
+        "macro_precision": 0.49937891641443166,
+        "macro_recall": 0.4966106424608888,
+        "macro_f1": 0.40943686546376573,
+        "weighted_f1": 0.5806826508870896,
+        "benign_fpr": 0.0034554250172771253,
+        "attack_recall": 0.8613362435603203,
+        "confusion_matrix": [
+          [
+            2884,
+            0,
+            5,
+            0,
+            5,
+            0
+          ],
+          [
+            9,
+            12,
+            9,
+            0,
+            22,
+            0
+          ],
+          [
+            0,
+            4,
+            0,
+            0,
+            0,
+            7036
+          ],
+          [
+            0,
+            3,
+            0,
+            23967,
+            0,
+            0
+          ],
+          [
+            8631,
+            29,
+            10272,
+            0,
+            7995,
+            4320
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        ],
+        "per_class": {
+          "Normal": {
+            "precision": 0.25026032627559874,
+            "recall": 0.9965445749827229,
+            "f1": 0.4000554861978083,
+            "support": 2894
+          },
+          "C&C": {
+            "precision": 0.25,
+            "recall": 0.23076923076923078,
+            "f1": 0.24,
+            "support": 52
+          },
+          "DoS/DDoS": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "support": 7040
+          },
+          "Other Attack": {
+            "precision": 1.0,
+            "recall": 0.999874843554443,
+            "f1": 0.9999374178609425,
+            "support": 23970
+          },
+          "Port Scan": {
+            "precision": 0.9966342557965595,
+            "recall": 0.25586456299804783,
+            "f1": 0.4071914232600779,
+            "support": 31247
+          },
+          "Unknown/Unclassified": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "support": 0
+          }
+        },
+        "class_order": [
+          "Normal",
+          "C&C",
+          "DoS/DDoS",
+          "Other Attack",
+          "Port Scan",
+          "Unknown/Unclassified"
+        ],
+        "unknown": 11356,
+        "coverage": 0.825836234529086
+      },
+      "by_capture": {
+        "malware-17-1": {
+          "accuracy": 0.5246786449826006,
+          "balanced_accuracy": 0.43689107502307467,
+          "macro_precision": 0.619845101329547,
+          "macro_recall": 0.43689107502307467,
+          "macro_f1": 0.48156181589017166,
+          "weighted_f1": 0.6044687456999635,
+          "benign_fpr": 0.6153846153846154,
+          "attack_recall": 1.0,
+          "confusion_matrix": [
+            [
+              5,
+              0,
+              5,
+              0,
+              3,
+              0
+            ],
+            [
+              0,
+              1,
+              0,
+              0,
+              3,
+              0
+            ],
+            [
+              0,
+              4,
+              0,
+              0,
+              0,
+              7036
+            ],
+            [
+              0,
+              1,
+              0,
+              7029,
+              0,
+              0
+            ],
+            [
+              0,
+              4,
+              6330,
+              0,
+              7741,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          ],
+          "per_class": {
+            "Normal": {
+              "precision": 1.0,
+              "recall": 0.38461538461538464,
+              "f1": 0.5555555555555556,
+              "support": 13
+            },
+            "C&C": {
+              "precision": 0.1,
+              "recall": 0.25,
+              "f1": 0.14285714285714285,
+              "support": 4
+            },
+            "DoS/DDoS": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "support": 7040
+            },
+            "Other Attack": {
+              "precision": 1.0,
+              "recall": 0.9998577524893314,
+              "f1": 0.9999288711857174,
+              "support": 7030
+            },
+            "Port Scan": {
+              "precision": 0.9992255066477346,
+              "recall": 0.5499822380106572,
+              "f1": 0.7094675098524424,
+              "support": 14075
+            },
+            "Unknown/Unclassified": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "support": 0
+            }
+          },
+          "class_order": [
+            "Normal",
+            "C&C",
+            "DoS/DDoS",
+            "Other Attack",
+            "Port Scan",
+            "Unknown/Unclassified"
+          ],
+          "unknown": 7036,
+          "coverage": 0.7501597897876571
+        },
+        "malware-36-1": {
+          "accuracy": 0.9986875820261234,
+          "balanced_accuracy": 0.666624947851481,
+          "macro_precision": 0.6666666666666666,
+          "macro_recall": 0.666624947851481,
+          "macro_f1": 0.6666458059536474,
+          "weighted_f1": 0.9987500742089782,
+          "benign_fpr": 0.0,
+          "attack_recall": 1.0,
+          "confusion_matrix": [
+            [
+              2,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              19,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              2,
+              0,
+              15978,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          ],
+          "per_class": {
+            "Normal": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0,
+              "support": 2
+            },
+            "C&C": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "support": 19
+            },
+            "DoS/DDoS": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "support": 0
+            },
+            "Other Attack": {
+              "precision": 1.0,
+              "recall": 0.999874843554443,
+              "f1": 0.9999374178609425,
+              "support": 15980
+            },
+            "Port Scan": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "support": 0
+            },
+            "Unknown/Unclassified": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "support": 0
+            }
+          },
+          "class_order": [
+            "Normal",
+            "C&C",
+            "DoS/DDoS",
+            "Other Attack",
+            "Port Scan",
+            "Unknown/Unclassified"
+          ],
+          "unknown": 0,
+          "coverage": 1.0
+        },
+        "malware-43-1": {
+          "accuracy": 0.4224470776194914,
+          "balanced_accuracy": 0.5948275862068966,
+          "macro_precision": 0.7489823609226595,
+          "macro_recall": 0.5948275862068966,
+          "macro_f1": 0.6369901427600272,
+          "weighted_f1": 0.42250821161367585,
+          "benign_fpr": 0.0,
+          "attack_recall": 0.9983047654925598,
+          "confusion_matrix": [
+            [
+              2202,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              9,
+              11,
+              9,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              960,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              4320
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          ],
+          "per_class": {
+            "Normal": {
+              "precision": 0.9959294436906377,
+              "recall": 1.0,
+              "f1": 0.9979605710401088,
+              "support": 2202
+            },
+            "C&C": {
+              "precision": 1.0,
+              "recall": 0.3793103448275862,
+              "f1": 0.55,
+              "support": 29
+            },
+            "DoS/DDoS": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "support": 0
+            },
+            "Other Attack": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0,
+              "support": 960
+            },
+            "Port Scan": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "support": 4320
+            },
+            "Unknown/Unclassified": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "support": 0
+            }
+          },
+          "class_order": [
+            "Normal",
+            "C&C",
+            "DoS/DDoS",
+            "Other Attack",
+            "Port Scan",
+            "Unknown/Unclassified"
+          ],
+          "unknown": 4320,
+          "coverage": 0.4248435627745973
+        },
+        "malware-9-1": {
+          "accuracy": 0.0686673072658733,
+          "balanced_accuracy": 0.5084046255955197,
+          "macro_precision": 0.5323606745647969,
+          "macro_recall": 0.5084046255955197,
+          "macro_f1": 0.0869924248090842,
+          "weighted_f1": 0.04358262743939461,
+          "benign_fpr": 0.0029542097488921715,
+          "attack_recall": 0.3284313725490196,
+          "confusion_matrix": [
+            [
+              675,
+              0,
+              0,
+              0,
+              2,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              8631,
+              25,
+              3942,
+              0,
+              254,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          ],
+          "per_class": {
+            "Normal": {
+              "precision": 0.0725338491295938,
+              "recall": 0.9970457902511078,
+              "f1": 0.13522989081438444,
+              "support": 677
+            },
+            "C&C": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "support": 0
+            },
+            "DoS/DDoS": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "support": 0
+            },
+            "Other Attack": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "support": 0
+            },
+            "Port Scan": {
+              "precision": 0.9921875,
+              "recall": 0.01976346093993153,
+              "f1": 0.03875495880378395,
+              "support": 12852
+            },
+            "Unknown/Unclassified": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "support": 0
+            }
+          },
+          "class_order": [
+            "Normal",
+            "C&C",
+            "DoS/DDoS",
+            "Other Attack",
+            "Port Scan",
+            "Unknown/Unclassified"
+          ],
+          "unknown": 0,
+          "coverage": 1.0
+        }
+      },
+      "mean_capture_macro_f1": 0.4680475473532326,
+      "fold_subtype_temperatures": {},
+      "vmware_benign": {
+        "support": 16,
+        "fp": 0,
+        "fpr": 0.0
+      },
+      "single_precomputed_feature_ms_64_rows": {
+        "p50": 7.293149999895832,
+        "p95": 8.080215003792546
+      },
+      "single_batch_max_probability_delta": 0.0
+    },
+    "paired_control": {
+      "pooled": {
+        "accuracy": 0.5346073033449381,
+        "balanced_accuracy": 0.4966106424608888,
+        "macro_precision": 0.49937891641443166,
+        "macro_recall": 0.4966106424608888,
+        "macro_f1": 0.40943686546376573,
+        "weighted_f1": 0.5806826508870896,
+        "benign_fpr": 0.0034554250172771253,
+        "attack_recall": 0.8613362435603203,
+        "confusion_matrix": [
+          [
+            2884,
+            0,
+            5,
+            0,
+            5,
+            0
+          ],
+          [
+            9,
+            12,
+            9,
+            0,
+            22,
+            0
+          ],
+          [
+            0,
+            4,
+            0,
+            0,
+            0,
+            7036
+          ],
+          [
+            0,
+            3,
+            0,
+            23967,
+            0,
+            0
+          ],
+          [
+            8631,
+            29,
+            10272,
+            0,
+            7995,
+            4320
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        ],
+        "per_class": {
+          "Normal": {
+            "precision": 0.25026032627559874,
+            "recall": 0.9965445749827229,
+            "f1": 0.4000554861978083,
+            "support": 2894
+          },
+          "C&C": {
+            "precision": 0.25,
+            "recall": 0.23076923076923078,
+            "f1": 0.24,
+            "support": 52
+          },
+          "DoS/DDoS": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "support": 7040
+          },
+          "Other Attack": {
+            "precision": 1.0,
+            "recall": 0.999874843554443,
+            "f1": 0.9999374178609425,
+            "support": 23970
+          },
+          "Port Scan": {
+            "precision": 0.9966342557965595,
+            "recall": 0.25586456299804783,
+            "f1": 0.4071914232600779,
+            "support": 31247
+          },
+          "Unknown/Unclassified": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "support": 0
+          }
+        },
+        "class_order": [
+          "Normal",
+          "C&C",
+          "DoS/DDoS",
+          "Other Attack",
+          "Port Scan",
+          "Unknown/Unclassified"
+        ],
+        "unknown": 11356,
+        "coverage": 0.825836234529086
+      },
+      "by_capture": {
+        "malware-17-1": {
+          "accuracy": 0.5246786449826006,
+          "balanced_accuracy": 0.43689107502307467,
+          "macro_precision": 0.619845101329547,
+          "macro_recall": 0.43689107502307467,
+          "macro_f1": 0.48156181589017166,
+          "weighted_f1": 0.6044687456999635,
+          "benign_fpr": 0.6153846153846154,
+          "attack_recall": 1.0,
+          "confusion_matrix": [
+            [
+              5,
+              0,
+              5,
+              0,
+              3,
+              0
+            ],
+            [
+              0,
+              1,
+              0,
+              0,
+              3,
+              0
+            ],
+            [
+              0,
+              4,
+              0,
+              0,
+              0,
+              7036
+            ],
+            [
+              0,
+              1,
+              0,
+              7029,
+              0,
+              0
+            ],
+            [
+              0,
+              4,
+              6330,
+              0,
+              7741,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          ],
+          "per_class": {
+            "Normal": {
+              "precision": 1.0,
+              "recall": 0.38461538461538464,
+              "f1": 0.5555555555555556,
+              "support": 13
+            },
+            "C&C": {
+              "precision": 0.1,
+              "recall": 0.25,
+              "f1": 0.14285714285714285,
+              "support": 4
+            },
+            "DoS/DDoS": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "support": 7040
+            },
+            "Other Attack": {
+              "precision": 1.0,
+              "recall": 0.9998577524893314,
+              "f1": 0.9999288711857174,
+              "support": 7030
+            },
+            "Port Scan": {
+              "precision": 0.9992255066477346,
+              "recall": 0.5499822380106572,
+              "f1": 0.7094675098524424,
+              "support": 14075
+            },
+            "Unknown/Unclassified": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "support": 0
+            }
+          },
+          "class_order": [
+            "Normal",
+            "C&C",
+            "DoS/DDoS",
+            "Other Attack",
+            "Port Scan",
+            "Unknown/Unclassified"
+          ],
+          "unknown": 7036,
+          "coverage": 0.7501597897876571
+        },
+        "malware-36-1": {
+          "accuracy": 0.9986875820261234,
+          "balanced_accuracy": 0.666624947851481,
+          "macro_precision": 0.6666666666666666,
+          "macro_recall": 0.666624947851481,
+          "macro_f1": 0.6666458059536474,
+          "weighted_f1": 0.9987500742089782,
+          "benign_fpr": 0.0,
+          "attack_recall": 1.0,
+          "confusion_matrix": [
+            [
+              2,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              19,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              2,
+              0,
+              15978,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          ],
+          "per_class": {
+            "Normal": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0,
+              "support": 2
+            },
+            "C&C": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "support": 19
+            },
+            "DoS/DDoS": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "support": 0
+            },
+            "Other Attack": {
+              "precision": 1.0,
+              "recall": 0.999874843554443,
+              "f1": 0.9999374178609425,
+              "support": 15980
+            },
+            "Port Scan": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "support": 0
+            },
+            "Unknown/Unclassified": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "support": 0
+            }
+          },
+          "class_order": [
+            "Normal",
+            "C&C",
+            "DoS/DDoS",
+            "Other Attack",
+            "Port Scan",
+            "Unknown/Unclassified"
+          ],
+          "unknown": 0,
+          "coverage": 1.0
+        },
+        "malware-43-1": {
+          "accuracy": 0.4224470776194914,
+          "balanced_accuracy": 0.5948275862068966,
+          "macro_precision": 0.7489823609226595,
+          "macro_recall": 0.5948275862068966,
+          "macro_f1": 0.6369901427600272,
+          "weighted_f1": 0.42250821161367585,
+          "benign_fpr": 0.0,
+          "attack_recall": 0.9983047654925598,
+          "confusion_matrix": [
+            [
+              2202,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              9,
+              11,
+              9,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              960,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              4320
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          ],
+          "per_class": {
+            "Normal": {
+              "precision": 0.9959294436906377,
+              "recall": 1.0,
+              "f1": 0.9979605710401088,
+              "support": 2202
+            },
+            "C&C": {
+              "precision": 1.0,
+              "recall": 0.3793103448275862,
+              "f1": 0.55,
+              "support": 29
+            },
+            "DoS/DDoS": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "support": 0
+            },
+            "Other Attack": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0,
+              "support": 960
+            },
+            "Port Scan": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "support": 4320
+            },
+            "Unknown/Unclassified": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "support": 0
+            }
+          },
+          "class_order": [
+            "Normal",
+            "C&C",
+            "DoS/DDoS",
+            "Other Attack",
+            "Port Scan",
+            "Unknown/Unclassified"
+          ],
+          "unknown": 4320,
+          "coverage": 0.4248435627745973
+        },
+        "malware-9-1": {
+          "accuracy": 0.0686673072658733,
+          "balanced_accuracy": 0.5084046255955197,
+          "macro_precision": 0.5323606745647969,
+          "macro_recall": 0.5084046255955197,
+          "macro_f1": 0.0869924248090842,
+          "weighted_f1": 0.04358262743939461,
+          "benign_fpr": 0.0029542097488921715,
+          "attack_recall": 0.3284313725490196,
+          "confusion_matrix": [
+            [
+              675,
+              0,
+              0,
+              0,
+              2,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              8631,
+              25,
+              3942,
+              0,
+              254,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          ],
+          "per_class": {
+            "Normal": {
+              "precision": 0.0725338491295938,
+              "recall": 0.9970457902511078,
+              "f1": 0.13522989081438444,
+              "support": 677
+            },
+            "C&C": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "support": 0
+            },
+            "DoS/DDoS": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "support": 0
+            },
+            "Other Attack": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "support": 0
+            },
+            "Port Scan": {
+              "precision": 0.9921875,
+              "recall": 0.01976346093993153,
+              "f1": 0.03875495880378395,
+              "support": 12852
+            },
+            "Unknown/Unclassified": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "support": 0
+            }
+          },
+          "class_order": [
+            "Normal",
+            "C&C",
+            "DoS/DDoS",
+            "Other Attack",
+            "Port Scan",
+            "Unknown/Unclassified"
+          ],
+          "unknown": 0,
+          "coverage": 1.0
+        }
+      },
+      "mean_capture_macro_f1": 0.4680475473532326,
+      "fold_subtype_temperatures": {
+        "malware-17-1": 3.0,
+        "malware-36-1": 3.0,
+        "malware-43-1": 3.0,
+        "malware-9-1": 3.0
+      },
+      "vmware_benign": {
+        "support": 16,
+        "fp": 0,
+        "fpr": 0.0
+      },
+      "single_precomputed_feature_ms_64_rows": {
+        "p50": 7.527149999077665,
+        "p95": 8.63433000195073
+      },
+      "single_batch_max_probability_delta": 0.0
+    },
+    "portless_subtype": {
+      "pooled": {
+        "accuracy": 0.5202061254850237,
+        "balanced_accuracy": 0.5153396064450898,
+        "macro_precision": 0.4162466690228686,
+        "macro_recall": 0.5153396064450898,
+        "macro_f1": 0.41528855534292075,
+        "weighted_f1": 0.4970430805429958,
+        "benign_fpr": 0.0034554250172771253,
+        "attack_recall": 0.8613362435603203,
+        "confusion_matrix": [
+          [
+            2884,
+            5,
+            0,
+            3,
+            2,
+            0
+          ],
+          [
+            9,
+            22,
+            0,
+            18,
+            3,
+            0
+          ],
+          [
+            0,
+            4,
+            0,
+            0,
+            7036,
+            0
+          ],
+          [
+            0,
+            2,
+            0,
+            16938,
+            7030,
+            0
+          ],
+          [
+            8631,
+            0,
+            0,
+            8541,
+            14075,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        ],
+        "per_class": {
+          "Normal": {
+            "precision": 0.25026032627559874,
+            "recall": 0.9965445749827229,
+            "f1": 0.4000554861978083,
+            "support": 2894
+          },
+          "C&C": {
+            "precision": 0.6666666666666666,
+            "recall": 0.4230769230769231,
+            "f1": 0.5176470588235295,
+            "support": 52
+          },
+          "DoS/DDoS": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "support": 7040
+          },
+          "Other Attack": {
+            "precision": 0.664235294117647,
+            "recall": 0.7066332916145182,
+            "f1": 0.6847786537295331,
+            "support": 23970
+          },
+          "Port Scan": {
+            "precision": 0.5000710580544304,
+            "recall": 0.45044324255128493,
+            "f1": 0.4739615779637331,
+            "support": 31247
+          },
+          "Unknown/Unclassified": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "support": 0
+          }
+        },
+        "class_order": [
+          "Normal",
+          "C&C",
+          "DoS/DDoS",
+          "Other Attack",
+          "Port Scan",
+          "Unknown/Unclassified"
+        ],
+        "unknown": 0,
+        "coverage": 1.0
+      },
+      "by_capture": {
+        "malware-17-1": {
+          "accuracy": 0.5,
+          "balanced_accuracy": 0.3269230769230769,
+          "macro_precision": 0.3182066911520061,
+          "macro_recall": 0.3269230769230769,
+          "macro_f1": 0.27113321858501643,
+          "weighted_f1": 0.33352193389549656,
+          "benign_fpr": 0.6153846153846154,
+          "attack_recall": 1.0,
+          "confusion_matrix": [
+            [
+              5,
+              5,
+              0,
+              3,
+              0,
+              0
+            ],
+            [
+              0,
+              1,
+              0,
+              0,
+              3,
+              0
+            ],
+            [
+              0,
+              4,
+              0,
+              0,
+              7036,
+              0
+            ],
+            [
+              0,
+              1,
+              0,
+              0,
+              7029,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              14075,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          ],
+          "per_class": {
+            "Normal": {
+              "precision": 1.0,
+              "recall": 0.38461538461538464,
+              "f1": 0.5555555555555556,
+              "support": 13
+            },
+            "C&C": {
+              "precision": 0.09090909090909091,
+              "recall": 0.25,
+              "f1": 0.13333333333333333,
+              "support": 4
+            },
+            "DoS/DDoS": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "support": 7040
+            },
+            "Other Attack": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "support": 7030
+            },
+            "Port Scan": {
+              "precision": 0.5001243648509398,
+              "recall": 1.0,
+              "f1": 0.6667772040361931,
+              "support": 14075
+            },
+            "Unknown/Unclassified": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "support": 0
+            }
+          },
+          "class_order": [
+            "Normal",
+            "C&C",
+            "DoS/DDoS",
+            "Other Attack",
+            "Port Scan",
+            "Unknown/Unclassified"
+          ],
+          "unknown": 0,
+          "coverage": 1.0
+        },
+        "malware-36-1": {
+          "accuracy": 0.9993125429660646,
+          "balanced_accuracy": 0.842063544342709,
+          "macro_precision": 0.9695093172293398,
+          "macro_recall": 0.842063544342709,
+          "macro_f1": 0.8887741872695104,
+          "weighted_f1": 0.9992605381559696,
+          "benign_fpr": 0.0,
+          "attack_recall": 1.0,
+          "confusion_matrix": [
+            [
+              2,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              10,
+              0,
+              9,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              1,
+              0,
+              15978,
+              1,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          ],
+          "per_class": {
+            "Normal": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0,
+              "support": 2
+            },
+            "C&C": {
+              "precision": 0.9090909090909091,
+              "recall": 0.5263157894736842,
+              "f1": 0.6666666666666666,
+              "support": 19
+            },
+            "DoS/DDoS": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "support": 0
+            },
+            "Other Attack": {
+              "precision": 0.9994370425971102,
+              "recall": 0.999874843554443,
+              "f1": 0.999655895141865,
+              "support": 15980
+            },
+            "Port Scan": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "support": 0
+            },
+            "Unknown/Unclassified": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "support": 0
+            }
+          },
+          "class_order": [
+            "Normal",
+            "C&C",
+            "DoS/DDoS",
+            "Other Attack",
+            "Port Scan",
+            "Unknown/Unclassified"
+          ],
+          "unknown": 0,
+          "coverage": 1.0
+        },
+        "malware-43-1": {
+          "accuracy": 0.4224470776194914,
+          "balanced_accuracy": 0.5948275862068966,
+          "macro_precision": 0.5443595588806855,
+          "macro_recall": 0.5948275862068966,
+          "macro_f1": 0.4638024327264218,
+          "weighted_f1": 0.3339659660366496,
+          "benign_fpr": 0.0,
+          "attack_recall": 0.9983047654925598,
+          "confusion_matrix": [
+            [
+              2202,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              9,
+              11,
+              0,
+              9,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              960,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              4320,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          ],
+          "per_class": {
+            "Normal": {
+              "precision": 0.9959294436906377,
+              "recall": 1.0,
+              "f1": 0.9979605710401088,
+              "support": 2202
+            },
+            "C&C": {
+              "precision": 1.0,
+              "recall": 0.3793103448275862,
+              "f1": 0.55,
+              "support": 29
+            },
+            "DoS/DDoS": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "support": 0
+            },
+            "Other Attack": {
+              "precision": 0.18150879183210436,
+              "recall": 1.0,
+              "f1": 0.3072491598655785,
+              "support": 960
+            },
+            "Port Scan": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "support": 4320
+            },
+            "Unknown/Unclassified": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "support": 0
+            }
+          },
+          "class_order": [
+            "Normal",
+            "C&C",
+            "DoS/DDoS",
+            "Other Attack",
+            "Port Scan",
+            "Unknown/Unclassified"
+          ],
+          "unknown": 0,
+          "coverage": 1.0
+        },
+        "malware-9-1": {
+          "accuracy": 0.0498928228250425,
+          "balanced_accuracy": 0.4985228951255539,
+          "macro_precision": 0.0362669245647969,
+          "macro_recall": 0.4985228951255539,
+          "macro_f1": 0.06761494540719222,
+          "weighted_f1": 0.006766992097075783,
+          "benign_fpr": 0.0029542097488921715,
+          "attack_recall": 0.3284313725490196,
+          "confusion_matrix": [
+            [
+              675,
+              0,
+              0,
+              0,
+              2,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              8631,
+              0,
+              0,
+              4221,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          ],
+          "per_class": {
+            "Normal": {
+              "precision": 0.0725338491295938,
+              "recall": 0.9970457902511078,
+              "f1": 0.13522989081438444,
+              "support": 677
+            },
+            "C&C": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "support": 0
+            },
+            "DoS/DDoS": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "support": 0
+            },
+            "Other Attack": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "support": 0
+            },
+            "Port Scan": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "support": 12852
+            },
+            "Unknown/Unclassified": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "support": 0
+            }
+          },
+          "class_order": [
+            "Normal",
+            "C&C",
+            "DoS/DDoS",
+            "Other Attack",
+            "Port Scan",
+            "Unknown/Unclassified"
+          ],
+          "unknown": 0,
+          "coverage": 1.0
+        }
+      },
+      "mean_capture_macro_f1": 0.4228311959970352,
+      "fold_subtype_temperatures": {
+        "malware-17-1": 1.5,
+        "malware-36-1": 3.0,
+        "malware-43-1": 3.0,
+        "malware-9-1": 3.0
+      },
+      "vmware_benign": {
+        "support": 16,
+        "fp": 0,
+        "fpr": 0.0
+      },
+      "single_precomputed_feature_ms_64_rows": {
+        "p50": 7.812199997715652,
+        "p95": 8.96032500277215
+      },
+      "single_batch_max_probability_delta": 0.0
+    }
+  },
+  "screen_passed": false,
+  "promoted": false
+}
