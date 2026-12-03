@@ -1,0 +1,82 @@
+{
+  "version": "DA005-IoT23-V11.1",
+  "doi": "10.5281/zenodo.4743746",
+  "license": "CC BY 4.0",
+  "selection": "Leading bytes of official labeled logs, complete lines only, preserving capture order. Capture/session and publisher-declared monitored device address assigned to one split before fetching log rows. Physical device independence is unverified. No row resampling.",
+  "taxonomy_version": "iot23-behavior-v1",
+  "captures": [
+    {
+      "id": "1-1",
+      "split": "train",
+      "subject_address": "192.168.100.103",
+      "prefix_bytes": 5242880
+    },
+    {
+      "id": "3-1",
+      "split": "train",
+      "subject_address": "192.168.2.5",
+      "prefix_bytes": 5242880
+    },
+    {
+      "id": "35-1",
+      "split": "train",
+      "subject_address": "192.168.1.195",
+      "prefix_bytes": 5242880
+    },
+    {
+      "id": "60-1",
+      "split": "train",
+      "subject_address": "192.168.1.195",
+      "prefix_bytes": 5242880
+    },
+    {
+      "id": "34-1",
+      "split": "train",
+      "subject_address": "192.168.1.195",
+      "prefix_bytes": 3145728
+    },
+    {
+      "id": "8-1",
+      "split": "train",
+      "subject_address": "192.168.100.113",
+      "prefix_bytes": 2097152
+    },
+    {
+      "id": "42-1",
+      "split": "train",
+      "subject_address": "192.168.1.197",
+      "prefix_bytes": 1048576
+    },
+    {
+      "id": "9-1",
+      "split": "validation",
+      "subject_address": "192.168.100.111",
+      "prefix_bytes": 2097152
+    },
+    {
+      "id": "36-1",
+      "split": "validation",
+      "subject_address": "192.168.1.198",
+      "prefix_bytes": 2097152
+    },
+    {
+      "id": "43-1",
+      "log_directory": "labeled",
+      "split": "validation",
+      "subject_address": "192.168.1.198",
+      "prefix_bytes": 1048576
+    },
+    {
+      "id": "48-1",
+      "split": "test",
+      "subject_address": "192.168.1.200",
+      "prefix_bytes": 2621440
+    },
+    {
+      "id": "7-1",
+      "split": "test",
+      "subject_address": "192.168.100.108",
+      "prefix_bytes": 2621440
+    }
+  ]
+}

@@ -1,5 +1,7 @@
 # DA005 — Tài liệu chuẩn bị bảo vệ hội đồng
 
+Phần dưới ghi lại giai đoạn benchmark UNSW-NB15 ngoại tuyến. Hồ sơ trình bày hiện hành bao gồm kết quả Zeek/IoT-23, hai phiên VMware kiểm tra kỹ thuật và phần nghiệm thu thực nghiệm còn chờ sinh viên. [Báo cáo nghiên cứu V8](DA005_RESEARCH_REPORT_V8.md) · [Runbook trình diễn](DA005_DEMO_RUNBOOK.md)
+
 Tài liệu giải thích sản phẩm, không phải minh chứng mô hình đã đạt chỉ số nào đó.
 
 ## Trình tự demo dự kiến

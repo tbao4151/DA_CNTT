@@ -1,0 +1,81 @@
+{
+  "mode": "v12_web_mixed_traffic_chrome_e2e",
+  "route_statuses": {
+    "/": 200,
+    "/automated-lab": 200,
+    "/cyber-lab": 200,
+    "/new-log-review": 200,
+    "/red-team-lab": 200,
+    "/vmware-progress": 200,
+    "/vmware-session": 200
+  },
+  "direct_vmware_plus_public_ucb1": {
+    "model_id": "v11_7_direct",
+    "dataset_id": "vmware_benign_plus_public_attack_v11_8",
+    "strategy": "ucb1",
+    "rounds": 6,
+    "total_flows": 18,
+    "normal_count": 16,
+    "suspicious_count": 2,
+    "candidate_count": 2,
+    "unknown_count": 0,
+    "reviewed_total": 1,
+    "predicted_categories": {
+      "Normal": 16,
+      "C&C": 1,
+      "Port Scan": 1
+    },
+    "median_inference_ms": 7.7725,
+    "journal_integrity": "PASS",
+    "max_batch_online_difference": 0,
+    "post_hoc_evaluation": {
+      "benign_support": 16,
+      "benign_fp": 0,
+      "benign_fpr": 0,
+      "attack_support": 2,
+      "attack_tp": 2,
+      "attack_recall": 1,
+      "macro_f1_present_classes": 1,
+      "weighted_f1": 1
+    },
+    "export_sha256": "4b652f5514df5c5e2366047aa3ace00b8d2018bcb082c53963e30b0bc52dc013"
+  },
+  "two_stage_public_mixed_random": {
+    "model_id": "v11_7_two_stage",
+    "dataset_id": "public_iot23_mixed_v11_8",
+    "strategy": "random",
+    "rounds": 4,
+    "total_flows": 12,
+    "normal_count": 10,
+    "suspicious_count": 2,
+    "candidate_count": 2,
+    "unknown_count": 0,
+    "reviewed_total": 0,
+    "predicted_categories": {
+      "Normal": 10,
+      "C&C": 1,
+      "Port Scan": 1
+    },
+    "median_inference_ms": 9.2576,
+    "journal_integrity": "PASS",
+    "max_batch_online_difference": 0,
+    "post_hoc_evaluation": {
+      "benign_support": 10,
+      "benign_fp": 0,
+      "benign_fpr": 0,
+      "attack_support": 2,
+      "attack_tp": 2,
+      "attack_recall": 1,
+      "macro_f1_present_classes": 1,
+      "weighted_f1": 1
+    },
+    "export_sha256": "407d50e784a45bbbe3e86fb2401dabe4f5828a4eab20d7a16fe50c63cf6675c9"
+  },
+  "synthetic_fallback_verified": true,
+  "vmware_session_restored_v10_verified": true,
+  "page_errors": 0,
+  "figures": [
+    "docs/figures/v12-mixed-ai-demo.png",
+    "docs/figures/v12-vmware-session.png"
+  ]
+}

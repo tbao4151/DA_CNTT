@@ -5,11 +5,27 @@
 **Nhóm:** Nguyễn Văn Thiên Bảo (52300179) & Đặng Triệu Vỹ (52300274)  
 **Giảng viên hướng dẫn:** Trương Đình Tú
 
+Hồ sơ cuối kỳ gồm báo cáo Word/PDF đầy đủ, 13 slide và poster theo mẫu Khoa. Hướng dẫn chạy bản sạch, điều kiện cho replay AI và cách bổ sung bản scan có chữ ký nằm trong [hồ sơ nộp DA005](docs/DA005_FINAL_SUBMISSION.md).
+
+Bản RC dùng Next.js 15.5.29. Trên bốn capture thẩm định, bỏ cổng khỏi tầng subtype làm Macro F1 trung bình theo capture giảm từ 0,4681 xuống 0,4228. Hệ thống tiếp tục dùng v1 mặc định và V11-7 opt-in. [Benchmark theo capture](reports/v11_rc_subtype_benchmark.json) · [Kiểm chứng phần mềm](reports/v12_rc_verification.json)
+
 ## Sentinel Lab: Mini-SIEM + AI + SOC Workflow (Prototype)
+
+**Bàn giao V12 (cập nhật trên nền ổn định V10).** Để mở báo cáo, dàn ý slide/poster, cài bản sản phẩm hoặc chạy demo dự phòng bằng replay, bắt đầu từ [readme.txt](readme.txt) và [Kế hoạch tổng thể v1.4](docs/DA005_MASTER_PLAN.md). Checkpoint V9-3/V10 ổn định được bảo toàn tại `394a28375d6d70f92732fe32ce286a6723e1340c`.
+
+Bản sản phẩm thống nhất **V12** dùng Next.js và FastAPI trên loopback:
+- Tại `/automated-lab`, người dùng có thể chạy trực tiếp **Đánh giá Hỗn hợp AI Đa lớp V12** (`v11_7_direct` 9 đặc trưng / `v11_7_two_stage` 15 đặc trưng + Red Team `ucb1`/`random` + SSE + triage `Unclassified` + JSON SHA-256 khi máy có artifact `.skops` khóa) ngay phía trên chế độ dự phòng **V10 Synthetic Replay** (tự động chạy trên máy sạch không cần VMware).
+- Tại `/vmware-session`, Zeek Host-only gửi flow liên tục để Blue Team chấm điểm bằng v1 (ngưỡng 0,40 mặc định) hoặc v2 (0,15 opt-in) và xuất chứng cứ SHA-256 sau STOP.
+
+[Khởi động và demo](docs/DA005_DEMO_RUNBOOK.md) · [Dàn ý Slide & Poster V12](docs/DA005_SLIDE_AND_POSTER_OUTLINE_V12.md) · [Kiểm chứng Web E2E V12](reports/v12_web_mixed_demo_verification.json) · [Số liệu và hình cho báo cáo](docs/DA005_RESEARCH_REPORT_V8.md) · [Nghiệm thu G0–G7](docs/DA005_ACCEPTANCE_MATRIX.md).
 
 Nhóm lựa chọn **Network Flow Logs**, thiết kế một **bản mô phỏng Mini-SIEM** với AI phát hiện tấn công và quy trình SOC Analyst. Sản phẩm chạy cục bộ, đọc tệp lưu lượng mạng lịch sử UNSW-NB15, cho phép phân tích tương tác, tạo cảnh báo từ mô hình đã huấn luyện và theo dõi hồ sơ điều tra.
 
 **Phân biệt quan trọng:** Đây là prototype nghiên cứu, không phải SIEM/SOC vận hành thật; bản UNSW-NB15 train/test không cung cấp IP nguồn/đích và thời gian sự kiện gốc. Không được diễn giải thứ tự dòng là timeline thời gian. Các nhãn `label` / `attack_cat` chỉ là ground truth, **không phải input AI**.
+
+## Nghiên cứu Zeek V11–V12
+
+Corpus ngoại tuyến DA005-IoT23-V11.1 (`189.036` flow TRAIN sạch) được mở rộng ở V11-6 sang DA005-IoT23-V11.6 (`395.773` flow trên `22` capture / `14` host tách biệt, công khai đính chính provenance V11-7a `39-1+49-1`), và ở V11-7/V11-8 bổ sung thích ứng miền vô hại VMware (`0/28` FP ngoài TRAIN + `0/2` FP trên live VMware Chrome E2E cho cả `v11_7_direct` và `v11_7_two_stage`), đánh giá hỗn hợp 4 luồng và phân tích gốc rễ `DoS/DDoS`. Bản V12 đưa quy trình đánh giá hỗn hợp đa lớp này lên giao diện web `/automated-lab` ([v12_web_mixed_demo_verification.json](reports/v12_web_mixed_demo_verification.json)) với `0/16` và `0/10` benign FP, `2/2` attack TP và `Journal PASS`, đồng thời vẫn giữ nguyên bản demo ổn định V10 (`v1` 0,40 mặc định / `v2` 0,15 opt-in) và giữ **`G0/G1/G2/G7: PARTIAL`**, **`G3/G4/G5: PASS`**, **`G6: PENDING_STUDENT_EVIDENCE`**. [Báo cáo tổng hợp V11-8](docs/DA005_V11_8_FINAL_INTEGRATION.md) · [Báo cáo V11-7](docs/DA005_V11_7_DOMAIN_ADAPTATION.md) · [Dàn ý Slide & Poster V12](docs/DA005_SLIDE_AND_POSTER_OUTLINE_V12.md) · [Hướng dẫn chạy](docs/DA005_DEMO_RUNBOOK.md)
 
 ## Giao diện SOC mới · hướng dẫn người dùng
 
@@ -59,7 +75,7 @@ Sau khi có mô hình: Tab **AI & đánh giá** hiển thị kết quả test ch
 
 ## Cấu trúc mã nguồn
 
-**Kiểm kê kiến trúc hiện tại:** [Sentinel Lab implementation status](docs/SENTINEL_LAB_IMPLEMENTATION_STATUS.md). Dataset Mode và Cyber Lab Mode là hai luồng riêng; phần Zeek chỉ là nghiên cứu offline, không phải AI phát hiện live. Tài liệu [Cyber Lab architecture](docs/CYBER_LAB_ARCHITECTURE.md) có cả nhật ký các giai đoạn trước, không được hiểu mọi mục "pending" cũ là trạng thái hiện tại.
+**Kiến trúc hiện hành:** [Kiến trúc DA005](docs/DA005_SYSTEM_ARCHITECTURE.md) mô tả cả suy luận trên Zeek live và phân tích dataset ngoại tuyến. Các hướng dẫn Streamlit dưới đây mô tả công cụ ngoại tuyến. [Kiểm kê triển khai](docs/SENTINEL_LAB_IMPLEMENTATION_STATUS.md) và [lịch sử Cyber Lab](docs/CYBER_LAB_ARCHITECTURE.md) ghi lại các giai đoạn phát triển trước đó.
 
 ```text
 app.py                       Dataset Mode Streamlit / UNSW-NB15

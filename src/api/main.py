@@ -1148,6 +1148,7 @@ def create_app() -> FastAPI:
         offline_import_report_path: str = Form(default=""),
         offline_import_report_sha256: str = Form(default=""),
         offline_import_pcap_path: str = Form(default=""),
+        allow_public_corpus_manifest: bool = Form(default=False),
     ):
         log_bytes = await log_file.read(MAX_LOG_BYTES + 1)
         report_bytes = await report_file.read(MAX_NEW_LOG_REPORT_BYTES + 1)
@@ -1174,7 +1175,12 @@ def create_app() -> FastAPI:
                 or hashlib.sha256(manifest_bytes).hexdigest() != expected_manifest
             ):
                 raise ValueError("Pinned manifest SHA-256 mismatch")
-            captures, loaded_manifest_sha = load_experiment_manifest(manifest, lab_cidrs=cidrs)
+            captures, loaded_manifest_sha = load_experiment_manifest(
+                manifest,
+                lab_cidrs=None if allow_public_corpus_manifest else cidrs,
+                require_label_sha256=allow_public_corpus_manifest,
+                expected_manifest_sha256=expected_manifest,
+            )
             if loaded_manifest_sha != expected_manifest:
                 raise ValueError("Manifest changed during validation")
             dataset = build_labeled_lab_dataset(captures)
@@ -1233,6 +1239,7 @@ def create_app() -> FastAPI:
                 "expected_model_sha256": expected_model_sha256.strip(),
                 "lab_cidrs": cidrs,
                 "pcap_options": pcap_options,
+                "allow_public_corpus_manifest": bool(allow_public_corpus_manifest),
             },
             MAX_CACHED_NEW_LOG_SESSIONS,
         )
@@ -1260,6 +1267,10 @@ def create_app() -> FastAPI:
             "visible_flow_count": int(verified_result["visible_flow_count"]),
             "validation_threshold": float(verified_result["validation_threshold"]),
             "manifest_sha256": verified_result["declared_partition_check"]["manifest_sha256"],
+            "manifest_origin": (
+                "public_corpus_research_domain_shift"
+                if allow_public_corpus_manifest else "pinned_lab_manifest"
+            ),
             "report_sha256": review["report_sha256"],
             "declared_scope_sha256": verified_result["declared_scope_sha256"],
             "pcap_verified": pinned_pcap is not None,
@@ -1303,6 +1314,7 @@ def create_app() -> FastAPI:
                 research_alert_bundle_path=(research_queue_path.strip() or None),
                 expected_research_alert_bundle_sha256=(research_queue_sha.strip() or None),
                 research_alert_ref=(research_queue_ref.strip() or None),
+                allow_public_corpus_manifest=bool(session.get("allow_public_corpus_manifest", False)),
             )
         except (ValueError, TypeError, OSError, UnicodeError, OverflowError, RecursionError) as exc:
             raise HTTPException(
@@ -1338,9 +1350,15 @@ def create_app() -> FastAPI:
                 detail="Không thể đọc chi tiết hồ sơ SOC riêng tư.",
             ) from exc
 
-    # Bounded offline-only replay sessions; no VMware access or model inference.
+    # Bounded offline-only replay sessions; no VMware access or live exploitation.
     from .live_sessions import create_live_router
+    from .mixed_ai_sessions import create_mixed_ai_router
+    from .vmware_sessions import create_vmware_router
+    from .vmware_monitor import create_monitor_router
     app.include_router(create_live_router(_SYNTHETIC_ZEEK_SAMPLE))
+    app.include_router(create_mixed_ai_router())
+    app.include_router(create_vmware_router())
+    app.include_router(create_monitor_router())
 
     return app
 

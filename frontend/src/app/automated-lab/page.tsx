@@ -2,6 +2,7 @@
 
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { AppShell } from "@/components/AppShell";
+import { MixedTrafficLab } from "@/components/MixedTrafficLab";
 import { API_BASE_URL } from "@/lib/api";
 
 type Stage = "red" | "zeek" | "blue" | "soc" | "system";
@@ -155,6 +156,7 @@ export default function AutomatedLabPage() {
   const [error, setError] = useState<string | null>(null);
   const [streamStatus, setStreamStatus] = useState("Chưa kết nối");
   const [selectedStep, setSelectedStep] = useState<"red" | "zeek" | "blue" | "soc">("red");
+  const [labView, setLabView] = useState<"all" | "mixed" | "synthetic">("all");
 
   const refresh = useCallback(async (sessionId: string) => {
     const next = await apiRequest<LiveSession>(
@@ -311,17 +313,49 @@ export default function AutomatedLabPage() {
     <AppShell
       title="Autonomous Lab · Dual-AI Monitor"
       breadcrumb="Sentinel Lab / Automated Lab"
-      provenanceTag="SYNTHETIC REPLAY · EXECUTION OFF"
+      provenanceTag={labView === "synthetic" ? "SYNTHETIC REPLAY · EXECUTION OFF" : "V12 MIXED AI & SYNTHETIC REPLAY · EXECUTION OFF"}
     >
-      <div className="space-y-5">
+      <div className="space-y-6">
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-800 bg-slate-900/70 p-3 text-xs">
+          <div className="text-slate-300">
+            <strong className="text-slate-100">Chế độ phòng thí nghiệm tự động:</strong> Phân tách rạch ròi{" "}
+            <span className="text-cyan-300">V12 Mixed-Traffic AI (model V11-7 thật, dữ liệu replay có provenance)</span>{" "}
+            và{" "}
+            <span className="text-amber-300">V10 Synthetic Replay (dự phòng không inference)</span>.
+          </div>
+          <div className="flex flex-wrap gap-1.5" role="group" aria-label="Chọn chế độ hiển thị Automated Lab">
+            {[
+              { id: "all", label: "Tất cả (V12 AI + V10 Fallback)" },
+              { id: "mixed", label: "Mixed-Traffic AI (V12)" },
+              { id: "synthetic", label: "Synthetic Replay (V10)" },
+            ].map((tab) => (
+              <button
+                key={tab.id}
+                type="button"
+                aria-pressed={labView === tab.id}
+                onClick={() => setLabView(tab.id as "all" | "mixed" | "synthetic")}
+                className={`rounded-md border px-2.5 py-1 font-medium ${labView === tab.id ? "border-cyan-500 bg-cyan-950/60 text-cyan-200" : "border-slate-700 bg-slate-950 text-slate-300 hover:border-slate-500"}`}
+              >
+                {tab.label}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        {labView !== "synthetic" && (
+          <MixedTrafficLab onSwitchToSynthetic={() => setLabView("synthetic")} />
+        )}
+
+        {labView !== "mixed" && (
+        <div className="space-y-5">
         <section className="rounded-xl border border-amber-700/50 bg-amber-950/30 p-4">
           <p className="text-sm font-semibold text-amber-200">
-            Giai đoạn tích hợp đầu tiên — SYNTHETIC REPLAY, KHÔNG PHẢI LIVE ATTACK
+            Giai đoạn tích hợp đầu tiên (V10 Fallback) — SYNTHETIC REPLAY, KHÔNG PHẢI LIVE ATTACK
           </p>
           <p className="mt-2 text-xs leading-6 text-amber-100/80">
             Chế độ này chạy một vòng điều phối sự kiện trên fixture Zeek tổng hợp.
             Red Team chỉ chọn nhãn kịch bản; không điều khiển VMware, không phát lưu lượng.
-            Blue Team chưa suy luận trên Zeek nên không có cảnh báo AI hoặc độ chính xác thật.
+            Bước Blue Team ở chế độ này chỉ ghi sự kiện mô phỏng. Để xem suy luận trên conn.log thực, mở Giám sát VMware.
             Timeline được nhận liên tục qua SSE từ FastAPI, không phải hoạt ảnh giả.
           </p>
         </section>
@@ -474,8 +508,7 @@ export default function AutomatedLabPage() {
             )}
           </div>
           <p className="mt-3 text-xs text-slate-400">
-            Đường kiểm thử VMware giai đoạn 1 chạy riêng bằng CLI read-only; không nhập kết quả SSH/SCP hoặc research scoring vào phiên SSE synthetic này.
-            Xem docs/VMWARE_ZEEK_RESEARCH_BRIDGE.md.
+            Phiên VMware có journal và báo cáo riêng tại /vmware-session.
           </p>
         </section>
 
@@ -504,10 +537,11 @@ export default function AutomatedLabPage() {
           </div>
         </section>
         <p className="text-xs leading-5 text-slate-400">
-          Phiên demo này mới xác minh được contract Start → Stream → Stop → Report.
-          Bước tích hợp tiếp theo là kết nối Zeek Collector, adapter phát hiện AI theo schema phù hợp,
-          và trình thực thi kiểm thử được giới hạn trong mạng Host-only.
+          Phiên demo Synthetic Replay xác minh contract Start → Stream → Stop → Report (V10 Fallback).
+          Suy luận Blue Team thật trên replay có provenance nằm ở khối Mixed-Traffic AI phía trên; giám sát cảm biến Zeek VMware thật nằm tại <span className="font-mono text-slate-300">/vmware-session</span>.
         </p>
+        </div>
+        )}
       </div>
     </AppShell>
   );

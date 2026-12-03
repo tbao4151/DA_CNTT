@@ -98,6 +98,10 @@ def screen_candidate_zeek_matches(
             or attempt.get("port") != port
         ):
             raise ValueError("Benign receipt scenario/protocol/port mismatch")
+        if attempt.get("source_port") is not None and (
+            type(attempt["source_port"]) is not int or not 1 <= attempt["source_port"] <= 65535
+        ):
+            raise ValueError("Invalid benign probe source port")
         probe_times.append(_parse_utc(attempt.get("attempted_at_utc")))
 
     flows = parse_zeek_conn_log(zeek_raw)
@@ -108,6 +112,7 @@ def screen_candidate_zeek_matches(
         for flow in flows:
             if (
                 flow["uid"] in used_uids
+                or ("source_port" in attempts[index - 1] and flow["src_port"] != attempts[index - 1]["source_port"])
                 or flow["src_ip"] != source or flow["dst_ip"] != target
                 or flow["dst_port"] != port or flow["proto"] != proto
             ):

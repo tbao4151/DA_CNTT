@@ -1,0 +1,25 @@
+{
+  "version": "DA005-G2-V8.1",
+  "base": "f8751f29ec98db3ea022f4ca32d0da14d4904657",
+  "training_manifest_sha256": "940d97442723c0d9da1a3eb937ebf405d93bae0ebd9ff080922265637d07c087",
+  "models": {
+    "v1": {"sha256": "6b301da05c7c25a5b56df31018731b860788da8a184f7980afc4890849996fd3", "threshold": 0.4},
+    "v2": {"sha256": "05cde0495e589d77f1efc9105a76497b9d31784c54068979f445440213803731", "threshold": 0.15}
+  },
+  "exploratory_capture": {"id": "8-1", "sha256": "4877ca8f0f01902fbd18d28b7d06cb3d0be082355b7f2c8862c9deef1782eb8a"},
+  "heldout_capture": {
+    "id": "34-1",
+    "url": "https://mcfp.felk.cvut.cz/publicDatasets/IoT-23-Dataset/IndividualScenarios/CTU-IoT-Malware-Capture-34-1/bro/conn.log.labeled",
+    "bytes": 2926718,
+    "sha256": "d69e49b2aae8c1bd33286936531658202dec47d989f0439bad3f8be180467a6e",
+    "selection": "Complete previously unused capture within offline parser byte budget. Selected by availability and byte size before label inspection."
+  },
+  "comparators": {
+    "rule": "TCP and observed resp_pkts equal to zero. Binary score, cutoff 0.5.",
+    "higher_threshold": "Same frozen v2 score at cutoff 0.25.",
+    "flow_corroborated_v8_1": "Offline decision rule. Score min(v2, v1 * 0.15 / 0.40), cutoff 0.15, inclusive. Requires current-flow and contextual support.",
+    "singleton_window": "Ablation only. Reset causal state before every flow. Score frozen v2 with current flow as its only neighbor at cutoff 0.15."
+  },
+  "analysis": "Full file order. Reset state for each capture. Check normalized time/five-tuple non-overlap against all six declared splits, Somfy and 8-1. Compare on identical flows with original CTU labels joined after scoring. Report paired FP/FN changes, confusion, precision, recall, F1, FPR, average precision, ROC-AUC and descriptive Wilson intervals. Report benign v2 candidates lost after singleton ablation. Single capture cannot establish hardware or host independence, G6 event linkage or deployment latency.",
+  "decision": "Primary comparison: fewer FP than v2 on 34-1 without additional FN. Publish regardless of outcome. No threshold search, replacement capture, default promotion or G6 claim."
+}

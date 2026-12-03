@@ -1,0 +1,737 @@
+{
+  "report_version": 1,
+  "status": "OFFLINE_CORPUS_PASS",
+  "corpus": {
+    "dataset": "Stratosphere Lab CTU IoT-23 Dataset",
+    "license": "CC BY 4.0",
+    "doi": "10.5281/zenodo.4743746",
+    "manifest_sha256": "940d97442723c0d9da1a3eb937ebf405d93bae0ebd9ff080922265637d07c087",
+    "provenance_sha256": "100ab003d68d2b733a8a1b0b8b49739d66f39993051654693158b76c175a50cb",
+    "domain_shift_statement": "Public CTU IoT-23 captures contain Internet IoT malware and honeypot flows with non-RFC1918 endpoints. Metrics measure offline cross-scenario generalization on CTU IoT-23 only and do not establish attack detection accuracy on VMware Host-only lab traffic.",
+    "scenarios": [
+      {
+        "session_id": "iot23-mirai-44-1",
+        "host_group": "iot23_dev_44_1",
+        "split": "train",
+        "included_in_manifest": true,
+        "source_url": "https://mcfp.felk.cvut.cz/publicDatasets/IoT-23-Dataset/IndividualScenarios/CTU-IoT-Malware-Capture-44-1/bro/conn.log.labeled",
+        "raw_sha256": "12cd99bcda78140dd5f31cf3d786642f150e42e0ebc3599190f35314e406f71f",
+        "raw_bytes": 31179,
+        "conn_log_sha256": "d4e2bf0aba83259ddf9e2a8e3d634a230803eb9c5e86624a377dc3889ced0920",
+        "conn_log_bytes": 27781,
+        "labels_sha256": "4d828f5cd406f63d0df26274322f776d0ee7e6fb45257db74d7b534f29aa2315",
+        "flows": 237,
+        "benign": 211,
+        "malicious": 26,
+        "detailed_label_counts": {
+          "-": 211,
+          "C&C": 14,
+          "C&C-FileDownload": 11,
+          "DDoS": 1
+        }
+      },
+      {
+        "session_id": "iot23-trojan-42-1",
+        "host_group": "iot23_dev_42_1",
+        "split": "train",
+        "included_in_manifest": true,
+        "source_url": "https://mcfp.felk.cvut.cz/publicDatasets/IoT-23-Dataset/IndividualScenarios/CTU-IoT-Malware-Capture-42-1/bro/conn.log.labeled",
+        "raw_sha256": "269fa1b22d9a37e159cf41b81a213a0032d21306f5d39b4c20cb0d211b04e8aa",
+        "raw_bytes": 585829,
+        "conn_log_sha256": "163f018a3b84ee25fcd01510ec11d7a64928246888b04b337e606ebbe9d1dc28",
+        "conn_log_bytes": 528152,
+        "labels_sha256": "503da088dce11fda7651ac9f8769923c3e38301860d2fd3d3660acc963b8edd9",
+        "flows": 4426,
+        "benign": 4420,
+        "malicious": 6,
+        "detailed_label_counts": {
+          "-": 4420,
+          "C&C-FileDownload": 3,
+          "FileDownload": 3
+        }
+      },
+      {
+        "session_id": "iot23-torii-20-1",
+        "host_group": "iot23_dev_20_1",
+        "split": "validation",
+        "included_in_manifest": true,
+        "source_url": "https://mcfp.felk.cvut.cz/publicDatasets/IoT-23-Dataset/IndividualScenarios/CTU-IoT-Malware-Capture-20-1/bro/conn.log.labeled",
+        "raw_sha256": "ef48ad72f65efd13d517223e61e4d877ba53a082ddb8159324b18d3f310d0711",
+        "raw_bytes": 419604,
+        "conn_log_sha256": "0c5af077e731de59ff79ff1dd0c3246b8888b01f91128b62d0a2f20d3790a718",
+        "conn_log_bytes": 377668,
+        "labels_sha256": "c497f9948e6c161a83f79b24f53e99b7b70754440a46534bd627078a24e6b497",
+        "flows": 3209,
+        "benign": 3193,
+        "malicious": 16,
+        "detailed_label_counts": {
+          "-": 3193,
+          "C&C-Torii": 16
+        }
+      },
+      {
+        "session_id": "iot23-honeypot-4-1",
+        "host_group": "iot23_hp_4_1",
+        "split": "validation",
+        "included_in_manifest": true,
+        "source_url": "https://mcfp.felk.cvut.cz/publicDatasets/IoT-23-Dataset/IndividualScenarios/CTU-Honeypot-Capture-4-1/bro/conn.log.labeled",
+        "raw_sha256": "aebe40ea0e03b120265a5c7bc140dd9b0d3fe2fce65559e84776b7dd5360e71e",
+        "raw_bytes": 61653,
+        "conn_log_sha256": "be98b085ba97afa49e9c37c4d76e0d5f59447f549903f1e0bf08201999c733f2",
+        "conn_log_bytes": 55721,
+        "labels_sha256": "a953f1cf8e69258f83ad8a765c5cbe0551ff0ef2ea253f92a00b89cccc83ee37",
+        "flows": 452,
+        "benign": 452,
+        "malicious": 0,
+        "detailed_label_counts": {
+          "-": 452
+        }
+      },
+      {
+        "session_id": "iot23-torii-21-1",
+        "host_group": "iot23_dev_21_1",
+        "split": "test",
+        "included_in_manifest": true,
+        "source_url": "https://mcfp.felk.cvut.cz/publicDatasets/IoT-23-Dataset/IndividualScenarios/CTU-IoT-Malware-Capture-21-1/bro/conn.log.labeled",
+        "raw_sha256": "b63db259aead078f50fc150aa97ace4d1f69576e1245334962759d978ce437eb",
+        "raw_bytes": 428943,
+        "conn_log_sha256": "a52567193c331d1d5578073c545c3b6b4ddca74bcbec74c3867a5dfb2d5fe430",
+        "conn_log_bytes": 386028,
+        "labels_sha256": "8eb14664f8dca4ffd19221025bf49d7b26800b840ba9e669b314dd871c18f9f6",
+        "flows": 3286,
+        "benign": 3272,
+        "malicious": 14,
+        "detailed_label_counts": {
+          "-": 3272,
+          "C&C-Torii": 14
+        }
+      },
+      {
+        "session_id": "iot23-honeypot-5-1",
+        "host_group": "iot23_hp_5_1",
+        "split": "test",
+        "included_in_manifest": true,
+        "source_url": "https://mcfp.felk.cvut.cz/publicDatasets/IoT-23-Dataset/IndividualScenarios/CTU-Honeypot-Capture-5-1/bro/conn.log.labeled",
+        "raw_sha256": "f36db06e7d6ba7364e932a5b003f75835e004b320d70019e8a2f0ba8685d9262",
+        "raw_bytes": 182147,
+        "conn_log_sha256": "2bc4824ba9ce4119309d09fbb245947ee4d11e7929dd267ee1de4a7067df48a1",
+        "conn_log_bytes": 164229,
+        "labels_sha256": "e24fe2865d9ac3daf3040042c56ef5e4e9d11dcde748856f702d0583c0795631",
+        "flows": 1374,
+        "benign": 1374,
+        "malicious": 0,
+        "detailed_label_counts": {
+          "-": 1374
+        }
+      },
+      {
+        "session_id": "iot23-honeypot-somfy-7-1",
+        "host_group": "iot23_hp_7_1",
+        "split": "unseen_extra",
+        "included_in_manifest": false,
+        "source_url": "https://mcfp.felk.cvut.cz/publicDatasets/IoT-23-Dataset/IndividualScenarios/CTU-Honeypot-Capture-7-1/Somfy-01/bro/conn.log.labeled",
+        "raw_sha256": "fb37fb38393c48b064d3afd373b075ffe31063d4924a2df1c5d13fc490b830cc",
+        "raw_bytes": 18024,
+        "conn_log_sha256": "66aa574eee71692871fddbfa94a15088a77dd1c0c3d9755cfb2efb545ad37c65",
+        "conn_log_bytes": 16278,
+        "labels_sha256": "e8703535e9dc9424de62ae0ca3740db93be387a8a6de217016db8d1de1fb9ea3",
+        "flows": 130,
+        "benign": 130,
+        "malicious": 0,
+        "detailed_label_counts": {
+          "-": 130
+        }
+      }
+    ]
+  },
+  "preflight_summary": {
+    "partitions": {
+      "train": {
+        "flows": 4663,
+        "normal": 4631,
+        "attack": 32,
+        "host_groups": 2,
+        "sessions": 2
+      },
+      "validation": {
+        "flows": 3661,
+        "normal": 3645,
+        "attack": 16,
+        "host_groups": 2,
+        "sessions": 2
+      },
+      "test": {
+        "flows": 4660,
+        "normal": 4646,
+        "attack": 14,
+        "host_groups": 2,
+        "sessions": 2
+      }
+    },
+    "warnings": [
+      "validation: fewer than 30 flows in a class",
+      "test: fewer than 30 flows in a class"
+    ],
+    "uid_independent_overlap_screen": {
+      "mode": "offline_zeek_uid_independent_overlap_screen_only",
+      "screened_flows": 12984,
+      "cross_split_overlaps": 0,
+      "uid_excluded_from_identity": true,
+      "timestamp_and_five_tuple_compared": true,
+      "capture_independence_verified": false,
+      "host_only_isolation_verified": false,
+      "label_truth_verified": false,
+      "interpretation": "Optional conservative exact overlap screen. Identical timestamps and five-tuples can occur independently; a clean result does not prove host/session independence, genuine capture or attack labels."
+    },
+    "feature_shift_diagnostics": {
+      "diagnostic_version": 1,
+      "mode": "offline_zeek_train_validation_feature_shift_only",
+      "reference_split": "train",
+      "compared_split": "validation",
+      "feature_schema_version": 1,
+      "partitions": {
+        "train": {
+          "flows": 4663,
+          "missing_counts": {
+            "proto": 0,
+            "service": 2936,
+            "src_port": 0,
+            "dst_port": 0,
+            "duration_s": 1073,
+            "orig_bytes": 1073,
+            "resp_bytes": 1073,
+            "orig_pkts": 0,
+            "resp_pkts": 0
+          }
+        },
+        "validation": {
+          "flows": 3661,
+          "missing_counts": {
+            "proto": 0,
+            "service": 2822,
+            "src_port": 0,
+            "dst_port": 0,
+            "duration_s": 886,
+            "orig_bytes": 886,
+            "resp_bytes": 886,
+            "orig_pkts": 0,
+            "resp_pkts": 0
+          },
+          "unseen_train_category_counts": {
+            "proto": 0,
+            "service": 0
+          },
+          "outside_train_numeric_range_counts": {
+            "src_port": 0,
+            "dst_port": 0,
+            "duration_s": 4,
+            "orig_bytes": 0,
+            "resp_bytes": 0,
+            "orig_pkts": 1,
+            "resp_pkts": 3
+          }
+        }
+      },
+      "test_features_used_in_shift": false,
+      "test_labels_used_in_shift": false,
+      "model_fitted": false,
+      "threshold_selected": false,
+      "ground_truth_verified": false,
+      "host_only_isolation_verified": false,
+      "live_capture": false,
+      "warnings": [
+        "validation_contains_values_outside_train_numeric_ranges",
+        "missing_value_counts_differ_between_splits"
+      ],
+      "interpretation": "Train-referenced aggregate feature diagnostics only; no held-out test feature inspection by this diagnostic, no hypothesis test or proof of attack detection. Operator-supplied capture independence and labels are not authenticated."
+    },
+    "label_group_diagnostics": {
+      "diagnostic_version": 2,
+      "mode": "offline_zeek_train_validation_label_group_screen_only",
+      "reference_splits": [
+        "train",
+        "validation"
+      ],
+      "partitions": {
+        "train": {
+          "normal_max_host_flow_share": 0.9544,
+          "attack_max_host_flow_share": 0.8125,
+          "normal_max_session_flow_share": 0.9544,
+          "attack_max_session_flow_share": 0.8125,
+          "host_groups": 2,
+          "sessions": 2,
+          "host_groups_with_both_classes": 2,
+          "host_groups_normal_only": 0,
+          "host_groups_attack_only": 0,
+          "normal_host_group_coverage": 2,
+          "attack_host_group_coverage": 2,
+          "sessions_with_both_classes": 2,
+          "sessions_normal_only": 0,
+          "sessions_attack_only": 0,
+          "labels_fully_separated_by_host_group": false,
+          "labels_fully_separated_by_session": false,
+          "normal_session_coverage": 2,
+          "attack_session_coverage": 2,
+          "host_groups_with_multiple_sessions": 0
+        },
+        "validation": {
+          "normal_max_host_flow_share": 0.876,
+          "attack_max_host_flow_share": 1.0,
+          "normal_max_session_flow_share": 0.876,
+          "attack_max_session_flow_share": 1.0,
+          "host_groups": 2,
+          "sessions": 2,
+          "host_groups_with_both_classes": 1,
+          "host_groups_normal_only": 1,
+          "host_groups_attack_only": 0,
+          "normal_host_group_coverage": 2,
+          "attack_host_group_coverage": 1,
+          "sessions_with_both_classes": 1,
+          "sessions_normal_only": 1,
+          "sessions_attack_only": 0,
+          "labels_fully_separated_by_host_group": false,
+          "labels_fully_separated_by_session": false,
+          "normal_session_coverage": 2,
+          "attack_session_coverage": 1,
+          "host_groups_with_multiple_sessions": 0
+        }
+      },
+      "test_labels_used_in_diagnostic": false,
+      "test_features_used_in_diagnostic": false,
+      "feature_values_used": false,
+      "model_fitted": false,
+      "threshold_selected": false,
+      "label_truth_verified": false,
+      "host_only_isolation_verified": false,
+      "warnings": [
+        "train:host_and_session_one_to_one",
+        "train:normal_flows_dominated_by_one_host_group",
+        "train:attack_flows_dominated_by_one_host_group",
+        "train:normal_flows_dominated_by_one_session",
+        "train:attack_flows_dominated_by_one_session",
+        "validation:host_and_session_one_to_one",
+        "validation:attack_labels_in_one_host_group",
+        "validation:attack_labels_in_one_session",
+        "validation:normal_flows_dominated_by_one_host_group",
+        "validation:attack_flows_dominated_by_one_host_group",
+        "validation:normal_flows_dominated_by_one_session",
+        "validation:attack_flows_dominated_by_one_session"
+      ],
+      "interpretation": "Declared host/session-to-label concentration is descriptive only. Host/session concentration, fixed 80-percent class-flow dominance (minimum 10 class flows), and one-to-one nesting can flag possible scenario confounding but cannot establish causal leakage, genuine ground truth, host independence or attack detection. TEST is deliberately excluded; never tune using held-out TEST."
+    }
+  },
+  "zeek_v1_baseline_logistic_regression": {
+    "model_artifact_sha256": "6b301da05c7c25a5b56df31018731b860788da8a184f7980afc4890849996fd3",
+    "feature_schema_version": 1,
+    "feature_columns": [
+      "proto",
+      "service",
+      "src_port",
+      "dst_port",
+      "duration_s",
+      "orig_bytes",
+      "resp_bytes",
+      "orig_pkts",
+      "resp_pkts"
+    ],
+    "selected_validation_threshold": 0.4,
+    "validation_metrics": {
+      "tp": 13,
+      "fp": 116,
+      "tn": 3529,
+      "fn": 3,
+      "precision": 0.10077519379844961,
+      "recall": 0.8125,
+      "f1": 0.1793103448275862,
+      "false_positive_rate": 0.031824417009602195,
+      "support": 3661
+    },
+    "test_metrics": {
+      "tp": 11,
+      "fp": 266,
+      "tn": 4380,
+      "fn": 3,
+      "precision": 0.039711191335740074,
+      "recall": 0.7857142857142857,
+      "f1": 0.07560137457044673,
+      "false_positive_rate": 0.05725355144210073,
+      "support": 4660
+    },
+    "validation_probability_diagnostics": {
+      "sample_size": 3661,
+      "attack_prevalence": 0.004370390603660202,
+      "brier_score": 0.02766772757673204,
+      "expected_calibration_error": 0.03276782445732309,
+      "reliability_bins": [
+        {
+          "lower": 0.0,
+          "upper": 0.2,
+          "upper_inclusive": false,
+          "count": 3463,
+          "mean_predicted_probability": 0.001897761392231248,
+          "observed_attack_rate": 0.0005775339301183945,
+          "absolute_gap": 0.0013202274621128534
+        },
+        {
+          "lower": 0.2,
+          "upper": 0.4,
+          "upper_inclusive": false,
+          "count": 69,
+          "mean_predicted_probability": 0.29421759977048334,
+          "observed_attack_rate": 0.014492753623188406,
+          "absolute_gap": 0.2797248461472949
+        },
+        {
+          "lower": 0.4,
+          "upper": 0.6,
+          "upper_inclusive": false,
+          "count": 24,
+          "mean_predicted_probability": 0.4589000095400341,
+          "observed_attack_rate": 0.5416666666666666,
+          "absolute_gap": 0.0827666571266325
+        },
+        {
+          "lower": 0.6,
+          "upper": 0.8,
+          "upper_inclusive": false,
+          "count": 15,
+          "mean_predicted_probability": 0.6445836449474643,
+          "observed_attack_rate": 0.0,
+          "absolute_gap": 0.6445836449474643
+        },
+        {
+          "lower": 0.8,
+          "upper": 1.0,
+          "upper_inclusive": true,
+          "count": 90,
+          "mean_predicted_probability": 0.9381654311949836,
+          "observed_attack_rate": 0.0,
+          "absolute_gap": 0.9381654311949836
+        }
+      ],
+      "small_sample_warning": true,
+      "interpretation": "descriptive_only_uncalibrated_probabilities"
+    },
+    "test_probability_diagnostics": {
+      "sample_size": 4660,
+      "attack_prevalence": 0.0030042918454935624,
+      "brier_score": 0.034445367972560585,
+      "expected_calibration_error": 0.04953207625473216,
+      "reliability_bins": [
+        {
+          "lower": 0.0,
+          "upper": 0.2,
+          "upper_inclusive": false,
+          "count": 4285,
+          "mean_predicted_probability": 0.004396899838505349,
+          "observed_attack_rate": 0.0007001166861143524,
+          "absolute_gap": 0.003696783152390996
+        },
+        {
+          "lower": 0.2,
+          "upper": 0.4,
+          "upper_inclusive": false,
+          "count": 98,
+          "mean_predicted_probability": 0.2990970580253635,
+          "observed_attack_rate": 0.0,
+          "absolute_gap": 0.2990970580253635
+        },
+        {
+          "lower": 0.4,
+          "upper": 0.6,
+          "upper_inclusive": false,
+          "count": 87,
+          "mean_predicted_probability": 0.5104341994431565,
+          "observed_attack_rate": 0.12643678160919541,
+          "absolute_gap": 0.3839974178339611
+        },
+        {
+          "lower": 0.6,
+          "upper": 0.8,
+          "upper_inclusive": false,
+          "count": 100,
+          "mean_predicted_probability": 0.6754004150726481,
+          "observed_attack_rate": 0.0,
+          "absolute_gap": 0.6754004150726481
+        },
+        {
+          "lower": 0.8,
+          "upper": 1.0,
+          "upper_inclusive": true,
+          "count": 90,
+          "mean_predicted_probability": 0.9413270110416818,
+          "observed_attack_rate": 0.0,
+          "absolute_gap": 0.9413270110416818
+        }
+      ],
+      "small_sample_warning": false,
+      "interpretation": "descriptive_only_uncalibrated_probabilities"
+    },
+    "validation_detection_uncertainty": {
+      "attack_precision": {
+        "successes": 13,
+        "trials": 129,
+        "estimate": 0.10077519379844961,
+        "lower": 0.059843350896576504,
+        "upper": 0.16479629914651234,
+        "method": "wilson_score_95_percent"
+      },
+      "attack_recall": {
+        "successes": 13,
+        "trials": 16,
+        "estimate": 0.8125,
+        "lower": 0.5699111903802586,
+        "upper": 0.9340840092857187,
+        "method": "wilson_score_95_percent"
+      },
+      "false_positive_rate": {
+        "successes": 116,
+        "trials": 3645,
+        "estimate": 0.031824417009602195,
+        "lower": 0.026600571201107988,
+        "upper": 0.03803404268450546,
+        "method": "wilson_score_95_percent"
+      },
+      "small_denominator_warning": true,
+      "unit_of_analysis": "network_flow",
+      "interpretation": "descriptive_only_flows_may_be_correlated_no_host_cluster_adjustment"
+    },
+    "test_detection_uncertainty": {
+      "attack_precision": {
+        "successes": 11,
+        "trials": 277,
+        "estimate": 0.039711191335740074,
+        "lower": 0.022316393712628176,
+        "upper": 0.06969800803990242,
+        "method": "wilson_score_95_percent"
+      },
+      "attack_recall": {
+        "successes": 11,
+        "trials": 14,
+        "estimate": 0.7857142857142857,
+        "lower": 0.524107694133997,
+        "upper": 0.9242861328730683,
+        "method": "wilson_score_95_percent"
+      },
+      "false_positive_rate": {
+        "successes": 266,
+        "trials": 4646,
+        "estimate": 0.05725355144210073,
+        "lower": 0.0509316034503763,
+        "upper": 0.06430704792433009,
+        "method": "wilson_score_95_percent"
+      },
+      "small_denominator_warning": true,
+      "unit_of_analysis": "network_flow",
+      "interpretation": "descriptive_only_flows_may_be_correlated_no_host_cluster_adjustment"
+    },
+    "ranking_metrics_roc_auprc": {
+      "validation": {
+        "support": 3661,
+        "positives": 16,
+        "prevalence": 0.004370390603660202,
+        "roc_auc": 0.8477709190672156,
+        "average_precision_auprc": 0.055734668141276006
+      },
+      "test": {
+        "support": 4660,
+        "positives": 14,
+        "prevalence": 0.0030042918454935624,
+        "roc_auc": 0.7508455814525553,
+        "average_precision_auprc": 0.023619331031023247
+      }
+    }
+  },
+  "zeek_port_ablation_paired": {
+    "excluded_port_features": [
+      "dst_port",
+      "src_port"
+    ],
+    "variants": {
+      "full": {
+        "used_feature_columns": [
+          "proto",
+          "service",
+          "src_port",
+          "dst_port",
+          "duration_s",
+          "orig_bytes",
+          "resp_bytes",
+          "orig_pkts",
+          "resp_pkts"
+        ],
+        "selected_validation_threshold": 0.4,
+        "validation_metrics": {
+          "tp": 13,
+          "fp": 116,
+          "tn": 3529,
+          "fn": 3,
+          "precision": 0.10077519379844961,
+          "recall": 0.8125,
+          "f1": 0.1793103448275862,
+          "false_positive_rate": 0.031824417009602195,
+          "support": 3661
+        },
+        "test_metrics": {
+          "tp": 11,
+          "fp": 266,
+          "tn": 4380,
+          "fn": 3,
+          "precision": 0.039711191335740074,
+          "recall": 0.7857142857142857,
+          "f1": 0.07560137457044673,
+          "false_positive_rate": 0.05725355144210073,
+          "support": 4660
+        }
+      },
+      "without_ports": {
+        "used_feature_columns": [
+          "proto",
+          "service",
+          "duration_s",
+          "orig_bytes",
+          "resp_bytes",
+          "orig_pkts",
+          "resp_pkts"
+        ],
+        "selected_validation_threshold": 0.5,
+        "validation_metrics": {
+          "tp": 13,
+          "fp": 8,
+          "tn": 3637,
+          "fn": 3,
+          "precision": 0.6190476190476191,
+          "recall": 0.8125,
+          "f1": 0.7027027027027026,
+          "false_positive_rate": 0.0021947873799725653,
+          "support": 3661
+        },
+        "test_metrics": {
+          "tp": 11,
+          "fp": 206,
+          "tn": 4440,
+          "fn": 3,
+          "precision": 0.05069124423963134,
+          "recall": 0.7857142857142857,
+          "f1": 0.09523809523809525,
+          "false_positive_rate": 0.04433921653034869,
+          "support": 4660
+        }
+      }
+    },
+    "paired_test_correctness": {
+      "support": 4660,
+      "overall": {
+        "both_correct": 4306,
+        "full_only_correct": 85,
+        "without_ports_only_correct": 145,
+        "neither_correct": 124
+      },
+      "discordant_correctness_count": 230,
+      "by_operator_supplied_label": {
+        "normal": {
+          "both_correct": 4295,
+          "full_only_correct": 85,
+          "without_ports_only_correct": 145,
+          "neither_correct": 121
+        },
+        "attack": {
+          "both_correct": 11,
+          "full_only_correct": 0,
+          "without_ports_only_correct": 0,
+          "neither_correct": 3
+        }
+      }
+    }
+  },
+  "offline_vmware_snapshot_runtime_benchmark": {
+    "report_version": 1,
+    "mode": "offline_new_zeek_scoring_batch_runtime_only",
+    "source_sha256": "ebb0ada4e6a29ca97d49d1166c7ac6cc4ddda043665ed7591d437dbf50726ee5",
+    "model_sha256": "6b301da05c7c25a5b56df31018731b860788da8a184f7980afc4890849996fd3",
+    "declared_manifest_sha256": "940d97442723c0d9da1a3eb937ebf405d93bae0ebd9ff080922265637d07c087",
+    "flow_count": 3,
+    "research_candidate_count": 3,
+    "python_version": "3.12.9",
+    "platform_system": "Windows",
+    "platform_machine": "AMD64",
+    "repetitions": 10,
+    "warmup": 2,
+    "measurement_boundary": "In-memory whole-log scope validation, parsing, feature extraction and model scoring only; excludes disk I/O, model load, manifest preflight, JSON serialization and downstream SOC handling.",
+    "per_batch_duration_ms": [
+      0.3114,
+      0.3098,
+      0.3213,
+      0.3172,
+      0.3212,
+      0.3388,
+      0.5191,
+      0.3693,
+      0.3513,
+      0.3377
+    ],
+    "batch_timing_variability": {
+      "observations": 10,
+      "min_batch_ms": 0.3098,
+      "max_batch_ms": 0.5191,
+      "range_batch_ms": 0.2093,
+      "median_absolute_deviation_ms": 0.0152,
+      "confidence_interval_estimated": false,
+      "interpretation": "Descriptive variation among repeated offline whole-log scoring calls on this process only; not an uncertainty interval, live throughput or event-to-SOC detection latency."
+    },
+    "median_batch_ms": 0.3295,
+    "p95_nearest_rank_batch_ms": 0.5191,
+    "median_throughput_flows_per_sec": 9104.704,
+    "declared_partition_identity_screen_passed": true,
+    "independent_partition_history_verified": false,
+    "physical_host_only_isolation_verified": false,
+    "label_truth_verified": false,
+    "operational_attack_detection_verified": false,
+    "detection_latency_measured": false,
+    "capture_to_alert_latency_measured": false,
+    "automated_alerts": false,
+    "soc_cases_created": false,
+    "live_capture": false,
+    "interpretation": "Software-only local offline batch scoring runtime, not detection delay or attack detection quality. CI synthetic timings are not student Windows/VMware measurements. Repeat on actual owned Host-only captures with hardware and capture provenance recorded.",
+    "cli_phase_timing": {
+      "method": "perf_counter_ns_same_process",
+      "input_loading_and_manifest_preflight_ms": 330.6445,
+      "benchmark_call_including_gates_and_repetitions_ms": 213.3993,
+      "pre_output_total_ms": 544.0438,
+      "json_serialization_and_stdout_excluded": true,
+      "process_startup_and_argument_parsing_excluded": true,
+      "packet_capture_and_soc_excluded": true,
+      "detection_latency_measured": false,
+      "interpretation": "Same-process offline CLI phase durations; benchmark call includes partition verification, untimed reference, warmups and repeated scoring. Not one-batch latency or capture-to-SOC time."
+    }
+  },
+  "separate_unsw_nb15_reference": {
+    "strictly_separate_feature_contract": true,
+    "model": "RandomForestClassifier",
+    "train_size": 175341,
+    "test_size": 82332,
+    "attack_precision": 0.8411107117861805,
+    "attack_recall": 0.9809185564281302,
+    "attack_f1": 0.9056507703744437,
+    "attack_support": 45332.0,
+    "overall_accuracy": 0.8874678132439392,
+    "average_precision_attack": 0.9878702953952264,
+    "confusion_matrix_0_1": [
+      [
+        28600,
+        8400
+      ],
+      [
+        865,
+        44467
+      ]
+    ]
+  },
+  "validation_claims": {
+    "offline_public_corpus_verified": true,
+    "host_only_live_benign_runtime_verified": true,
+    "vmware_lab_attack_detection_validated": false,
+    "real_attack_detection_validated": false,
+    "generalization_warning": "IoT-23 attack patterns and non-RFC1918 topologies differ substantially from VMware Host-only RFC1918 lab traffic."
+  }
+}

@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
@@ -16,7 +16,7 @@ import {
   ShieldAlert,
   X,
 } from "lucide-react";
-import { api } from "@/lib/api";
+import { api, API_BASE_URL } from "@/lib/api";
 import type { SystemStatus } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
@@ -29,6 +29,13 @@ interface NavItem {
 }
 
 const NAV_ITEMS: NavItem[] = [
+  {
+    href: "/vmware-session",
+    label: "Phiên thu thập Zeek",
+    subtitle: "VMware Host-only",
+    group: "blue",
+    icon: Activity,
+  },
   {
     href: "/",
     label: "Dataset SOC",
@@ -60,7 +67,7 @@ const NAV_ITEMS: NavItem[] = [
   {
     href: "/automated-lab",
     label: "Dual-AI Live Monitor",
-    subtitle: "SYNTHETIC REPLAY · SSE",
+    subtitle: "MIXED AI · SYNTHETIC · SSE",
     group: "red",
     icon: Activity,
   },
@@ -93,11 +100,16 @@ export function AppShell({
   const [apiError, setApiError] = useState<string | null>(null);
   const [checking, setChecking] = useState(true);
 
-  const loadStatus = async () => {
+  const capturePage = pathname === "/vmware-session";
+  const loadStatus = useCallback(async () => {
     setChecking(true);
     try {
-      const data = await api.getSystemStatus();
-      setStatus(data);
+      if (capturePage) {
+        const health = await fetch(API_BASE_URL + "/health", {cache: "no-store"});
+        if (!health.ok || (await health.json()).status !== "ok") throw new Error("FastAPI chưa sẵn sàng.");
+      } else {
+        setStatus(await api.getSystemStatus());
+      }
       setApiError(null);
     } catch (err) {
       setStatus(null);
@@ -105,11 +117,11 @@ export function AppShell({
     } finally {
       setChecking(false);
     }
-  };
+  }, [capturePage]);
 
   useEffect(() => {
     void loadStatus();
-  }, []);
+  }, [loadStatus]);
 
   const renderSidebarContent = (isMobile = false) => (
     <div className="flex h-full flex-col justify-between">
@@ -248,6 +260,8 @@ export function AppShell({
                 <span className="h-2 w-2 rounded-full bg-red-500" />
                 DISCONNECTED
               </div>
+            ) : capturePage && !checking ? (
+              <span className="text-emerald-300">FastAPI · Đã kết nối</span>
             ) : status ? (
               <div className="space-y-1 font-mono text-[10px]">
                 <div className="flex items-center gap-1.5 text-emerald-300">

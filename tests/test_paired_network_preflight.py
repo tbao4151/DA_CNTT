@@ -119,12 +119,16 @@ def test_cli_pinned_pair_success_and_hash_refusal(tmp_path):
         assert "192.168.77" not in bad.stderr
 
 
-@pytest.mark.parametrize("which,raw", [
-    ("host", b'{"schema_version":1,"schema_version":1}'),
-    ("guest", b'{"schema_version":NaN}'),
-    ("host", b"x" * (64 * 1024 + 1)),
-    ("guest", b"\\xff"),
-])
+@pytest.mark.parametrize(
+    "which,raw",
+    [
+        ("host", b'{"schema_version":1,"schema_version":1}'),
+        ("guest", b'{"schema_version":NaN}'),
+        ("host", b"x" * (64 * 1024 + 1)),
+        ("guest", b"\\xff"),
+    ],
+    ids=["dup_key", "nan_value", "oversize_host", "invalid_utf8"],
+)
 def test_cli_bad_snapshot_refused(tmp_path, which, raw):
     kwargs = {"hraw" if which == "host" else "graw": raw}
     bad = invoke(tmp_path, **kwargs)
@@ -135,18 +139,23 @@ def test_cli_rejects_symlink_and_same_file(tmp_path):
     hraw, graw = json.dumps(host()).encode(), json.dumps(guest()).encode()
     hpath, gpath = tmp_path / "host.json", tmp_path / "guest.json"
     hpath.write_bytes(hraw)
-    gpath.symlink_to(hpath)
-    cmd = [sys.executable, str(ROOT / "scripts/check_paired_network_preflight.py"),
-           "--host-snapshot", str(hpath),
-           "--expected-host-sha256", hashlib.sha256(hraw).hexdigest(),
-           "--host-adapter", "VMware Network Adapter VMnet1",
-           "--guest-snapshot", str(gpath),
-           "--expected-guest-sha256", hashlib.sha256(graw).hexdigest(),
-           "--guest-adapter", "Ethernet0", "--cidr", "192.168.77.0/24"]
-    proc = subprocess.run(cmd, capture_output=True, text=True)
+    base = [
+        sys.executable, str(ROOT / "scripts/check_paired_network_preflight.py"),
+        "--host-snapshot", str(hpath),
+        "--expected-host-sha256", hashlib.sha256(hraw).hexdigest(),
+        "--host-adapter", "VMware Network Adapter VMnet1",
+        "--guest-snapshot", str(hpath),
+        "--expected-guest-sha256", hashlib.sha256(graw).hexdigest(),
+        "--guest-adapter", "Ethernet0", "--cidr", "192.168.77.0/24",
+    ]
+    proc = subprocess.run(base, capture_output=True, text=True)
     assert proc.returncode == 1 and proc.stdout == ""
-    cmd[cmd.index(str(gpath))] = str(hpath)
-    proc = subprocess.run(cmd, capture_output=True, text=True)
+    try:
+        gpath.symlink_to(hpath)
+    except (OSError, NotImplementedError):
+        pytest.skip("Symlink privilege unavailable on this Windows runner")
+    base[base.index(str(hpath), base.index("--guest-snapshot"))] = str(gpath)
+    proc = subprocess.run(base, capture_output=True, text=True)
     assert proc.returncode == 1 and proc.stdout == ""
 
 

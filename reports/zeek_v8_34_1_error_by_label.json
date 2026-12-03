@@ -1,0 +1,91 @@
+{
+  "analysis": "post_hoc_error_analysis_by_publisher_detailed_label",
+  "unit": "flow",
+  "capture": "34-1",
+  "source_sha256": "d69e49b2aae8c1bd33286936531658202dec47d989f0439bad3f8be180467a6e",
+  "baseline_report": "zeek_v8_paired_capture_eval.json",
+  "protocol": "zeek_v8_comparison_protocol.json",
+  "models": {
+    "v1": {
+      "sha256": "6b301da05c7c25a5b56df31018731b860788da8a184f7980afc4890849996fd3",
+      "threshold": 0.4
+    },
+    "v2": {
+      "sha256": "05cde0495e589d77f1efc9105a76497b9d31784c54068979f445440213803731",
+      "threshold": 0.15
+    }
+  },
+  "method": "Score the pinned capture once in its recorded order with an initially empty 60 s v2 history. Join the publisher's binary and detailed labels by UID only after inference. Tabulate each flow exactly once. Column totals must reproduce the published V8 matrices.",
+  "scope": "Descriptive follow-up on the previously scored public capture; no model selection, new held-out estimate or VMware ground truth.",
+  "flows": 23145,
+  "strata": [
+    {
+      "binary_class": "attack",
+      "publisher_detail": "C&C",
+      "support": 6706,
+      "v1": {
+        "tp": 4,
+        "fp": 0,
+        "tn": 0,
+        "fn": 6702
+      },
+      "v2": {
+        "tp": 5102,
+        "fp": 0,
+        "tn": 0,
+        "fn": 1604
+      }
+    },
+    {
+      "binary_class": "attack",
+      "publisher_detail": "DDoS",
+      "support": 14394,
+      "v1": {
+        "tp": 14264,
+        "fp": 0,
+        "tn": 0,
+        "fn": 130
+      },
+      "v2": {
+        "tp": 74,
+        "fp": 0,
+        "tn": 0,
+        "fn": 14320
+      }
+    },
+    {
+      "binary_class": "attack",
+      "publisher_detail": "PartOfAHorizontalPortScan",
+      "support": 122,
+      "v1": {
+        "tp": 0,
+        "fp": 0,
+        "tn": 0,
+        "fn": 122
+      },
+      "v2": {
+        "tp": 46,
+        "fp": 0,
+        "tn": 0,
+        "fn": 76
+      }
+    },
+    {
+      "binary_class": "benign",
+      "publisher_detail": "-",
+      "support": 1923,
+      "v1": {
+        "tp": 0,
+        "fp": 88,
+        "tn": 1835,
+        "fn": 0
+      },
+      "v2": {
+        "tp": 0,
+        "fp": 897,
+        "tn": 1026,
+        "fn": 0
+      }
+    }
+  ]
+}

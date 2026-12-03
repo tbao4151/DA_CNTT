@@ -104,7 +104,10 @@ def test_synthetic_integrated_evidence_fails_closed(tmp_path, imported, kind):
             evidence["pcap"].write_bytes(evidence["pcap"].read_bytes() + b"x")
         elif kind == "symlink_host":
             alias = tmp_path / "alias.json"
-            alias.symlink_to(hp)
+            try:
+                alias.symlink_to(hp)
+            except (OSError, NotImplementedError):
+                pytest.skip("Symlink privilege unavailable on this Windows runner")
             args[args.index("--host-snapshot") + 1] = str(alias)
 
     result = _run(tmp_path, evidence, changes=change)

@@ -1,0 +1,4 @@
+# Offline V11 benchmark and pinned experimental artifacts (Python 3.12).
+-r requirements.txt
+scikit-learn==1.9.1
+skops==0.16.0

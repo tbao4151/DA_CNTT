@@ -1,0 +1,322 @@
+{
+  "captures": [
+    {
+      "capture_id": "malware-34-1",
+      "category": "DoS/DDoS",
+      "duration_median_s": 3.860821,
+      "null_rates": {
+        "duration_s": 0.9991,
+        "orig_bytes": 0.9991,
+        "orig_pkts": 0.0,
+        "resp_bytes": 0.9991,
+        "resp_pkts": 0.0,
+        "service": 1.0
+      },
+      "orig_pkts_top": [
+        [
+          0,
+          14260
+        ],
+        [
+          1,
+          121
+        ],
+        [
+          3069,
+          2
+        ]
+      ],
+      "resp_pkts_top": [
+        [
+          0,
+          14394
+        ]
+      ],
+      "split": "train",
+      "support": 14394,
+      "top_dst_ports": [
+        [
+          80,
+          14393
+        ],
+        [
+          5376,
+          1
+        ]
+      ],
+      "top_protos": {
+        "tcp": 14393,
+        "udp": 1
+      },
+      "unique_dst_ip": 3,
+      "unique_dst_port": 2,
+      "unique_src_ip": 1
+    },
+    {
+      "capture_id": "malware-60-1",
+      "category": "DoS/DDoS",
+      "duration_median_s": 1381.162957,
+      "null_rates": {
+        "duration_s": 0.9995,
+        "orig_bytes": 0.9995,
+        "orig_pkts": 0.0,
+        "resp_bytes": 0.9995,
+        "resp_pkts": 0.0,
+        "service": 1.0
+      },
+      "orig_pkts_top": [
+        [
+          0,
+          39547
+        ],
+        [
+          1124406,
+          1
+        ],
+        [
+          10195738,
+          1
+        ]
+      ],
+      "resp_pkts_top": [
+        [
+          0,
+          39567
+        ]
+      ],
+      "split": "train",
+      "support": 39567,
+      "top_dst_ports": [
+        [
+          62336,
+          39547
+        ],
+        [
+          80,
+          9
+        ],
+        [
+          9307,
+          6
+        ]
+      ],
+      "top_protos": {
+        "tcp": 39547,
+        "udp": 20
+      },
+      "unique_dst_ip": 15,
+      "unique_dst_port": 5,
+      "unique_src_ip": 1
+    },
+    {
+      "capture_id": "malware-17-1",
+      "category": "DoS/DDoS",
+      "duration_median_s": 2e-06,
+      "null_rates": {
+        "duration_s": 0.0,
+        "orig_bytes": 0.0,
+        "orig_pkts": 0.0,
+        "resp_bytes": 0.0,
+        "resp_pkts": 0.0,
+        "service": 1.0
+      },
+      "orig_pkts_top": [
+        [
+          2,
+          7040
+        ]
+      ],
+      "resp_pkts_top": [
+        [
+          0,
+          7036
+        ],
+        [
+          2,
+          4
+        ]
+      ],
+      "split": "validation",
+      "support": 7040,
+      "top_dst_ports": [
+        [
+          52869,
+          7040
+        ]
+      ],
+      "top_protos": {
+        "tcp": 7040
+      },
+      "unique_dst_ip": 7039,
+      "unique_dst_port": 1,
+      "unique_src_ip": 1
+    },
+    {
+      "capture_id": "malware-44-1",
+      "category": "DoS/DDoS",
+      "duration_median_s": 300.802367,
+      "null_rates": {
+        "duration_s": 0.0,
+        "orig_bytes": 0.0,
+        "orig_pkts": 0.0,
+        "resp_bytes": 0.0,
+        "resp_pkts": 0.0,
+        "service": 1.0
+      },
+      "orig_pkts_top": [
+        [
+          1305034,
+          1
+        ]
+      ],
+      "resp_pkts_top": [
+        [
+          0,
+          1
+        ]
+      ],
+      "split": "test",
+      "support": 1,
+      "top_dst_ports": [
+        [
+          80,
+          1
+        ]
+      ],
+      "top_protos": {
+        "udp": 1
+      },
+      "unique_dst_ip": 1,
+      "unique_dst_port": 1,
+      "unique_src_ip": 1
+    },
+    {
+      "capture_id": "malware-17-1",
+      "category": "Port Scan",
+      "duration_median_s": 2e-06,
+      "null_rates": {
+        "duration_s": 0.0,
+        "orig_bytes": 0.0,
+        "orig_pkts": 0.0,
+        "resp_bytes": 0.0,
+        "resp_pkts": 0.0,
+        "service": 1.0
+      },
+      "orig_pkts_top": [
+        [
+          2,
+          14071
+        ],
+        [
+          6,
+          4
+        ]
+      ],
+      "resp_pkts_top": [
+        [
+          0,
+          14075
+        ]
+      ],
+      "split": "validation",
+      "support": 14075,
+      "top_dst_ports": [
+        [
+          8081,
+          7037
+        ],
+        [
+          80,
+          6334
+        ],
+        [
+          8080,
+          704
+        ]
+      ],
+      "top_protos": {
+        "tcp": 14075
+      },
+      "unique_dst_ip": 14073,
+      "unique_dst_port": 3,
+      "unique_src_ip": 1
+    },
+    {
+      "capture_id": "malware-17-1",
+      "category": "Other Attack",
+      "duration_median_s": 2e-06,
+      "null_rates": {
+        "duration_s": 0.0,
+        "orig_bytes": 0.0,
+        "orig_pkts": 0.0,
+        "resp_bytes": 0.0,
+        "resp_pkts": 0.0,
+        "service": 1.0
+      },
+      "orig_pkts_top": [
+        [
+          2,
+          7030
+        ]
+      ],
+      "resp_pkts_top": [
+        [
+          0,
+          7029
+        ],
+        [
+          2,
+          1
+        ]
+      ],
+      "split": "validation",
+      "support": 7030,
+      "top_dst_ports": [
+        [
+          37215,
+          7030
+        ]
+      ],
+      "top_protos": {
+        "tcp": 7030
+      },
+      "unique_dst_ip": 7029,
+      "unique_dst_port": 1,
+      "unique_src_ip": 1
+    }
+  ],
+  "conclusion": {
+    "decision": "do_not_retrain_or_tune_on_17_1",
+    "reasons": [
+      "TRAIN DoS captures (34-1 and 60-1, 53,961 flows) exhibit 99.9% missing duration_s/orig_bytes/resp_bytes, 0 orig_pkts/resp_pkts, low dst_ip fanout (3 and 15), and capture-specific destination ports (80 and 62336).",
+      "VALIDATION DoS capture (17-1, 7,040 flows) has 0% missing values, orig_pkts=2, duration~2e-6s, fixed dst_port=52869, and fans out across 7,039 distinct destination IPs — identical at flow level to 17-1 Port Scan (14,073 dst_ips) and 17-1 Okiru/Other Attack (7,029 dst_ips).",
+      "Both V11-7 direct and two_stage achieve 100% binary attack detection on 17-1 DoS (7,040/7,040 above threshold, 0 missed as Normal); the failure is strictly subtype attribution cross-capture (direct maps 6,840 to Port Scan / 196 Unknown; two_stage abstains 7,036 to Unknown/Unclassified).",
+      "Because all remaining IoT-23 DoS captures in the corpus are already partitioned into TRAIN (34-1, 60-1), VALIDATION (17-1), or support=1 in TEST (44-1), retraining with port-52869 rules or extra dataset expansion would leak validation shortcuts without independent DoS evaluation."
+    ]
+  },
+  "corpus_manifest_sha256": "90e931f6cd9936380ce79c4b078ca1dc51c995ff20ded45ca6333f26832bb2ea",
+  "malware_17_1_validation_dos_predictions": {
+    "direct": {
+      "binary_attack_detected": 7040,
+      "dos_f1": 0.0,
+      "missed_as_normal": 0,
+      "predicted_categories": {
+        "C&C": 4,
+        "Port Scan": 6840,
+        "Unknown/Unclassified": 196
+      },
+      "support": 7040
+    },
+    "two_stage": {
+      "binary_attack_detected": 7040,
+      "dos_f1": 0.0,
+      "missed_as_normal": 0,
+      "predicted_categories": {
+        "C&C": 4,
+        "Unknown/Unclassified": 7036
+      },
+      "support": 7040
+    }
+  },
+  "selection_lock_sha256": "16dd9c3ba27cbda47d4e5f29b66cd110e3a15a6b767d1317c7ffab920391b462"
+}

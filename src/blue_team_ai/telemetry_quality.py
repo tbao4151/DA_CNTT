@@ -194,3 +194,76 @@ def inspect_zeek_telemetry_quality(
             "actual capture or alert timing."
         ),
     }
+
+
+def inspect_zeek_checksum_offload_artifacts(raw: bytes) -> dict[str, object]:
+    """Read-only diagnostic counting Zeek conn.log TCP/checksum offload symptoms.
+
+    Never emits raw IPs, UIDs, ports, or paths. Used to explain domain shift when
+    NIC TX/RX checksum offloading causes Zeek to drop/ignore reply packets (``resp_pkts=0``,
+    ``conn_state=OTH``, lowercase ``c`` in ``history``).
+    """
+    if not isinstance(raw, bytes) or not 0 < len(raw) <= MAX_LOG_BYTES or b"\x00" in raw:
+        raise ValueError("Invalid bounded Zeek input for checksum diagnostic")
+    lines = raw.decode("utf-8", errors="strict").splitlines()
+    if not lines or lines[0] != "#separator \\x09":
+        raise ValueError("Expected Zeek ASCII tab separator")
+    fields: list[str] | None = None
+    conn_state_counts: Counter[str] = Counter()
+    total_flows = 0
+    tcp_flows = 0
+    tcp_zero_resp_pkts_flows = 0
+    bad_resp_checksum_flows = 0
+    bad_orig_checksum_flows = 0
+    missing_service_flows = 0
+    for line in lines[1:]:
+        if line.startswith("#fields\t"):
+            fields = line.split("\t")[1:]
+            continue
+        if not line or line.startswith("#"):
+            continue
+        if fields is None:
+            raise ValueError("Zeek record before fields header")
+        values = line.split("\t")
+        if len(values) != len(fields):
+            raise ValueError("Zeek record has wrong field count")
+        row = dict(zip(fields, values))
+        total_flows += 1
+        proto = row.get("proto", "-")
+        service = row.get("service", "-")
+        conn_state = row.get("conn_state", "-")
+        history = row.get("history", "-")
+        resp_pkts = row.get("resp_pkts", "-")
+        if service in ("-", "", "(empty)"):
+            missing_service_flows += 1
+        conn_state_counts[conn_state] += 1
+        if proto == "tcp":
+            tcp_flows += 1
+            if resp_pkts == "0":
+                tcp_zero_resp_pkts_flows += 1
+        if history != "-":
+            if "c" in history:
+                bad_resp_checksum_flows += 1
+            if "C" in history:
+                bad_orig_checksum_flows += 1
+    if total_flows == 0:
+        raise ValueError("Zeek conn.log contains no flow records")
+    checksum_offload_suspected = (bad_resp_checksum_flows > 0) or (bad_orig_checksum_flows > 0)
+    warnings: list[str] = []
+    if bad_resp_checksum_flows > 0:
+        warnings.append("zeek_bad_responder_checksum_detected")
+    if bad_orig_checksum_flows > 0:
+        warnings.append("zeek_bad_originator_checksum_detected")
+    if tcp_flows > 0 and (tcp_zero_resp_pkts_flows / tcp_flows) >= 0.5:
+        warnings.append("high_tcp_zero_resp_ratio")
+    return {
+        "total_flows": total_flows,
+        "tcp_flows": tcp_flows,
+        "tcp_zero_resp_pkts_flows": tcp_zero_resp_pkts_flows,
+        "bad_resp_checksum_flows": bad_resp_checksum_flows,
+        "bad_orig_checksum_flows": bad_orig_checksum_flows,
+        "missing_service_flows": missing_service_flows,
+        "conn_state_counts": dict(conn_state_counts.most_common(12)),
+        "checksum_offload_suspected": checksum_offload_suspected,
+        "warnings": warnings,
+    }

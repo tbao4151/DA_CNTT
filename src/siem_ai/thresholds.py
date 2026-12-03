@@ -8,10 +8,11 @@ from __future__ import annotations
 
 import numpy as np
 import pandas as pd
-from sklearn.metrics import precision_score, recall_score, f1_score
 
 
 def threshold_diagnostics(labels, probabilities, thresholds=(0.5, 0.6, 0.7, 0.8, 0.9)):
+    from sklearn.metrics import precision_score, recall_score, f1_score
+
     y = np.asarray(labels)
     p = np.asarray(probabilities, dtype=float)
     levels = list(thresholds)

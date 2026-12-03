@@ -1,0 +1,356 @@
+{
+  "mode": "offline_external_capture_transfer",
+  "sklearn": "1.9.1",
+  "model_sha256": "6b301da05c7c25a5b56df31018731b860788da8a184f7980afc4890849996fd3",
+  "manifest_sha256": "940d97442723c0d9da1a3eb937ebf405d93bae0ebd9ff080922265637d07c087",
+  "raw_sha256": "4877ca8f0f01902fbd18d28b7d06cb3d0be082355b7f2c8862c9deef1782eb8a",
+  "clean_sha256": "cd46cbd5179791454595c443194f0ff9b3c561354ec196386bf6a6ff9e5f5400",
+  "raw_rows": 10403,
+  "clean_rows": 10403,
+  "counts": {
+    "flows": 10403,
+    "benign": 2181,
+    "malicious": 8222,
+    "detailed_label_counts": {
+      "-": 2181,
+      "C&C": 8222
+    }
+  },
+  "overlapping_flow_keys": 0,
+  "shared_originator_addresses": 2,
+  "external_missing_features": {
+    "proto": 0,
+    "service": 10403,
+    "src_port": 0,
+    "dst_port": 0,
+    "duration_s": 6185,
+    "orig_bytes": 6185,
+    "resp_bytes": 6185,
+    "orig_pkts": 0,
+    "resp_pkts": 0
+  },
+  "results": {
+    "validation": {
+      "tcp_zero_reply": {
+        "tp": 13,
+        "fp": 0,
+        "tn": 3645,
+        "fn": 3,
+        "precision": 1.0,
+        "recall": 0.8125,
+        "f1": 0.896551724137931,
+        "false_positive_rate": 0.0,
+        "support": 3661,
+        "threshold": 0.5,
+        "ranking": {
+          "roc_auc": 0.90625,
+          "average_precision": 0.8133194482381862,
+          "positive_prevalence": 0.004370390603660202,
+          "positive_support": 16,
+          "negative_support": 3645,
+          "tied_score_groups": 2,
+          "unit_of_analysis": "network_flow",
+          "roc_auc_tie_rule": "half_credit_for_equal_positive_negative_scores",
+          "average_precision_tie_rule": "precision_after_entire_equal_score_group",
+          "threshold_selection_performed": false
+        },
+        "uncertainty": {
+          "attack_precision": {
+            "successes": 13,
+            "trials": 13,
+            "estimate": 1.0,
+            "lower": 0.7719046276458016,
+            "upper": 1.0,
+            "method": "wilson_score_95_percent"
+          },
+          "attack_recall": {
+            "successes": 13,
+            "trials": 16,
+            "estimate": 0.8125,
+            "lower": 0.5699111903802586,
+            "upper": 0.9340840092857187,
+            "method": "wilson_score_95_percent"
+          },
+          "false_positive_rate": {
+            "successes": 0,
+            "trials": 3645,
+            "estimate": 0.0,
+            "lower": 0.0,
+            "upper": 0.0010527886355291755,
+            "method": "wilson_score_95_percent"
+          },
+          "small_denominator_warning": true,
+          "unit_of_analysis": "network_flow",
+          "interpretation": "descriptive_only_flows_may_be_correlated_no_host_cluster_adjustment"
+        }
+      },
+      "logistic": {
+        "tp": 13,
+        "fp": 116,
+        "tn": 3529,
+        "fn": 3,
+        "precision": 0.10077519379844961,
+        "recall": 0.8125,
+        "f1": 0.1793103448275862,
+        "false_positive_rate": 0.031824417009602195,
+        "support": 3661,
+        "threshold": 0.4,
+        "ranking": {
+          "roc_auc": 0.8477709190672154,
+          "average_precision": 0.055734668141276,
+          "positive_prevalence": 0.004370390603660202,
+          "positive_support": 16,
+          "negative_support": 3645,
+          "tied_score_groups": 181,
+          "unit_of_analysis": "network_flow",
+          "roc_auc_tie_rule": "half_credit_for_equal_positive_negative_scores",
+          "average_precision_tie_rule": "precision_after_entire_equal_score_group",
+          "threshold_selection_performed": false
+        },
+        "uncertainty": {
+          "attack_precision": {
+            "successes": 13,
+            "trials": 129,
+            "estimate": 0.10077519379844961,
+            "lower": 0.059843350896576504,
+            "upper": 0.16479629914651234,
+            "method": "wilson_score_95_percent"
+          },
+          "attack_recall": {
+            "successes": 13,
+            "trials": 16,
+            "estimate": 0.8125,
+            "lower": 0.5699111903802586,
+            "upper": 0.9340840092857187,
+            "method": "wilson_score_95_percent"
+          },
+          "false_positive_rate": {
+            "successes": 116,
+            "trials": 3645,
+            "estimate": 0.031824417009602195,
+            "lower": 0.026600571201107988,
+            "upper": 0.03803404268450546,
+            "method": "wilson_score_95_percent"
+          },
+          "small_denominator_warning": true,
+          "unit_of_analysis": "network_flow",
+          "interpretation": "descriptive_only_flows_may_be_correlated_no_host_cluster_adjustment"
+        }
+      },
+      "forest": {
+        "tp": 2,
+        "fp": 7,
+        "tn": 3638,
+        "fn": 14,
+        "precision": 0.2222222222222222,
+        "recall": 0.125,
+        "f1": 0.16,
+        "false_positive_rate": 0.0019204389574759945,
+        "support": 3661,
+        "threshold": 0.6,
+        "ranking": {
+          "roc_auc": 0.9721364883401921,
+          "average_precision": 0.16082668525235375,
+          "positive_prevalence": 0.004370390603660202,
+          "positive_support": 16,
+          "negative_support": 3645,
+          "tied_score_groups": 66,
+          "unit_of_analysis": "network_flow",
+          "roc_auc_tie_rule": "half_credit_for_equal_positive_negative_scores",
+          "average_precision_tie_rule": "precision_after_entire_equal_score_group",
+          "threshold_selection_performed": false
+        },
+        "uncertainty": {
+          "attack_precision": {
+            "successes": 2,
+            "trials": 9,
+            "estimate": 0.2222222222222222,
+            "lower": 0.06322510711784673,
+            "upper": 0.5474110308930111,
+            "method": "wilson_score_95_percent"
+          },
+          "attack_recall": {
+            "successes": 2,
+            "trials": 16,
+            "estimate": 0.125,
+            "lower": 0.03497748774324047,
+            "upper": 0.36022827265758695,
+            "method": "wilson_score_95_percent"
+          },
+          "false_positive_rate": {
+            "successes": 7,
+            "trials": 3645,
+            "estimate": 0.0019204389574759945,
+            "lower": 0.0009305789618769221,
+            "upper": 0.0039590439559849255,
+            "method": "wilson_score_95_percent"
+          },
+          "small_denominator_warning": true,
+          "unit_of_analysis": "network_flow",
+          "interpretation": "descriptive_only_flows_may_be_correlated_no_host_cluster_adjustment"
+        }
+      }
+    },
+    "external_8_1": {
+      "tcp_zero_reply": {
+        "tp": 8222,
+        "fp": 0,
+        "tn": 2181,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "false_positive_rate": 0.0,
+        "support": 10403,
+        "threshold": 0.5,
+        "ranking": {
+          "roc_auc": 1.0,
+          "average_precision": 1.0,
+          "positive_prevalence": 0.790348937806402,
+          "positive_support": 8222,
+          "negative_support": 2181,
+          "tied_score_groups": 2,
+          "unit_of_analysis": "network_flow",
+          "roc_auc_tie_rule": "half_credit_for_equal_positive_negative_scores",
+          "average_precision_tie_rule": "precision_after_entire_equal_score_group",
+          "threshold_selection_performed": false
+        },
+        "uncertainty": {
+          "attack_precision": {
+            "successes": 8222,
+            "trials": 8222,
+            "estimate": 1.0,
+            "lower": 0.9995330011112025,
+            "upper": 1.0,
+            "method": "wilson_score_95_percent"
+          },
+          "attack_recall": {
+            "successes": 8222,
+            "trials": 8222,
+            "estimate": 1.0,
+            "lower": 0.9995330011112025,
+            "upper": 1.0,
+            "method": "wilson_score_95_percent"
+          },
+          "false_positive_rate": {
+            "successes": 0,
+            "trials": 2181,
+            "estimate": 0.0,
+            "lower": 0.0,
+            "upper": 0.0017582322988175163,
+            "method": "wilson_score_95_percent"
+          },
+          "small_denominator_warning": false,
+          "unit_of_analysis": "network_flow",
+          "interpretation": "descriptive_only_flows_may_be_correlated_no_host_cluster_adjustment"
+        }
+      },
+      "logistic": {
+        "tp": 8222,
+        "fp": 2,
+        "tn": 2179,
+        "fn": 0,
+        "precision": 0.9997568093385214,
+        "recall": 1.0,
+        "f1": 0.9998783898820381,
+        "false_positive_rate": 0.0009170105456212746,
+        "support": 10403,
+        "threshold": 0.4,
+        "ranking": {
+          "roc_auc": 0.9990829894543787,
+          "average_precision": 0.9981050505077163,
+          "positive_prevalence": 0.790348937806402,
+          "positive_support": 8222,
+          "negative_support": 2181,
+          "tied_score_groups": 2257,
+          "unit_of_analysis": "network_flow",
+          "roc_auc_tie_rule": "half_credit_for_equal_positive_negative_scores",
+          "average_precision_tie_rule": "precision_after_entire_equal_score_group",
+          "threshold_selection_performed": false
+        },
+        "uncertainty": {
+          "attack_precision": {
+            "successes": 8222,
+            "trials": 8224,
+            "estimate": 0.9997568093385214,
+            "lower": 0.9991136545738784,
+            "upper": 0.9999333058154365,
+            "method": "wilson_score_95_percent"
+          },
+          "attack_recall": {
+            "successes": 8222,
+            "trials": 8222,
+            "estimate": 1.0,
+            "lower": 0.9995330011112025,
+            "upper": 1.0,
+            "method": "wilson_score_95_percent"
+          },
+          "false_positive_rate": {
+            "successes": 2,
+            "trials": 2181,
+            "estimate": 0.0009170105456212746,
+            "lower": 0.0002515133980888454,
+            "upper": 0.003337515356851885,
+            "method": "wilson_score_95_percent"
+          },
+          "small_denominator_warning": false,
+          "unit_of_analysis": "network_flow",
+          "interpretation": "descriptive_only_flows_may_be_correlated_no_host_cluster_adjustment"
+        }
+      },
+      "forest": {
+        "tp": 0,
+        "fp": 1,
+        "tn": 2180,
+        "fn": 8222,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "false_positive_rate": 0.0004585052728106373,
+        "support": 10403,
+        "threshold": 0.6,
+        "ranking": {
+          "roc_auc": 0.9995414947271893,
+          "average_precision": 0.9993626031541445,
+          "positive_prevalence": 0.790348937806402,
+          "positive_support": 8222,
+          "negative_support": 2181,
+          "tied_score_groups": 42,
+          "unit_of_analysis": "network_flow",
+          "roc_auc_tie_rule": "half_credit_for_equal_positive_negative_scores",
+          "average_precision_tie_rule": "precision_after_entire_equal_score_group",
+          "threshold_selection_performed": false
+        },
+        "uncertainty": {
+          "attack_precision": {
+            "successes": 0,
+            "trials": 1,
+            "estimate": 0.0,
+            "lower": 0.0,
+            "upper": 0.7934506856227626,
+            "method": "wilson_score_95_percent"
+          },
+          "attack_recall": {
+            "successes": 0,
+            "trials": 8222,
+            "estimate": 0.0,
+            "lower": 0.0,
+            "upper": 0.0004669988887975553,
+            "method": "wilson_score_95_percent"
+          },
+          "false_positive_rate": {
+            "successes": 1,
+            "trials": 2181,
+            "estimate": 0.0004585052728106373,
+            "lower": 8.094202484376146e-05,
+            "upper": 0.002592688502035362,
+            "method": "wilson_score_95_percent"
+          },
+          "small_denominator_warning": true,
+          "unit_of_analysis": "network_flow",
+          "interpretation": "descriptive_only_flows_may_be_correlated_no_host_cluster_adjustment"
+        }
+      }
+    }
+  }
+}

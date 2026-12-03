@@ -1,0 +1,46 @@
+{
+  "report_version": 1,
+  "status": "SYNTHETIC_PASS",
+  "red_team_audit_verified": true,
+  "red_team_binding_verified": true,
+  "blue_scoring_with_iot23_model_verified": true,
+  "red_blue_offline_handoff_verified": true,
+  "manual_soc_case_created": true,
+  "soc_case_verdict": "Unclassified",
+  "flow_count": 1,
+  "research_candidate_count": 1,
+  "selected_threshold": 0.4,
+  "handoff_flags": {
+    "same_pinned_zeek_source_verified": true,
+    "blue_report_recomputed": true,
+    "pcap_framing_verified": true,
+    "red_team_execution_enabled": false,
+    "network_access": false,
+    "blue_team_detection_verified": false
+  },
+  "score_cli_stdout": [
+    "Private offline Zeek research predictions written (NOT operational alerts).",
+    "flow_count=1",
+    "research_candidate_count=1",
+    "Pinned declared TRAIN/VALIDATION/TEST and flow identity non-reuse screened.",
+    "This does NOT independently verify capture history or label truth.",
+    "No SOC case, network traffic, label evaluation or live detection performed.",
+    "offline_new_log_score_publish_duration_ms=3.739600",
+    "offline_new_log_score_duration_ms=0.360200",
+    "offline_new_log_json_serialization_duration_ms=0.058500",
+    "offline_new_log_json_publish_duration_ms=3.320900",
+    "offline_new_log_timing_clock=perf_counter_ns_same_process",
+    "offline_new_log_score_publish_boundary=score_json_atomic_publish",
+    "detection_latency_measured=false; preflight_capture_zeek_excluded=true"
+  ],
+  "triage_cli_stdout": [
+    "case_id=1 verdict=Unclassified (manual research review only)",
+    "offline_pcap_provenance_reverified=true (bytes and scope only)",
+    "offline_manual_soc_handoff_duration_ms=201.221800",
+    "offline_manual_soc_handoff_boundary=verified_recompute_plus_sqlite_create_or_reuse",
+    "detection_latency_measured=false; analyst_wait_excluded=true",
+    "Existing source+UID case may have been reused; original audit is preserved.",
+    "No confirmed attack, operational AI alert, or real lab detection verified."
+  ],
+  "model_origin_note": "Scored using IoT-23 public-corpus research model against a synthetic Host-only fixture; demonstrates pipeline handoff and Unclassified SOC case workflow, not real lab attack detection."
+}

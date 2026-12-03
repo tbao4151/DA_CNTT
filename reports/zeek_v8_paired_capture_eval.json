@@ -1,0 +1,719 @@
+{
+  "protocol_version": "DA005-G2-V8.1",
+  "protocol_sha256_lf": "9e75dc501a645f06008d22ad436f4ba043f140b69ead92f7de7aa0ba336089d9",
+  "unit": "offline_network_flow",
+  "g6_status": "PENDING_STUDENT_EVIDENCE",
+  "captures": {
+    "exploratory_capture": {
+      "id": "8-1",
+      "source_sha256": "4877ca8f0f01902fbd18d28b7d06cb3d0be082355b7f2c8862c9deef1782eb8a",
+      "clean_sha256": "cd46cbd5179791454595c443194f0ff9b3c561354ec196386bf6a6ff9e5f5400",
+      "counts": {
+        "flows": 10403,
+        "benign": 2181,
+        "malicious": 8222,
+        "detailed_label_counts": {
+          "-": 2181,
+          "C&C": 8222
+        }
+      },
+      "overlapping_flow_keys": 0,
+      "shared_originator_addresses_with_prior": 2,
+      "results": {
+        "v1": {
+          "tp": 8222,
+          "fp": 2,
+          "tn": 2179,
+          "fn": 0,
+          "support": 10403,
+          "precision": 0.9997568093385214,
+          "recall": 1.0,
+          "f1": 0.9998783898820381,
+          "false_positive_rate": 0.0009170105456212746,
+          "predicted_alerts": 8224,
+          "selected_threshold": 0.4,
+          "pr_auc_average_precision": 0.9981050505077163,
+          "roc_auc": 0.9990829894543787,
+          "score_distribution": {
+            "min": 3.9e-05,
+            "median": 0.570932,
+            "p95": 0.887374,
+            "max": 0.995315
+          },
+          "uncertainty": {
+            "attack_precision": {
+              "successes": 8222,
+              "trials": 8224,
+              "estimate": 0.9997568093385214,
+              "lower": 0.9991136545738784,
+              "upper": 0.9999333058154365,
+              "method": "wilson_score_95_percent"
+            },
+            "attack_recall": {
+              "successes": 8222,
+              "trials": 8222,
+              "estimate": 1.0,
+              "lower": 0.9995330011112025,
+              "upper": 1.0,
+              "method": "wilson_score_95_percent"
+            },
+            "false_positive_rate": {
+              "successes": 2,
+              "trials": 2181,
+              "estimate": 0.0009170105456212746,
+              "lower": 0.0002515133980888454,
+              "upper": 0.003337515356851885,
+              "method": "wilson_score_95_percent"
+            },
+            "small_denominator_warning": false,
+            "unit_of_analysis": "network_flow",
+            "interpretation": "descriptive_only_flows_may_be_correlated_no_host_cluster_adjustment"
+          },
+          "changes_vs_v2": {
+            "fp_removed": 2067,
+            "fp_added": 2,
+            "tp_lost": 0,
+            "tp_gained": 0
+          }
+        },
+        "v2": {
+          "tp": 8222,
+          "fp": 2067,
+          "tn": 114,
+          "fn": 0,
+          "support": 10403,
+          "precision": 0.79910584118962,
+          "recall": 1.0,
+          "f1": 0.8883366646858625,
+          "false_positive_rate": 0.9477303988995873,
+          "predicted_alerts": 10289,
+          "selected_threshold": 0.15,
+          "pr_auc_average_precision": 0.999488780203763,
+          "roc_auc": 0.9978966865270495,
+          "score_distribution": {
+            "min": 0.000283,
+            "median": 0.999997,
+            "p95": 0.999999,
+            "max": 1.0
+          },
+          "uncertainty": {
+            "attack_precision": {
+              "successes": 8222,
+              "trials": 10289,
+              "estimate": 0.79910584118962,
+              "lower": 0.7912529541801321,
+              "upper": 0.806735465696415,
+              "method": "wilson_score_95_percent"
+            },
+            "attack_recall": {
+              "successes": 8222,
+              "trials": 8222,
+              "estimate": 1.0,
+              "lower": 0.9995330011112025,
+              "upper": 1.0,
+              "method": "wilson_score_95_percent"
+            },
+            "false_positive_rate": {
+              "successes": 2067,
+              "trials": 2181,
+              "estimate": 0.9477303988995873,
+              "lower": 0.9375773895989489,
+              "upper": 0.9563089801032102,
+              "method": "wilson_score_95_percent"
+            },
+            "small_denominator_warning": false,
+            "unit_of_analysis": "network_flow",
+            "interpretation": "descriptive_only_flows_may_be_correlated_no_host_cluster_adjustment"
+          },
+          "changes_vs_v2": {
+            "fp_removed": 0,
+            "fp_added": 0,
+            "tp_lost": 0,
+            "tp_gained": 0
+          }
+        },
+        "rule": {
+          "tp": 8222,
+          "fp": 0,
+          "tn": 2181,
+          "fn": 0,
+          "support": 10403,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "false_positive_rate": 0.0,
+          "predicted_alerts": 8222,
+          "selected_threshold": 0.5,
+          "pr_auc_average_precision": 1.0,
+          "roc_auc": 1.0,
+          "score_distribution": {
+            "min": 0.0,
+            "median": 1.0,
+            "p95": 1.0,
+            "max": 1.0
+          },
+          "uncertainty": {
+            "attack_precision": {
+              "successes": 8222,
+              "trials": 8222,
+              "estimate": 1.0,
+              "lower": 0.9995330011112025,
+              "upper": 1.0,
+              "method": "wilson_score_95_percent"
+            },
+            "attack_recall": {
+              "successes": 8222,
+              "trials": 8222,
+              "estimate": 1.0,
+              "lower": 0.9995330011112025,
+              "upper": 1.0,
+              "method": "wilson_score_95_percent"
+            },
+            "false_positive_rate": {
+              "successes": 0,
+              "trials": 2181,
+              "estimate": 0.0,
+              "lower": 0.0,
+              "upper": 0.0017582322988175163,
+              "method": "wilson_score_95_percent"
+            },
+            "small_denominator_warning": false,
+            "unit_of_analysis": "network_flow",
+            "interpretation": "descriptive_only_flows_may_be_correlated_no_host_cluster_adjustment"
+          },
+          "changes_vs_v2": {
+            "fp_removed": 2067,
+            "fp_added": 0,
+            "tp_lost": 0,
+            "tp_gained": 0
+          }
+        },
+        "higher_threshold": {
+          "tp": 8222,
+          "fp": 2067,
+          "tn": 114,
+          "fn": 0,
+          "support": 10403,
+          "precision": 0.79910584118962,
+          "recall": 1.0,
+          "f1": 0.8883366646858625,
+          "false_positive_rate": 0.9477303988995873,
+          "predicted_alerts": 10289,
+          "selected_threshold": 0.25,
+          "pr_auc_average_precision": 0.999488780203763,
+          "roc_auc": 0.9978966865270495,
+          "score_distribution": {
+            "min": 0.000283,
+            "median": 0.999997,
+            "p95": 0.999999,
+            "max": 1.0
+          },
+          "uncertainty": {
+            "attack_precision": {
+              "successes": 8222,
+              "trials": 10289,
+              "estimate": 0.79910584118962,
+              "lower": 0.7912529541801321,
+              "upper": 0.806735465696415,
+              "method": "wilson_score_95_percent"
+            },
+            "attack_recall": {
+              "successes": 8222,
+              "trials": 8222,
+              "estimate": 1.0,
+              "lower": 0.9995330011112025,
+              "upper": 1.0,
+              "method": "wilson_score_95_percent"
+            },
+            "false_positive_rate": {
+              "successes": 2067,
+              "trials": 2181,
+              "estimate": 0.9477303988995873,
+              "lower": 0.9375773895989489,
+              "upper": 0.9563089801032102,
+              "method": "wilson_score_95_percent"
+            },
+            "small_denominator_warning": false,
+            "unit_of_analysis": "network_flow",
+            "interpretation": "descriptive_only_flows_may_be_correlated_no_host_cluster_adjustment"
+          },
+          "changes_vs_v2": {
+            "fp_removed": 0,
+            "fp_added": 0,
+            "tp_lost": 0,
+            "tp_gained": 0
+          }
+        },
+        "flow_corroborated_v8_1": {
+          "tp": 8222,
+          "fp": 0,
+          "tn": 2181,
+          "fn": 0,
+          "support": 10403,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "false_positive_rate": 0.0,
+          "predicted_alerts": 8222,
+          "selected_threshold": 0.15,
+          "pr_auc_average_precision": 1.0,
+          "roc_auc": 1.0,
+          "score_distribution": {
+            "min": 1.4e-05,
+            "median": 0.214088,
+            "p95": 0.332742,
+            "max": 0.33617
+          },
+          "uncertainty": {
+            "attack_precision": {
+              "successes": 8222,
+              "trials": 8222,
+              "estimate": 1.0,
+              "lower": 0.9995330011112025,
+              "upper": 1.0,
+              "method": "wilson_score_95_percent"
+            },
+            "attack_recall": {
+              "successes": 8222,
+              "trials": 8222,
+              "estimate": 1.0,
+              "lower": 0.9995330011112025,
+              "upper": 1.0,
+              "method": "wilson_score_95_percent"
+            },
+            "false_positive_rate": {
+              "successes": 0,
+              "trials": 2181,
+              "estimate": 0.0,
+              "lower": 0.0,
+              "upper": 0.0017582322988175163,
+              "method": "wilson_score_95_percent"
+            },
+            "small_denominator_warning": false,
+            "unit_of_analysis": "network_flow",
+            "interpretation": "descriptive_only_flows_may_be_correlated_no_host_cluster_adjustment"
+          },
+          "changes_vs_v2": {
+            "fp_removed": 2067,
+            "fp_added": 0,
+            "tp_lost": 0,
+            "tp_gained": 0
+          }
+        },
+        "singleton_window": {
+          "tp": 8222,
+          "fp": 0,
+          "tn": 2181,
+          "fn": 0,
+          "support": 10403,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "false_positive_rate": 0.0,
+          "predicted_alerts": 8222,
+          "selected_threshold": 0.15,
+          "pr_auc_average_precision": 1.0,
+          "roc_auc": 1.0,
+          "score_distribution": {
+            "min": 0.001341,
+            "median": 1.0,
+            "p95": 1.0,
+            "max": 1.0
+          },
+          "uncertainty": {
+            "attack_precision": {
+              "successes": 8222,
+              "trials": 8222,
+              "estimate": 1.0,
+              "lower": 0.9995330011112025,
+              "upper": 1.0,
+              "method": "wilson_score_95_percent"
+            },
+            "attack_recall": {
+              "successes": 8222,
+              "trials": 8222,
+              "estimate": 1.0,
+              "lower": 0.9995330011112025,
+              "upper": 1.0,
+              "method": "wilson_score_95_percent"
+            },
+            "false_positive_rate": {
+              "successes": 0,
+              "trials": 2181,
+              "estimate": 0.0,
+              "lower": 0.0,
+              "upper": 0.0017582322988175163,
+              "method": "wilson_score_95_percent"
+            },
+            "small_denominator_warning": false,
+            "unit_of_analysis": "network_flow",
+            "interpretation": "descriptive_only_flows_may_be_correlated_no_host_cluster_adjustment"
+          },
+          "changes_vs_v2": {
+            "fp_removed": 2067,
+            "fp_added": 0,
+            "tp_lost": 0,
+            "tp_gained": 0
+          }
+        }
+      }
+    },
+    "heldout_capture": {
+      "id": "34-1",
+      "source_sha256": "d69e49b2aae8c1bd33286936531658202dec47d989f0439bad3f8be180467a6e",
+      "clean_sha256": "6c693136fc916a9e07ba444d85d60c422662910e2474836de83186670f834bf0",
+      "counts": {
+        "flows": 23145,
+        "benign": 1923,
+        "malicious": 21222,
+        "detailed_label_counts": {
+          "-": 1923,
+          "C&C": 6706,
+          "DDoS": 14394,
+          "PartOfAHorizontalPortScan": 122
+        }
+      },
+      "overlapping_flow_keys": 0,
+      "shared_originator_addresses_with_prior": 1,
+      "results": {
+        "v1": {
+          "tp": 14268,
+          "fp": 88,
+          "tn": 1835,
+          "fn": 6954,
+          "support": 23145,
+          "precision": 0.9938701588186124,
+          "recall": 0.67232117613797,
+          "f1": 0.8020686941368261,
+          "false_positive_rate": 0.045761830473218926,
+          "predicted_alerts": 14356,
+          "selected_threshold": 0.4,
+          "pr_auc_average_precision": 0.9878805584188233,
+          "roc_auc": 0.8775635503791653,
+          "score_distribution": {
+            "min": 0.0,
+            "median": 0.995317,
+            "p95": 0.995317,
+            "max": 1.0
+          },
+          "uncertainty": {
+            "attack_precision": {
+              "successes": 14268,
+              "trials": 14356,
+              "estimate": 0.9938701588186124,
+              "lower": 0.9924546003418169,
+              "upper": 0.995021482918822,
+              "method": "wilson_score_95_percent"
+            },
+            "attack_recall": {
+              "successes": 14268,
+              "trials": 21222,
+              "estimate": 0.67232117613797,
+              "lower": 0.6659755687050779,
+              "upper": 0.6786044100999822,
+              "method": "wilson_score_95_percent"
+            },
+            "false_positive_rate": {
+              "successes": 88,
+              "trials": 1923,
+              "estimate": 0.045761830473218926,
+              "lower": 0.03729307498470355,
+              "upper": 0.05604177516470338,
+              "method": "wilson_score_95_percent"
+            },
+            "small_denominator_warning": false,
+            "unit_of_analysis": "network_flow",
+            "interpretation": "descriptive_only_flows_may_be_correlated_no_host_cluster_adjustment"
+          },
+          "changes_vs_v2": {
+            "fp_removed": 809,
+            "fp_added": 0,
+            "tp_lost": 5160,
+            "tp_gained": 14206
+          }
+        },
+        "v2": {
+          "tp": 5222,
+          "fp": 897,
+          "tn": 1026,
+          "fn": 16000,
+          "support": 23145,
+          "precision": 0.8534074195129924,
+          "recall": 0.24606540382621808,
+          "f1": 0.38199041732197064,
+          "false_positive_rate": 0.4664586583463339,
+          "predicted_alerts": 6119,
+          "selected_threshold": 0.15,
+          "pr_auc_average_precision": 0.9114305802246613,
+          "roc_auc": 0.2662785966720923,
+          "score_distribution": {
+            "min": 0.0,
+            "median": 0.0,
+            "p95": 0.999998,
+            "max": 1.0
+          },
+          "uncertainty": {
+            "attack_precision": {
+              "successes": 5222,
+              "trials": 6119,
+              "estimate": 0.8534074195129924,
+              "lower": 0.8443234881096897,
+              "upper": 0.8620478966612346,
+              "method": "wilson_score_95_percent"
+            },
+            "attack_recall": {
+              "successes": 5222,
+              "trials": 21222,
+              "estimate": 0.24606540382621808,
+              "lower": 0.24031678839806614,
+              "upper": 0.2519059335651637,
+              "method": "wilson_score_95_percent"
+            },
+            "false_positive_rate": {
+              "successes": 897,
+              "trials": 1923,
+              "estimate": 0.4664586583463339,
+              "lower": 0.4442505301973313,
+              "upper": 0.4888005262819324,
+              "method": "wilson_score_95_percent"
+            },
+            "small_denominator_warning": false,
+            "unit_of_analysis": "network_flow",
+            "interpretation": "descriptive_only_flows_may_be_correlated_no_host_cluster_adjustment"
+          },
+          "changes_vs_v2": {
+            "fp_removed": 0,
+            "fp_added": 0,
+            "tp_lost": 0,
+            "tp_gained": 0
+          }
+        },
+        "rule": {
+          "tp": 19579,
+          "fp": 98,
+          "tn": 1825,
+          "fn": 1643,
+          "support": 23145,
+          "precision": 0.9950195659907506,
+          "recall": 0.9225803411554048,
+          "f1": 0.9574317220469938,
+          "false_positive_rate": 0.05096203848153926,
+          "predicted_alerts": 19677,
+          "selected_threshold": 0.5,
+          "pr_auc_average_precision": 0.9889727449146297,
+          "roc_auc": 0.9358091513369328,
+          "score_distribution": {
+            "min": 0.0,
+            "median": 1.0,
+            "p95": 1.0,
+            "max": 1.0
+          },
+          "uncertainty": {
+            "attack_precision": {
+              "successes": 19579,
+              "trials": 19677,
+              "estimate": 0.9950195659907506,
+              "lower": 0.9939347065165258,
+              "upper": 0.9959111819715842,
+              "method": "wilson_score_95_percent"
+            },
+            "attack_recall": {
+              "successes": 19579,
+              "trials": 21222,
+              "estimate": 0.9225803411554048,
+              "lower": 0.9189076810561408,
+              "upper": 0.9261000438341459,
+              "method": "wilson_score_95_percent"
+            },
+            "false_positive_rate": {
+              "successes": 98,
+              "trials": 1923,
+              "estimate": 0.05096203848153926,
+              "lower": 0.041997021362847636,
+              "upper": 0.06171750995256495,
+              "method": "wilson_score_95_percent"
+            },
+            "small_denominator_warning": false,
+            "unit_of_analysis": "network_flow",
+            "interpretation": "descriptive_only_flows_may_be_correlated_no_host_cluster_adjustment"
+          },
+          "changes_vs_v2": {
+            "fp_removed": 799,
+            "fp_added": 0,
+            "tp_lost": 56,
+            "tp_gained": 14413
+          }
+        },
+        "higher_threshold": {
+          "tp": 5214,
+          "fp": 862,
+          "tn": 1061,
+          "fn": 16008,
+          "support": 23145,
+          "precision": 0.8581303489137591,
+          "recall": 0.2456884365281312,
+          "f1": 0.3820060077661367,
+          "false_positive_rate": 0.44825793031721267,
+          "predicted_alerts": 6076,
+          "selected_threshold": 0.25,
+          "pr_auc_average_precision": 0.9114305802246613,
+          "roc_auc": 0.2662785966720923,
+          "score_distribution": {
+            "min": 0.0,
+            "median": 0.0,
+            "p95": 0.999998,
+            "max": 1.0
+          },
+          "uncertainty": {
+            "attack_precision": {
+              "successes": 5214,
+              "trials": 6076,
+              "estimate": 0.8581303489137591,
+              "lower": 0.8491306713195681,
+              "upper": 0.8666774676716347,
+              "method": "wilson_score_95_percent"
+            },
+            "attack_recall": {
+              "successes": 5214,
+              "trials": 21222,
+              "estimate": 0.2456884365281312,
+              "lower": 0.23994288152752916,
+              "upper": 0.2515260422868244,
+              "method": "wilson_score_95_percent"
+            },
+            "false_positive_rate": {
+              "successes": 862,
+              "trials": 1923,
+              "estimate": 0.44825793031721267,
+              "lower": 0.4261555212559517,
+              "upper": 0.4705666511422921,
+              "method": "wilson_score_95_percent"
+            },
+            "small_denominator_warning": false,
+            "unit_of_analysis": "network_flow",
+            "interpretation": "descriptive_only_flows_may_be_correlated_no_host_cluster_adjustment"
+          },
+          "changes_vs_v2": {
+            "fp_removed": 35,
+            "fp_added": 0,
+            "tp_lost": 8,
+            "tp_gained": 0
+          }
+        },
+        "flow_corroborated_v8_1": {
+          "tp": 62,
+          "fp": 88,
+          "tn": 1835,
+          "fn": 21160,
+          "support": 23145,
+          "precision": 0.41333333333333333,
+          "recall": 0.002921496560173405,
+          "f1": 0.005801983904173685,
+          "false_positive_rate": 0.045761830473218926,
+          "predicted_alerts": 150,
+          "selected_threshold": 0.15,
+          "pr_auc_average_precision": 0.8781944534083133,
+          "roc_auc": 0.21091849611219393,
+          "score_distribution": {
+            "min": 0.0,
+            "median": 0.0,
+            "p95": 9.8e-05,
+            "max": 0.375
+          },
+          "uncertainty": {
+            "attack_precision": {
+              "successes": 62,
+              "trials": 150,
+              "estimate": 0.41333333333333333,
+              "lower": 0.3376534099233595,
+              "upper": 0.49334143243377376,
+              "method": "wilson_score_95_percent"
+            },
+            "attack_recall": {
+              "successes": 62,
+              "trials": 21222,
+              "estimate": 0.002921496560173405,
+              "lower": 0.002279828526933826,
+              "upper": 0.00374308741110866,
+              "method": "wilson_score_95_percent"
+            },
+            "false_positive_rate": {
+              "successes": 88,
+              "trials": 1923,
+              "estimate": 0.045761830473218926,
+              "lower": 0.03729307498470355,
+              "upper": 0.05604177516470338,
+              "method": "wilson_score_95_percent"
+            },
+            "small_denominator_warning": false,
+            "unit_of_analysis": "network_flow",
+            "interpretation": "descriptive_only_flows_may_be_correlated_no_host_cluster_adjustment"
+          },
+          "changes_vs_v2": {
+            "fp_removed": 809,
+            "fp_added": 0,
+            "tp_lost": 5160,
+            "tp_gained": 0
+          }
+        },
+        "singleton_window": {
+          "tp": 19583,
+          "fp": 111,
+          "tn": 1812,
+          "fn": 1639,
+          "support": 23145,
+          "precision": 0.9943637656138925,
+          "recall": 0.9227688248044482,
+          "f1": 0.9572294456936162,
+          "false_positive_rate": 0.057722308892355696,
+          "predicted_alerts": 19694,
+          "selected_threshold": 0.15,
+          "pr_auc_average_precision": 0.9884521016268492,
+          "roc_auc": 0.9238196113463236,
+          "score_distribution": {
+            "min": 0.000453,
+            "median": 1.0,
+            "p95": 1.0,
+            "max": 1.0
+          },
+          "uncertainty": {
+            "attack_precision": {
+              "successes": 19583,
+              "trials": 19694,
+              "estimate": 0.9943637656138925,
+              "lower": 0.9932174627098077,
+              "upper": 0.9953172475886366,
+              "method": "wilson_score_95_percent"
+            },
+            "attack_recall": {
+              "successes": 19583,
+              "trials": 21222,
+              "estimate": 0.9227688248044482,
+              "lower": 0.9191001414130354,
+              "upper": 0.9262844825516895,
+              "method": "wilson_score_95_percent"
+            },
+            "false_positive_rate": {
+              "successes": 111,
+              "trials": 1923,
+              "estimate": 0.057722308892355696,
+              "lower": 0.04815354115181332,
+              "upper": 0.06905457567940661,
+              "method": "wilson_score_95_percent"
+            },
+            "small_denominator_warning": false,
+            "unit_of_analysis": "network_flow",
+            "interpretation": "descriptive_only_flows_may_be_correlated_no_host_cluster_adjustment"
+          },
+          "changes_vs_v2": {
+            "fp_removed": 786,
+            "fp_added": 0,
+            "tp_lost": 52,
+            "tp_gained": 14413
+          }
+        }
+      }
+    }
+  },
+  "prespecified_primary_criterion_met": false
+}

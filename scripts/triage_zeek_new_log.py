@@ -77,12 +77,15 @@ def create_ui_candidate_case(
     research_alert_bundle_path: str | Path | None = None,
     expected_research_alert_bundle_sha256: str | None = None,
     research_alert_ref: str | None = None,
+    allow_public_corpus_manifest: bool = False,
 ) -> int:
     """UI write boundary: reload pinned private evidence, then manual SOC triage.
 
     A prior UI preview is never sufficient authorization or partition evidence.
     No socket access, auto-alert, or confirmed attack classification.
     """
+    if type(allow_public_corpus_manifest) is not bool:
+        raise ValueError("allow_public_corpus_manifest must be boolean")
     if not all((
         analyst_confirmed is True, operator_confirmed_authorized is True,
         operator_confirmed_new_capture is True,
@@ -146,7 +149,8 @@ def create_ui_candidate_case(
     ):
         raise ValueError("Pinned manifest SHA-256 mismatch at SOC write boundary")
     captures, manifest_sha = load_experiment_manifest(
-        manifest_file, lab_cidrs=lab_cidrs,
+        manifest_file,
+        lab_cidrs=None if allow_public_corpus_manifest else lab_cidrs,
         require_label_sha256=True,
         expected_manifest_sha256=expected_manifest_sha256,
     )
@@ -190,6 +194,8 @@ def main(argv: list[str] | None = None) -> int:
                         help="Optional private preregistered TRAIN/VALIDATION/TEST manifest")
     parser.add_argument("--expected-manifest-sha256",
                         help="Independent SHA-256 pin required when --manifest is supplied")
+    parser.add_argument("--allow-public-corpus-manifest", action="store_true",
+                        help="Allow pinned public-corpus manifest while enforcing --cidr on the NEW capture")
     parser.add_argument("--cidr", action="append", required=True)
     parser.add_argument("--offline-import-report", type=Path,
                         help="Optional original offline_import_report.json")
@@ -309,7 +315,8 @@ def main(argv: list[str] | None = None) -> int:
             ):
                 raise ValueError("Independently pinned manifest SHA-256 mismatch")
             captures, manifest_sha = load_experiment_manifest(
-                manifest_path, lab_cidrs=args.cidr,
+                manifest_path,
+                lab_cidrs=None if args.allow_public_corpus_manifest else args.cidr,
                 require_label_sha256=True,
                 expected_manifest_sha256=expected_manifest_sha,
             )

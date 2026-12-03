@@ -275,6 +275,7 @@ def run_sequence(
         "traffic_receipt": traffic_result.get("private_receipt_filename"),
         "traffic_attempts": traffic_result["network_attempts"],
         "log_filename": log_name,
+        "log_sha256": log_sha,
         "captured_log_flow_count": flow_count,
         "candidate_links_file": correlation_file.name,
         "candidate_matching_attempts": correlation["candidate_match_count"],

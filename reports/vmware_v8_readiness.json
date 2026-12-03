@@ -1,0 +1,50 @@
+{
+  "source": "separate live technical sessions; fixed SSH sensor health probe",
+  "g6": "PENDING_STUDENT_EVIDENCE",
+  "sessions": [
+    {
+      "source": "live_vmware_technical_smoke",
+      "model_sha256": "6b301da05c7c25a5b56df31018731b860788da8a184f7980afc4890849996fd3",
+      "health": "healthy",
+      "scored": 1,
+      "candidates": 1,
+      "duplicates": 0,
+      "median_inference_ms": 0.0859,
+      "reload": true,
+      "stopped": true,
+      "verified_export": true,
+      "page_errors": 0,
+      "adjudication": "PENDING_STUDENT_EVIDENCE",
+      "blinded_export_flow_count": 1,
+      "both_templates_all_null": true,
+      "flow_count": 1,
+      "conn_log_sha256": "7a1339bed25ec11ef9cd4c1996d74ecd3d1639e56ef788cd4341d68f878b913c",
+      "ordered_evidence_sha256": "2f817ddb8e02145d715e9972db2e11995d7dbd096f89876149728d6d0b69b061",
+      "v1_replay_candidates": 1,
+      "v2_replay_candidates": 0,
+      "live_model_replay_max_abs_diff": 0.0
+    },
+    {
+      "source": "live_vmware_technical_smoke",
+      "model_sha256": "05cde0495e589d77f1efc9105a76497b9d31784c54068979f445440213803731",
+      "health": "healthy",
+      "scored": 1,
+      "candidates": 0,
+      "duplicates": 0,
+      "median_inference_ms": 0.128,
+      "reload": true,
+      "stopped": true,
+      "verified_export": true,
+      "page_errors": 0,
+      "adjudication": "PENDING_STUDENT_EVIDENCE",
+      "blinded_export_flow_count": 1,
+      "both_templates_all_null": true,
+      "flow_count": 1,
+      "conn_log_sha256": "e59f5dba55da1c1dce1753874b9c5b5560aa2b19209494cde20a0d32c14f2970",
+      "ordered_evidence_sha256": "4316ca899363659965193a1a825d6db30f3b2092d430e9b52308dac36e127f35",
+      "v1_replay_candidates": 1,
+      "v2_replay_candidates": 0,
+      "live_model_replay_max_abs_diff": 0.0
+    }
+  ]
+}

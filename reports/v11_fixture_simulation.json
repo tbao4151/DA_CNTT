@@ -1,0 +1,67 @@
+{
+  "ground_truth_status": "fixture_only",
+  "kind": "v11_4_offline_fixture_simulation_summary",
+  "network_flows_observed": 0,
+  "policies": {
+    "random": {
+      "background_fixture_rows": 8,
+      "candidates": 11,
+      "duplicates": 0,
+      "export_sha256": "7a74ef6239075aa03456898470539eeaa36ec366a4a02218278cffcae877073a",
+      "fixture_log_sha256": "ec4de97c3093415e18cd5f9b9d48003b199b160755d8a87620b9add43c747da9",
+      "fixture_revision": 1,
+      "ground_truth_status": "fixture_only",
+      "journal_integrity": "PASS",
+      "max_batch_online_difference": 0.0,
+      "mode": "offline_in_memory_fixture",
+      "model_sha256": "32255fab13d7474b54015d2b65d674ec0aa3ab0cdfdeae3940b0102fb01b205d",
+      "network_flows_observed": 0,
+      "predicted_categories": {
+        "DoS/DDoS": 11,
+        "Normal": 1
+      },
+      "rounds": 4,
+      "scenario_counts": {
+        "baseline_web": 2,
+        "connection_shift": 1,
+        "dns_variation": 1
+      },
+      "scored": 12,
+      "seed": 42,
+      "selected_fixture_rows": 4,
+      "selection_sha256": "4fb48997e498b8e04a7d5abef7df65e53f1d81290c52dad9e97d432c12f3a215",
+      "strategy": "random",
+      "unknown": 0
+    },
+    "ucb1": {
+      "background_fixture_rows": 8,
+      "candidates": 10,
+      "duplicates": 0,
+      "export_sha256": "835525a6bb4a2596178c4dadafebdb743a00c371c207a0b5d545967d28011ebd",
+      "fixture_log_sha256": "4f8ea8e5a58ba206821cf358294a8d7eccba1704aca388acfd0be3deaa11f7bf",
+      "fixture_revision": 1,
+      "ground_truth_status": "fixture_only",
+      "journal_integrity": "PASS",
+      "max_batch_online_difference": 0.0,
+      "mode": "offline_in_memory_fixture",
+      "model_sha256": "32255fab13d7474b54015d2b65d674ec0aa3ab0cdfdeae3940b0102fb01b205d",
+      "network_flows_observed": 0,
+      "predicted_categories": {
+        "DoS/DDoS": 10,
+        "Normal": 2
+      },
+      "rounds": 4,
+      "scenario_counts": {
+        "baseline_web": 1,
+        "connection_shift": 1,
+        "dns_variation": 2
+      },
+      "scored": 12,
+      "seed": 42,
+      "selected_fixture_rows": 4,
+      "selection_sha256": "4fb48997e498b8e04a7d5abef7df65e53f1d81290c52dad9e97d432c12f3a215",
+      "strategy": "ucb1",
+      "unknown": 0
+    }
+  }
+}
