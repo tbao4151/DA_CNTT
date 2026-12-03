@@ -1,0 +1,261 @@
+{
+  "dossier_version": "V12-RC-H1",
+  "date_local": "2026-12-03",
+  "master_plan": "1.4",
+  "source_commit": "84a25182b6fc54fa060545433418cfbf0dc6c8f3",
+  "software_rc_commit": "85ae897df128464a9a39a5588051c804f10b4100",
+  "editing_base_main": "4229e3a67ea1fdbf411a68252c126f3ef306d3c3",
+  "previous_zip_sha256": "1b64876ff199c937c25228ad1c466a0f48d2f02b433f1e205c4cf7580ed755b2",
+  "zip_sha256": "f054c63f3b6f6c5a97ca2bcb26aa08c353b9ded77917f8041a426ace937992b0",
+  "zip_entries": 323,
+  "zip_bytes": 18144820,
+  "word_statistics": {
+    "method": "Microsoft Word ComputeStatistics for the full document. Numbered figure captions exclude two cover logos.",
+    "RC": {
+      "pages": 64,
+      "words": 17813,
+      "tables": 27,
+      "numbered_figures": 11
+    },
+    "H1": {
+      "pages": 72,
+      "words": 20284,
+      "tables": 27,
+      "numbered_figures": 22
+    }
+  },
+  "office_render": {
+    "pdf_pages": {
+      "report": 72,
+      "slides": 13,
+      "poster": 1
+    },
+    "indexes_rebuilt": 3,
+    "internal_pdf_index_destinations_checked": 95,
+    "legacy_table_cells_preserved": 719,
+    "numeric_table_cells_verified_against_source_json": 246
+  },
+  "figures": {
+    "2.1": {
+      "caption": "Hình 2.1. Cửa sổ đặc trưng nhân quả theo host (60 giây)",
+      "embedded_image_sha256": "0acf77c568f6673ec312bc4efa965306ce239c4c3c819ffb44c7c125191e0345",
+      "source": "Nguồn: Sơ đồ của nhóm, dựa trên quy tắc lọc theo host trong src/blue_team_ai/temporal_window.py."
+    },
+    "3.1": {
+      "caption": "Hình 3.1. Kiến trúc hai luồng xử lý của Sentinel Lab",
+      "embedded_image_sha256": "ca02c20f13a96fd3dc56a7292d379a6226fa3a3761c5af0088380040e240113c",
+      "source": "Nguồn: Sơ đồ của nhóm theo docs/DA005_SYSTEM_ARCHITECTURE.md và hai bộ xử lý UNSW, Zeek trong src/."
+    },
+    "3.2": {
+      "caption": "Hình 3.2. Vòng đời giám sát và xuất chứng cứ",
+      "embedded_image_sha256": "a2fae7f55c70e492c8fdc7c3d56ddeaaea84cc6e7fb9d82d6813b403d7f5a896",
+      "source": "Nguồn: Sơ đồ của nhóm theo vòng đời giám sát trong src/api/vmware_monitor.py và giao diện VMwareMonitor.tsx."
+    },
+    "3.3": {
+      "caption": "Hình 3.3. Chuỗi hậu kiểm G6 tách khỏi detector",
+      "embedded_image_sha256": "501f765790626f97e9a59a09f1267bdf9f316f6d6887c0f76f0be59dc81212da",
+      "source": "Nguồn: Sơ đồ của nhóm theo docs/DA005_G6_OPERATOR_WORKSHEET.md và scripts/g6_experiment_toolkit.py."
+    },
+    "3.4": {
+      "caption": "Hình 3.4. Tổng quan Dataset Mode trên mẫu UNSW-NB15",
+      "embedded_image_sha256": "d54ef1cb2f9525a18c93b1b692096b74aa1ba833e72d0cbe09149449410bccc9",
+      "source": "Nguồn: Ảnh Chrome do nhóm thu trên giao diện V12 cục bộ ngày 03/12/2026, tuyến /, mẫu 2.500 dòng đầu.",
+      "source_screenshot_sha256": "46713060455832da18adf803f89d8c86a65c11838df5e4d8e83d329958c39a4d",
+      "crop_xyxy": [
+        419,
+        0,
+        2137,
+        677
+      ]
+    },
+    "3.5": {
+      "caption": "Hình 3.5. Nguồn replay, mô hình và chính sách trước START",
+      "embedded_image_sha256": "a962889fe10b5d9ba8ab484000a9a4e95a38c7de18a185e0fdbbca102821b742",
+      "source": "Nguồn: Ảnh Chrome V12, tuyến /automated-lab trước START, 03/12/2026.",
+      "source_screenshot_sha256": "eb47ee5880f29217db0778b1ddd16bf5ee9b2cdbe807d09616365d34f2aaf8d8",
+      "crop_xyxy": [
+        419,
+        490,
+        2137,
+        799
+      ]
+    },
+    "3.6": {
+      "caption": "Hình 3.6. Trạng thái sẵn sàng của Synthetic Replay",
+      "embedded_image_sha256": "8faaf69110c2d93d40855af747d009f56526a987d5358fb689a8576fcdff0db5",
+      "source": "Nguồn: Ảnh cùng trang và thời điểm với Hình 3.5, vùng V10 Synthetic Replay.",
+      "source_screenshot_sha256": "eb47ee5880f29217db0778b1ddd16bf5ee9b2cdbe807d09616365d34f2aaf8d8",
+      "crop_xyxy": [
+        419,
+        816,
+        2137,
+        1326
+      ]
+    },
+    "3.7": {
+      "caption": "Hình 3.7. Hai ứng viên trong phiên Mixed AI sau khi lọc",
+      "embedded_image_sha256": "43f33696aae2d329f93dcfd20b985c6182e566fe250d87aa3c160ecf5d7039fb",
+      "source": "Nguồn: Ảnh Chrome chụp từ phiên Direct/UCB1 sáu vòng ngày 03/12/2026. Bản xuất liên quan được định danh ở Phụ lục D.",
+      "source_screenshot_sha256": "43f33696aae2d329f93dcfd20b985c6182e566fe250d87aa3c160ecf5d7039fb",
+      "crop_xyxy": null
+    },
+    "4.1": {
+      "caption": "Hình 4.1. FPR quan sát theo nhóm lưu lượng VMware lành tính",
+      "embedded_image_sha256": "c1f7f5bae895005ed4459535ba09bea92140442b6a8398985172a4abbd6288b7",
+      "source": "Nguồn: Tính từ số FP và support theo nhóm VMware trong reports/zeek_v2_frozen_artifact_eval_20261129.json."
+    },
+    "4.2": {
+      "caption": "Hình 4.2. Recall và FPR của các phương án trên capture 34-1",
+      "embedded_image_sha256": "d39c10217653c3aacdd690cdfc5929ad9e907e65c59212e41c6015108a97c9a8",
+      "source": "Nguồn: Tính từ kết quả heldout_capture trong reports/zeek_v8_paired_capture_eval.json."
+    },
+    "4.3": {
+      "caption": "Hình 4.3. Cấu hình và phân bố dự đoán trên giao diện Mixed AI",
+      "embedded_image_sha256": "ce35029de8899fb347a0e108659b191d720d4dc425841adbd2e5e52f2de6f75b",
+      "source": "Nguồn: Ảnh Chrome V12-2, vùng cấu hình và dự đoán trong docs/figures/v12-mixed-ai-demo.png. Phiên Direct/UCB1 ghi 16 Normal, 1 C&C và 1 Port Scan."
+    },
+    "4.4": {
+      "caption": "Hình 4.4. Kết quả hậu kiểm của phiên phát lại ngoại tuyến",
+      "embedded_image_sha256": "25acf4b1cd122475a58c2f2e17ac085115cfe3dc111e8292450b7c1950912250",
+      "source": "Nguồn: Ảnh Chrome của cùng phiên V12-2, phần hậu kiểm trong docs/figures/v12-mixed-ai-demo.png. Hai mẫu tấn công được ghép nhãn sau suy luận."
+    },
+    "4.5": {
+      "caption": "Hình 4.5. Giám sát VMware với mô hình v1 sau khi dừng phiên",
+      "embedded_image_sha256": "bf7378dfaa534c8658ec2e9407d52b8545fabbb3dab21fe6354b3c474e6bc158",
+      "source": "Nguồn: Ảnh docs/figures/v12-vmware-session.png trong lần kiểm giao diện V12-2. Màn hình khôi phục phiên kỹ thuật V10 đã dừng."
+    },
+    "4.6": {
+      "caption": "Hình 4.6. Cảm biến HEALTHY và trạng thái đã dừng của phiên RC",
+      "embedded_image_sha256": "0e8ccc8af3af13648acd0b78cbffe38a8e54cb19e18b3adf32e92dff77b6c998",
+      "source": "Nguồn: Ảnh Chrome lưu ở lần kiểm chứng RC ngày 03/12/2026, vùng giám sát trước danh sách UID. Đối chiếu reports/v12_rc_verification.json, mục vmware_benign.",
+      "source_screenshot_sha256": "f4b51cf4d72162fbaa288e75555808ab7e90197bb4e5d420460a5dfa627883a0",
+      "crop_xyxy": [
+        280,
+        200,
+        1417,
+        480
+      ]
+    },
+    "4.7": {
+      "caption": "Hình 4.7. Phân bố nhãn theo phân hoạch sau ánh xạ",
+      "embedded_image_sha256": "005e1a35231f7f4e2ff08b2d856cc49c068b8809f78b96f60dade2d62946d829",
+      "source": "Nguồn: reports/v11_6_iot23_manifest.json, support và rows_by_split. Ánh xạ nhãn theo reports/v11_7_selection_lock.json."
+    },
+    "4.8": {
+      "caption": "Hình 4.8. Ma trận nhầm lẫn của Two-Stage trên tập đối chiếu",
+      "embedded_image_sha256": "3e7848c888d8ce45de4f2581dc25233953cf642fb22849e4f07506838de30565",
+      "source": "Nguồn: reports/v11_7_heldout_evaluation.json, kết quả overall của two_stage trên toàn bộ TEST đã khảo sát."
+    },
+    "4.9": {
+      "caption": "Hình 4.9. F1 theo lớp của Direct và Two-Stage",
+      "embedded_image_sha256": "2f3ba20bbfd8ed1936dd947ec6bcb3d5a4fe583f2ee4d0e60f3812c0c0ade775",
+      "source": "Nguồn: reports/v11_7_heldout_evaluation.json, overall.per_class của hai kiến trúc."
+    },
+    "4.10": {
+      "caption": "Hình 4.10. Recall nhị phân và FPR trên cùng tập V11-7",
+      "embedded_image_sha256": "bac6a2d919675477844bbcce2e94530520b636970f9b891984c2c930dc989b0c",
+      "source": "Nguồn: reports/v11_7_heldout_evaluation.json, overall.attack_recall và overall.benign_fpr."
+    },
+    "4.11": {
+      "caption": "Hình 4.11. Macro F1 theo từng capture thẩm định",
+      "embedded_image_sha256": "acf27022c17f60c8f27989ece2d5aa1fc87656dd043759caa21ff449967b9534",
+      "source": "Nguồn: reports/v11_rc_subtype_benchmark.json, results.paired_control.by_capture và results.portless_subtype.by_capture."
+    },
+    "4.12": {
+      "caption": "Hình 4.12. Chất lượng và độ phủ của ứng viên RC",
+      "embedded_image_sha256": "b0bfedfba962d4c68e5e89a19eba3ce8eb5acf2b9df5637aff1a907658f6d935",
+      "source": "Nguồn: reports/v11_rc_subtype_benchmark.json, pooled và mean_capture_macro_f1 của hai phương án ghép cặp."
+    },
+    "C.1": {
+      "caption": "Hình C.1. Replay tổng hợp qua giao diện và API sau một vòng",
+      "embedded_image_sha256": "8844f65b934ba72a85affe6d60e71045f0a56eeb5b6d21082ec811cfca2dc3ac",
+      "source": "Nguồn: Ảnh Chrome V9-3 trong docs/figures/v93-replay.png."
+    },
+    "C.2": {
+      "caption": "Hình C.2. Phiên VMware lành tính sau STOP trên cảm biến Zeek 8.0.11",
+      "embedded_image_sha256": "08a83a832260e3fa38df134274489616512cfa178c9978eaa76e093cbe1e30f2",
+      "source": "Nguồn: docs/figures/v93-monitor.png và reports/vmware_v93_verification.json, mốc 394a283."
+    }
+  },
+  "same_session_export_summary": {
+    "kind": "mixed_traffic_ai_offline_replay_v12",
+    "status": "completed",
+    "export_sha256": "e49d537d0bc836f9ee437429e29f1f65ab14a91fc3197b5bba69db9c1f1f6a0b",
+    "total": 18,
+    "reviewed": 1,
+    "candidates": 2,
+    "journal": "PASS",
+    "parity": 0,
+    "counts": {
+      "Normal": 16,
+      "C&C": 1,
+      "Port Scan": 1
+    },
+    "post_hoc": {
+      "provenance_warning": "OFFLINE REPLAY ONLY · GROUND TRUTH JOINED POST-HOC · NOT LIVE ATTACK",
+      "total": 18,
+      "benign_support": 16,
+      "attack_support": 2,
+      "benign_fp": 0,
+      "benign_fpr": 0,
+      "attack_tp": 2,
+      "attack_recall": 1,
+      "macro_f1_present_classes": 1,
+      "weighted_f1": 1,
+      "balanced_accuracy_present_classes": 1,
+      "per_class": {
+        "Normal": {
+          "precision": 1,
+          "recall": 1,
+          "f1": 1,
+          "support": 16
+        },
+        "C&C": {
+          "precision": 1,
+          "recall": 1,
+          "f1": 1,
+          "support": 1
+        },
+        "Port Scan": {
+          "precision": 1,
+          "recall": 1,
+          "f1": 1,
+          "support": 1
+        }
+      },
+      "true_counts": {
+        "Normal": 16,
+        "C&C": 1,
+        "Port Scan": 1
+      },
+      "pred_counts": {
+        "Normal": 16,
+        "C&C": 1,
+        "Port Scan": 1
+      }
+    },
+    "live_network_flows": 0
+  },
+  "scientific_sources_sha256": {
+    "v11_6_iot23_manifest": "90e931f6cd9936380ce79c4b078ca1dc51c995ff20ded45ca6333f26832bb2ea",
+    "v11_7_selection_lock": "16dd9c3ba27cbda47d4e5f29b66cd110e3a15a6b767d1317c7ffab920391b462",
+    "v11_7_heldout_evaluation": "a68448cb363dcdf67712cef12fdcfda4708938e5758d147abbb0eda3255b99d3",
+    "v11_rc_subtype_protocol": "8600519017e8c8c9b4698e8b0a9dbbbe3ebab9cf2df9cbab324535db296cc108",
+    "v11_rc_subtype_benchmark": "46c355f483c3c8589821f06d14510b22f601144a27a731595d2c6706a6c72f49",
+    "v12_rc_verification": "fbf8dccbd342ce4c15b6e7d29fb04c337ba33369d77435283295aa971f71702f"
+  },
+  "local_regression": {
+    "command": "python -m pytest -q tests/test_v12_mixed_ai_sessions.py tests/test_g6_experiment_toolkit.py tests/test_v11_monitor.py tests/test_iot23_v11_7.py",
+    "passed": 13,
+    "warnings": 4
+  },
+  "g6": "PENDING_STUDENT_EVIDENCE",
+  "turnitin_similarity": null,
+  "extracted_zip_regression": {
+    "command": "python -m pytest -q tests",
+    "working_directory": "San-pham",
+    "environment": "existing Windows project venv",
+    "passed": 95,
+    "warnings": 4
+  }
+}
