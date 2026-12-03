@@ -1,6 +1,6 @@
 # DA005 — Sentinel Lab V12, hồ sơ cuối kỳ
 
-Nhánh phát hành là [`main`](https://github.com/tbao4151/DA_CNTT/tree/main). [PR #436](https://github.com/tbao4151/DA_CNTT/pull/436) đã hợp nhất nhánh tích hợp `codex/da005-integrated-20261129` vào [commit `d97f2d34ae742cccd8032d2a6906a46fbf09803e`](https://github.com/tbao4151/DA_CNTT/commit/d97f2d34ae742cccd8032d2a6906a46fbf09803e). Với ZIP RC ngày 03/12/2026, trường `Source commit` trong `VERSION.txt` ghim [mã nguồn đóng gói `85ae897df128464a9a39a5588051c804f10b4100`](https://github.com/tbao4151/DA_CNTT/commit/85ae897df128464a9a39a5588051c804f10b4100). Dùng SHA này khi đối chiếu nội dung ZIP.
+Hồ sơ công khai hiện hành nằm trong thư mục `BAO_CAO` trên nhánh phát hành. Trong mỗi ZIP, trường `Source commit` ở `VERSION.txt` xác định checkout đã cung cấp mã nguồn. Trường `Dossier version` định danh lần biên tập tài liệu. ZIP RC trước lần biên tập H1 dùng source `85ae897df128464a9a39a5588051c804f10b4100`. [Hồ sơ trên main](https://github.com/tbao4151/DA_CNTT/tree/main/BAO_CAO) · [Mốc phần mềm RC](https://github.com/tbao4151/DA_CNTT/commit/85ae897df128464a9a39a5588051c804f10b4100)
 
 ## Mở hồ sơ và chạy demo
 
@@ -33,7 +33,9 @@ $materials = Read-Host 'Thư mục hồ sơ đã giải nén, chứa Bao-cao và
 $scan = Read-Host 'Tệp PDF kế hoạch có chữ ký của GVHD'
 $sha = Read-Host 'Source commit trong VERSION.txt'
 $outputDir = Read-Host 'Thư mục mới lưu ZIP để nộp'
-py -3.12 scripts/package_final_submission.py --materials $materials --revision $sha --signed-plan $scan --output (Join-Path $outputDir '52300179_52300274.zip')
+py -3.12 scripts/package_final_submission.py --materials $materials --revision $sha --dossier-version V12-RC-H1 --signed-plan $scan --output (Join-Path $outputDir '52300179_52300274.zip')
 ```
 
 Sau khi giải nén gói mới, so khớp `Hanh-chinh/Ke_hoach_co_chu_ky_GVHD.pdf` với bản scan gốc và kiểm từng tệp theo `SHA256SUMS.txt`. Hướng dẫn theo hệ thống nằm trong `Hanh-chinh/HUONG_DAN_NOP.txt`.
+
+Gói có chữ ký chỉ lưu tại kho nộp riêng của nhóm và gửi qua hệ thống của Khoa. Thư mục công khai trên GitHub dùng bản đã rà soát và có giá trị `Signed plan PDF included: no`.

@@ -1,5 +1,11 @@
 # DA005 — Handoff
 
+## Hồ sơ học thuật V12-RC-H1 · 03/12/2026
+
+Master Plan v1.4, base `4229e3a67ea1fdbf411a68252c126f3ef306d3c3` trên main sau PR #437. G0 PARTIAL vì còn thiếu xác nhận chính thức. G7 PARTIAL cho tới khi có đủ nghiệm thu học phần. G6 PENDING_STUDENT_EVIDENCE. RC tiền nhiệm vẫn khớp SHA-256 `1b64876ff199c937c25228ad1c466a0f48d2f02b433f1e205c4cf7580ed755b2`.
+
+Checkpoint đóng gói bổ sung định danh lần biên tập và công cụ đối chiếu toàn bộ gói công khai với source đã ghim. Đã chạy thử `package_final_submission.py --dossier-version V12-RC-H1` ngoài Git rồi kiểm hai manifest, CRC, nội dung Office và source bằng `verify_public_dossier.py`. PASS trên bản đúng và từ chối bản sửa một tệp sau khi băm. Compileall PASS. Kiểm đường dẫn Markdown PASS, 105 tệp và 349 liên kết. Bước tiếp theo là đóng gói từ checkpoint này và phát hành hồ sơ đã render qua PR vào main.
+
 ## Current release checkpoint (03/12/2026)
 
 Mốc phát hành V12 trên `main` là `d97f2d34ae742cccd8032d2a6906a46fbf09803e` sau [PR #436](https://github.com/tbao4151/DA_CNTT/pull/436). Sáu workflow CI hoàn tất thành công tại [commit tích hợp](https://github.com/tbao4151/DA_CNTT/commit/d97f2d34ae742cccd8032d2a6906a46fbf09803e/checks).
