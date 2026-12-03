@@ -1,6 +1,6 @@
 # DA005 — Gửi yêu cầu STOP từ giao diện VMware localhost
 
-Giao diện /vmware-progress có thể gửi yêu cầu dừng hợp tác cho CLI operator-assisted **chỉ khi** PR #411 được tích hợp. Đây KHÔNG phải một nút kill-switch tức thời và KHÔNG chạy Red Team/Blue Team, SSH, mô hình AI hay bất kỳ API network nào.
+Trên `/vmware-progress`, trình duyệt ghi marker `DA005_STOP.flag` vào thư mục phiên sau khi người vận hành xác nhận. CLI kiểm tra marker giữa các thao tác. Yêu cầu STOP có thể còn chờ khi một thao tác đang chạy. [Mã xử lý marker](../frontend/src/app/vmware-progress/page.tsx)
 
 ## Luồng sử dụng trong Chrome/Edge localhost
 

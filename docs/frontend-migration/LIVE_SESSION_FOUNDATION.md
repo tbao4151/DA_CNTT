@@ -1,6 +1,6 @@
 # DA005 — Dual-AI Live Session Foundation (Iteration 1)
 
-This branch adds a bounded synthetic event-stream foundation, NOT deployed attack simulation and NOT Zeek/VMware live detection.
+Giai đoạn đầu của dịch vụ SSE cung cấp replay trên fixture tổng hợp. V12 vẫn dùng luồng này để trình diễn trên máy sạch. [Hướng dẫn chạy V12](../../readme.txt)
 
 ## Implemented
 
@@ -36,4 +36,4 @@ No real attack, live Zeek test, successful CI run, browser screenshot, or model 
 
 ## Stop race regression (19 November 2026)
 
-The replay coroutine checks terminal status immediately after each synthetic delay and before emitting the next Zeek, Blue, or SOC stage. An operator Stop during a delay must leave the session stopped with no subsequent stage events. The regression in `tests/test_live_sessions.py` checks event count stability and idempotent Stop after the first Red label. This does not validate real VMware execution, network kill switches, or AI inference. Exact-head CI and Windows laptop verification remain pending until observed.
+The replay coroutine checks terminal status immediately after each synthetic delay and before emitting the next Zeek, Blue, or SOC stage. An operator Stop during a delay must leave the session stopped with no subsequent stage events. The regression in `tests/test_live_sessions.py` checks event count stability and idempotent Stop after the first Red label. This does not validate real VMware execution, network kill switches, or AI inference. CI và kiểm chứng trên laptop là hai hạng mục còn mở tại mốc 19/11/2026.

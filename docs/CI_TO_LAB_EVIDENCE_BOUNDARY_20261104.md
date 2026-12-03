@@ -1,6 +1,6 @@
 # DA005 — CI-to-lab evidence boundary (04/11/2026)
 
-This is a **verified GitHub snapshot**, not a laptop or VMware experiment. The DA005 faculty title remains unchanged.
+Snapshot ngày 04/11/2026 ghi các kiểm tra GitHub và kế hoạch thử nghiệm tại mốc đó. Cách đánh số G1–G8 trong biên bản thuộc giai đoạn lịch sử. [Ma trận G0–G7 hiện hành](DA005_ACCEPTANCE_MATRIX.md)
 
 ## Verified source and checks
 
@@ -20,6 +20,6 @@ Passing the above tests supports the software regression contract on the feature
 3. In an approved Host-only session, preserve an original bounded benign PCAP and offline Zeek `conn.log`, record tool versions and SHA-256 of both. Never commit raw evidence or private addresses.
 4. Independently review G1–G3 evidence. Only then prepare disjoint session/host labeling and holdout for G4–G5, explicit analyst-confirmed case for G6, measured clocks for G7, and non-executing Red policy comparison for G8.
 
-## Next development gate
+## Hạng mục dự kiến tại mốc 04/11/2026
 
-Build and test a single **offline** Zeek NEW-log → research candidate → explicit analyst confirmation → Unclassified SOC case regression using a synthetic fixture, while preserving distinct evidence provenance and avoiding operational alert claims. Verify the existing entrypoints first to avoid duplicating current tests. Do not merge a new implementation without exact-head required CI and conflict checks.
+Kế hoạch ở mốc này là kiểm tra chuỗi xử lý một log Zeek ngoại tuyến bằng fixture tổng hợp, từ ứng viên nghiên cứu qua xác nhận của người phân tích đến SOC case mang nhãn `Unclassified`. Việc tích hợp yêu cầu review và CI trên phiên bản đưa vào PR.

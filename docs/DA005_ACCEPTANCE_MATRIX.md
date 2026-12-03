@@ -1,6 +1,6 @@
 # DA005 · Ma trận Nghiệm thu, Số liệu Kiểm chứng & Giới hạn (G0–G7)
 
-Tài liệu đối chiếu trung thực hiện trạng baseline V10 và các mốc tích hợp V11–V12 của đề tài **DA005 — SENTINEL LAB** với tiêu chí Master Plan ([Kế hoạch tổng thể v1.4](DA005_MASTER_PLAN.md)), phân tách rõ kết quả kiểm thử phần mềm (`SYNTHETIC`), đánh giá tập công khai (`OFFLINE_CORPUS`), telemetry bình thường thực tế (`REAL_BENIGN_TELEMETRY_PASS`) và các hạng mục còn chờ thực nghiệm có nhãn độc lập (`PENDING_STUDENT_EVIDENCE`).
+Ma trận ghi kết quả theo bốn loại chứng cứ: fixture phần mềm (`SYNTHETIC`), corpus ngoại tuyến (`OFFLINE_CORPUS`), lưu lượng lành tính thu trực tiếp (`REAL_BENIGN_TELEMETRY_PASS`) và phần cần thực nghiệm có nhãn độc lập (`PENDING_STUDENT_EVIDENCE`). Định nghĩa và tiêu chí từng cổng nằm trong [Master Plan v1.4](DA005_MASTER_PLAN.md).
 
 ---
 
