@@ -5,35 +5,34 @@
 **Nhóm:** Nguyễn Văn Thiên Bảo (52300179) & Đặng Triệu Vỹ (52300274)  
 **Giảng viên hướng dẫn:** Trương Đình Tú
 
-Hồ sơ cuối kỳ gồm báo cáo Word/PDF đầy đủ, 13 slide và poster theo mẫu Khoa. Hướng dẫn chạy bản sạch, điều kiện cho replay AI và cách bổ sung bản scan có chữ ký nằm trong [hồ sơ nộp DA005](docs/DA005_FINAL_SUBMISSION.md).
+## Sentinel Lab V12
 
-Bản RC dùng Next.js 15.5.29. Trên bốn capture thẩm định, bỏ cổng khỏi tầng subtype làm Macro F1 trung bình theo capture giảm từ 0,4681 xuống 0,4228. Hệ thống tiếp tục dùng v1 mặc định và V11-7 opt-in. [Benchmark theo capture](reports/v11_rc_subtype_benchmark.json) · [Kiểm chứng phần mềm](reports/v12_rc_verification.json)
+FastAPI nhận bản ghi kết nối Zeek và cung cấp API cho giao diện SOC Next.js. Trên máy lab, sinh viên có thể theo dõi flow, xem ứng viên do mô hình tạo, ghi nhận xét và xuất báo cáo phiên. Để chạy từ Git hoặc ZIP trên Windows, xem [hướng dẫn cài đặt và khởi động](readme.txt). [Hồ sơ cuối kỳ và phiên bản đóng gói](docs/DA005_FINAL_SUBMISSION.md) · [Trình tự demo và điều kiện dừng](docs/DA005_DEMO_RUNBOOK.md)
 
-## Sentinel Lab: Mini-SIEM + AI + SOC Workflow (Prototype)
+| Mục đích | Điểm vào | Dữ liệu và điều kiện |
+|---|---|---|
+| Kiểm tra giao diện trên máy sạch | `/automated-lab` → V10 Synthetic Replay | Fixture đi kèm. Một vòng tạo 5 flow mẫu và 6 sự kiện. |
+| Xem mô hình V11-7 chấm replay | `/automated-lab` → Mixed-Traffic AI | Cần corpus, selection lock và artifact riêng. Thiếu artifact, yêu cầu tạo phiên trả HTTP 503. |
+| Giám sát flow trực tiếp | `/vmware-session` | Lab VMware Host-only có Zeek và profile đã xác minh. V1 mặc định ở ngưỡng 0,40. V2 ở ngưỡng 0,15 và V11 là các lựa chọn thử nghiệm. |
+| Khảo sát dataset ngoại tuyến | `/` | CSV UNSW-NB15. Suy luận cần mô hình riêng cho schema của dataset. |
 
-**Bàn giao V12 (cập nhật trên nền ổn định V10).** Để mở báo cáo, dàn ý slide/poster, cài bản sản phẩm hoặc chạy demo dự phòng bằng replay, bắt đầu từ [readme.txt](readme.txt) và [Kế hoạch tổng thể v1.4](docs/DA005_MASTER_PLAN.md). Checkpoint V9-3/V10 ổn định được bảo toàn tại `394a28375d6d70f92732fe32ce286a6723e1340c`.
+Sau khi cài dependency theo `readme.txt`, mở hai terminal tại gốc checkout. Khi phát triển, chạy `.\start_backend.ps1` ở terminal thứ nhất và `.\start_frontend.ps1` ở terminal thứ hai. Khi trình diễn bản RC, dùng lệnh build và start trong hướng dẫn đóng gói.
 
-Bản sản phẩm thống nhất **V12** dùng Next.js và FastAPI trên loopback:
-- Tại `/automated-lab`, người dùng có thể chạy trực tiếp **Đánh giá Hỗn hợp AI Đa lớp V12** (`v11_7_direct` 9 đặc trưng / `v11_7_two_stage` 15 đặc trưng + Red Team `ucb1`/`random` + SSE + triage `Unclassified` + JSON SHA-256 khi máy có artifact `.skops` khóa) ngay phía trên chế độ dự phòng **V10 Synthetic Replay** (tự động chạy trên máy sạch không cần VMware).
-- Tại `/vmware-session`, Zeek Host-only gửi flow liên tục để Blue Team chấm điểm bằng v1 (ngưỡng 0,40 mặc định) hoặc v2 (0,15 opt-in) và xuất chứng cứ SHA-256 sau STOP.
+### Bằng chứng và trạng thái nghiệm thu
 
-[Khởi động và demo](docs/DA005_DEMO_RUNBOOK.md) · [Dàn ý Slide & Poster V12](docs/DA005_SLIDE_AND_POSTER_OUTLINE_V12.md) · [Kiểm chứng Web E2E V12](reports/v12_web_mixed_demo_verification.json) · [Số liệu và hình cho báo cáo](docs/DA005_RESEARCH_REPORT_V8.md) · [Nghiệm thu G0–G7](docs/DA005_ACCEPTANCE_MATRIX.md).
+G3–G5 đạt các kiểm tra kỹ thuật. G0, G1, G2 và G7 hoàn thành một phần. G6 giữ `PENDING_STUDENT_EVIDENCE` vì chưa có phiên nghiệm thu với nhãn độc lập. Sáu workflow đã chạy thành công trên commit tích hợp `d97f2d3`. [Ma trận nghiệm thu G0–G7](docs/DA005_ACCEPTANCE_MATRIX.md) · [Master Plan v1.4](docs/DA005_MASTER_PLAN.md) · [CI trên commit tích hợp](https://github.com/tbao4151/DA_CNTT/commit/d97f2d34ae742cccd8032d2a6906a46fbf09803e/checks)
 
-Nhóm lựa chọn **Network Flow Logs**, thiết kế một **bản mô phỏng Mini-SIEM** với AI phát hiện tấn công và quy trình SOC Analyst. Sản phẩm chạy cục bộ, đọc tệp lưu lượng mạng lịch sử UNSW-NB15, cho phép phân tích tương tác, tạo cảnh báo từ mô hình đã huấn luyện và theo dõi hồ sơ điều tra.
+Trong Chrome, V11-7 Direct đánh dấu đúng 2/2 flow tấn công và 0/16 flow lành tính ở phiên replay 18 flow. Two-Stage cho kết quả tương ứng 2/2 và 0/10 ở phiên replay 12 flow. Trong hai phiên VMware **lành tính**, mỗi mô hình chấm hai flow và ghi 0 ứng viên. Phép đo Attack Recall trên lưu lượng tấn công live còn chờ G6. [Báo cáo replay V12](reports/v12_web_mixed_demo_verification.json) · [Phiên VMware V11-8](reports/v11_8_live_benign_vmware.json)
 
-**Phân biệt quan trọng:** Đây là prototype nghiên cứu, không phải SIEM/SOC vận hành thật; bản UNSW-NB15 train/test không cung cấp IP nguồn/đích và thời gian sự kiện gốc. Không được diễn giải thứ tự dòng là timeline thời gian. Các nhãn `label` / `attack_cat` chỉ là ground truth, **không phải input AI**.
+Corpus V11.1 có 189.036 flow TRAIN. V11.6 có tổng cộng 395.773 flow trên 22 capture và 14 host. Báo cáo V11-7 đính chính lịch sử sử dụng capture và ghi nhận 0/28 dương tính giả trên các tập VMware lành tính ngoài TRAIN. Ở RC dùng Next.js 15.5.29, bỏ cổng khỏi tầng subtype làm Macro F1 trung bình trên bốn capture thẩm định giảm từ 0,4681 xuống 0,4228. Ứng viên này vẫn ở giai đoạn nghiên cứu. [Báo cáo V11-7](docs/DA005_V11_7_DOMAIN_ADAPTATION.md) · [Phân tích V11-8](docs/DA005_V11_8_FINAL_INTEGRATION.md) · [Benchmark theo capture](reports/v11_rc_subtype_benchmark.json) · [Kiểm chứng RC](reports/v12_rc_verification.json)
 
-## Nghiên cứu Zeek V11–V12
+Hồ sơ trình bày gồm báo cáo Word/PDF, 13 slide và poster theo mẫu Khoa. Mốc V9-3/V10 dùng để đối chiếu là `394a28375d6d70f92732fe32ce286a6723e1340c`. [Dàn ý slide và poster](docs/DA005_SLIDE_AND_POSTER_OUTLINE_V12.md) · [Số liệu và hình cho báo cáo](docs/DA005_RESEARCH_REPORT_V8.md) · [Kiến trúc web](docs/frontend-migration/ARCHITECTURE.md) · [Đối chiếu tính năng](docs/frontend-migration/FEATURE_PARITY_MATRIX.md) · [Kết quả kiểm thử giao diện](docs/frontend-migration/VISUAL_QA.md) · [Kịch bản demo giao diện](docs/frontend-migration/DEMO_SCRIPT.md)
 
-Corpus ngoại tuyến DA005-IoT23-V11.1 (`189.036` flow TRAIN sạch) được mở rộng ở V11-6 sang DA005-IoT23-V11.6 (`395.773` flow trên `22` capture / `14` host tách biệt, công khai đính chính provenance V11-7a `39-1+49-1`), và ở V11-7/V11-8 bổ sung thích ứng miền vô hại VMware (`0/28` FP ngoài TRAIN + `0/2` FP trên live VMware Chrome E2E cho cả `v11_7_direct` và `v11_7_two_stage`), đánh giá hỗn hợp 4 luồng và phân tích gốc rễ `DoS/DDoS`. Bản V12 đưa quy trình đánh giá hỗn hợp đa lớp này lên giao diện web `/automated-lab` ([v12_web_mixed_demo_verification.json](reports/v12_web_mixed_demo_verification.json)) với `0/16` và `0/10` benign FP, `2/2` attack TP và `Journal PASS`, đồng thời vẫn giữ nguyên bản demo ổn định V10 (`v1` 0,40 mặc định / `v2` 0,15 opt-in) và giữ **`G0/G1/G2/G7: PARTIAL`**, **`G3/G4/G5: PASS`**, **`G6: PENDING_STUDENT_EVIDENCE`**. [Báo cáo tổng hợp V11-8](docs/DA005_V11_8_FINAL_INTEGRATION.md) · [Báo cáo V11-7](docs/DA005_V11_7_DOMAIN_ADAPTATION.md) · [Dàn ý Slide & Poster V12](docs/DA005_SLIDE_AND_POSTER_OUTLINE_V12.md) · [Hướng dẫn chạy](docs/DA005_DEMO_RUNBOOK.md)
+## Dataset Mode trên Streamlit (bản tham chiếu)
 
-## Giao diện SOC mới · hướng dẫn người dùng
+Ứng dụng Streamlit đọc CSV UNSW-NB15. Bộ train/test thiếu IP và timestamp gốc nên thứ tự dòng chỉ có ý nghĩa trong tệp. Pipeline dùng `label` và `attack_cat` cho đánh giá, loại hai trường này khỏi đầu vào mô hình. Giao diện gồm năm tab phục vụ khảo sát dữ liệu, kiểm tra dự đoán và quản lý case bằng SQLite. [Hướng dẫn Streamlit](docs/USING_DASHBOARD.md)
 
-Dashboard đã được thiết kế lại theo bộ nguyên tắc [UI UX Pro Max](https://github.com/tbao4151/ui-ux-skill): nền sáng có độ tương phản tốt, sidebar navy, KPI dễ đọc, biểu đồ gọn, nhãn trạng thái AI rõ ràng và giải thích ngay trong từng tab. Giao diện Streamlit không làm thay đổi pipeline dự đoán, ngưỡng cảnh báo mặc định hoặc quản lý SQLite.
-
-Đọc **[Hướng dẫn 5 tab và kịch bản thao tác](docs/USING_DASHBOARD.md)** trước khi demo cho GVHD. Trên máy đã chạy server `localhost:8501`, cập nhật mã với `git pull --ff-only` rồi dừng/khởi động lại Streamlit để tải file CSS và cấu hình mới. Với GitHub CI, workflow browser Windows có ảnh chụp giao diện để kiểm tra bố cục dưới artifact `da005-soc-redesign-preview` sau khi chạy thành công.
-
-## Chạy nhanh trên Windows 10/11
+### Chạy Streamlit trên Windows
 
 Yêu cầu Git và Python 3.12; GitHub Actions được ghim chính xác **Python 3.12.9** trên runner Ubuntu 24.04/Windows 2022 để bản vá này khả dụng. Trên laptop, dùng `py -3.12 --version` để xem bản 3.12.x đã có (muốn khớp tuyệt đối với CI thì cài 3.12.9). Các phiên bản thư viện vẫn theo dải trong `requirements*.txt`, vì vậy môi trường chưa được khóa toàn bộ:
 
@@ -46,17 +45,17 @@ python -m pip install -r requirements-app.txt
 streamlit run app.py
 ```
 
-Nếu đang dùng CMD tại `E:\DA_CNTT`, có thể chạy trực tiếp `.venv\Scripts\python.exe -m pip install -r requirements-app.txt` và `.venv\Scripts\python.exe -m streamlit run app.py` mà không cần activate. Nếu `.venv` chưa tạo được, kiểm tra `py -3.12 --version` trước khi cài pip.
+Từ CMD tại gốc repository, có thể chạy trực tiếp `.venv\Scripts\python.exe -m pip install -r requirements-app.txt` và `.venv\Scripts\python.exe -m streamlit run app.py` mà không cần activate. Nếu `.venv` chưa tạo được, kiểm tra `py -3.12 --version` trước khi cài pip.
 
 Truy cập URL cục bộ Streamlit hiển thị trong terminal (thường là http://localhost:8501). Giao diện mặc định cho phép **khám phá ground truth ngay cả khi chưa có mô hình**; hệ thống không giả lập dự đoán khi chưa train.
 
-Dataset đã có ở `data/raw/unsw_nb15/`. Script tải xác minh SHA-256 **trên tệp `.part` trước khi đổi tên thành CSV chính thức**; tệp tải sai checksum hoặc bị gián đoạn không được giữ dưới tên chính thức. Nếu CSV đích đã tồn tại nhưng sai checksum, script báo lỗi và giữ nguyên tệp để kiểm tra thủ công (không tự xóa/ghi đè). Nếu thiếu:
+Dataset Mode đọc CSV từ `data/raw/unsw_nb15/`. Script tải xác minh SHA-256 **trên tệp `.part` trước khi đổi tên thành CSV chính thức**; tệp tải sai checksum hoặc bị gián đoạn không được giữ dưới tên chính thức. Nếu CSV đích đã tồn tại nhưng sai checksum, script báo lỗi và giữ nguyên tệp để kiểm tra thủ công (không tự xóa/ghi đè). Nếu thiếu:
 
 ```powershell
 python scripts/download_unsw_nb15.py
 ```
 
-## Huấn luyện và tạo cảnh báo AI thực sự
+### Huấn luyện mô hình UNSW-NB15 và tạo cảnh báo
 
 ```powershell
 python scripts/train_siem.py
@@ -189,7 +188,7 @@ After preparing an independently annotated, host-disjoint manifest in an authori
 VMware Host-only lab, run:
 
 ~~~powershell
-py -3.12 scripts/evaluate_zeek_lab.py --manifest "C:/DA005-private/zeek-experiment/manifest.json" --cidr "192.168.56.0/24" --trace-output "C:/DA005-private/zeek-experiment/private-heldout-trace.json"
+py -3.12 scripts/evaluate_zeek_lab.py --manifest "$HOME/DA005-private/zeek-experiment/manifest.json" --cidr "192.168.56.0/24" --trace-output "$HOME/DA005-private/zeek-experiment/private-heldout-trace.json"
 ~~~
 
 Use the **actual** lab CIDR. The trace contains source SHA-256, Zeek UID, predicted
@@ -211,7 +210,7 @@ independent labels and pre-registering host-disjoint splits, a separate CLI
 can export a **data-only JSON** Zeek Logistic Regression research model:
 
 ```powershell
-py -3.12 scripts/export_zeek_model.py --manifest "C:/DA005-private/zeek-experiment/manifest.json" --cidr "192.168.56.0/24" --output "C:/DA005-private/zeek-experiment/zeek-research-model.json"
+py -3.12 scripts/export_zeek_model.py --manifest "$HOME/DA005-private/zeek-experiment/manifest.json" --cidr "192.168.56.0/24" --output "$HOME/DA005-private/zeek-experiment/zeek-research-model.json"
 ```
 
 Use the **actual verified** Host-only CIDR, not the example. TRAIN fits the
@@ -288,42 +287,11 @@ Cyber Lab có thêm công cụ **đối chiếu cấu hình host/guest ngoại t
 
 Phân biệt rõ hai chế độ:
 
-- **/automated-lab**: phát lại sự kiện **synthetic**, không truy cập VMware và không chứng minh đã phát hiện tấn công thật.
+- **V10 Synthetic Replay trên /automated-lab**: phát lại sự kiện **synthetic**, không truy cập VMware và không chứng minh đã phát hiện tấn công thật.
 - **/vmware-progress**: đọc JSONL tiến độ và biên nhận Red từ một phiên chạy bằng lệnh trên Windows; hỗ trợ theo dõi tệp và nhập đồng thời hai tệp. Giao diện không thực thi SSH, Zeek hay tấn công.
 
 Thực hiện [quy trình profile SHA-256, Blue model và host adapter v2](docs/VMWARE_PINNED_ONE_COMMAND_SESSION.md) trước, dùng đúng tên VMnet thực tế thay vì các ví dụ VMnet1/VMnet2 trong tài liệu. Kiểm tra VMware Virtual Network Editor, từng NIC guest, IPv4/IPv6, routes, SSH host key, Zeek interface và quyền thử nghiệm bằng chứng độc lập. Tùy chọn `--require-blue-research` từ chối phiên thiếu mô hình Blue tương thích thay vì âm thầm bỏ qua.
 
 Tham khảo [bằng chứng vật lý VMware](docs/FIRST_VMWARE_HOSTONLY_EVIDENCE_SESSION.md) và [quy trình huấn luyện mô hình Zeek riêng](docs/ZEEK_PRIVATE_MODEL_EXPORT.md) khi đã có PCAP, conn.log và nhãn được xác minh. Kiểm thử CI offline không phải bằng chứng VMware hay độ chính xác phát hiện thực tế; không đăng bằng chứng riêng tư lên GitHub.
 
-## Giao diện SOC Next.js + FastAPI (`/api/v1`)
-
-Ngoài giao diện Streamlit gốc, nhánh này cung cấp kiến trúc frontend hiện đại **Next.js (App Router, TypeScript, Tailwind CSS) + FastAPI (`/api/v1`)** bọc trực tiếp các module nghiệp vụ Python trong `src/siem_ai/`, `src/blue_team_ai/`, `src/red_team_ai/` và `scripts/triage_zeek_new_log.py`.
-
-### Khởi chạy nhanh trên Windows (PowerShell)
-
-1. Cài dependencies Python (nếu chưa cài FastAPI/Uvicorn):
-   ```powershell
-   E:\DA_CNTT\.venv\Scripts\python.exe -m pip install -r requirements-app.txt
-   ```
-2. Mở terminal 1 để chạy **FastAPI backend** (`http://127.0.0.1:8000`):
-   ```powershell
-   .\start_backend.ps1
-   ```
-3. Mở terminal 2 để chạy **Next.js frontend** (`http://127.0.0.1:3000`):
-   ```powershell
-   .\start_frontend.ps1
-   ```
-4. Truy cập trình duyệt tại `http://127.0.0.1:3000` (các route: `/`, `/cyber-lab`, `/red-team-lab`, `/new-log-review`).
-
-Tài liệu kiến trúc, đối chiếu tính năng, kịch bản demo và kết quả kiểm thử trình duyệt nằm trong:
-- [docs/frontend-migration/ARCHITECTURE.md](docs/frontend-migration/ARCHITECTURE.md)
-- [docs/frontend-migration/FEATURE_PARITY_MATRIX.md](docs/frontend-migration/FEATURE_PARITY_MATRIX.md)
-- [docs/frontend-migration/VISUAL_QA.md](docs/frontend-migration/VISUAL_QA.md)
-- [docs/frontend-migration/DEMO_SCRIPT.md](docs/frontend-migration/DEMO_SCRIPT.md)
-
-### Fallback / Rollback về Streamlit
-
-Giao diện Streamlit (`app.py` và `pages/*.py`) vẫn được giữ nguyên toàn vẹn. Khi cần quay lại Streamlit dự phòng:
-```powershell
-streamlit run app.py
-```
+Hướng dẫn hiện hành cho FastAPI và Next.js nằm trong [quy trình chạy V12](readme.txt).

@@ -6,7 +6,7 @@ This new optional output makes local execution stages observable as newline-deli
 
 From repository root in Windows PowerShell:
 
-    py -3.12 scripts/run_vmware_stepwise.py --source-ip 192.168.77.1 --target-ip 192.168.77.20 --cidr 192.168.77.0/24 --scenario connection_shift --user YOUR_UBUNTU_USER --known-hosts "$HOME\.ssh\known_hosts" --output-dir 'E:\DA005_Private\captures' --progress-jsonl
+    py -3.12 scripts/run_vmware_stepwise.py --source-ip 192.168.77.1 --target-ip 192.168.77.20 --cidr 192.168.77.0/24 --scenario connection_shift --user YOUR_UBUNTU_USER --known-hosts "$HOME\.ssh\known_hosts" --output-dir "$HOME/DA005-private\captures" --progress-jsonl
 
 The addresses above are historic **examples**, not verified current addresses. Dry-run does not open a socket, issue SCP, score a model, or create evidence. It emits one preflight/dry_run event and a terminal dry_run summary.
 

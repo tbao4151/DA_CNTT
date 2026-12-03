@@ -1,6 +1,6 @@
 # DA005 — Sentinel Lab V12, hồ sơ cuối kỳ
 
-Sản phẩm hỗ trợ phân tích nhật ký kết nối Zeek, phát hiện ứng viên cảnh báo bằng mô hình đã khóa và điều tra qua giao diện SOC. Mã nguồn và kết quả công khai thuộc nhánh `codex/da005-integrated-20261129`. SHA trong `VERSION.txt` xác định đúng phiên bản đóng gói.
+Nhánh phát hành là [`main`](https://github.com/tbao4151/DA_CNTT/tree/main). [PR #436](https://github.com/tbao4151/DA_CNTT/pull/436) đã hợp nhất nhánh tích hợp `codex/da005-integrated-20261129` vào [commit `d97f2d34ae742cccd8032d2a6906a46fbf09803e`](https://github.com/tbao4151/DA_CNTT/commit/d97f2d34ae742cccd8032d2a6906a46fbf09803e). Với ZIP RC ngày 03/12/2026, trường `Source commit` trong `VERSION.txt` ghim [mã nguồn đóng gói `85ae897df128464a9a39a5588051c804f10b4100`](https://github.com/tbao4151/DA_CNTT/commit/85ae897df128464a9a39a5588051c804f10b4100). Dùng SHA này khi đối chiếu nội dung ZIP.
 
 ## Mở hồ sơ và chạy demo
 

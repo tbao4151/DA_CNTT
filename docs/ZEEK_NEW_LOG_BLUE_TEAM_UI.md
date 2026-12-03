@@ -12,7 +12,7 @@ emit operational alerts.
 2. Open **New Log Review** in the Streamlit page navigation. Keep the exported
    Zeek model JSON, original NEW `conn.log`, saved NEW prediction report and
    independently recorded SHA-256 values outside Git, ideally under
-   `C:/DA005-private/`.
+   `$HOME/DA005-private/`.
 3. Retain an independently recorded SHA-256 for the **original**
    TRAIN/VALIDATION/TEST manifest. Keep all original captures and per-UID
    annotations at their manifest-declared private paths. The UI now **requires**

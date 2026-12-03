@@ -28,15 +28,15 @@ From the repository root on Windows 11 / Python 3.12:
 
 ```powershell
 py -3.12 scripts/check_linux_guest_combined_preflight.py `
-  --addresses 'C:/DA005-private/session-001/network/addresses.json' `
+  --addresses "$HOME/DA005-private/session-001/network/addresses.json" `
   --expected-addresses-sha256 '<ADDRESS_SHA256_LOWERCASE>' `
-  --routes-v4 'C:/DA005-private/session-001/network/routes-v4.json' `
+  --routes-v4 "$HOME/DA005-private/session-001/network/routes-v4.json" `
   --expected-routes-v4-sha256 '<ROUTES_V4_SHA256_LOWERCASE>' `
-  --routes-v6 'C:/DA005-private/session-001/network/routes-v6.json' `
+  --routes-v6 "$HOME/DA005-private/session-001/network/routes-v6.json" `
   --expected-routes-v6-sha256 '<ROUTES_V6_SHA256_LOWERCASE>' `
-  --rules-v4 'C:/DA005-private/session-001/network/rules-v4.json' `
+  --rules-v4 "$HOME/DA005-private/session-001/network/rules-v4.json" `
   --expected-rules-v4-sha256 '<RULES_V4_SHA256_LOWERCASE>' `
-  --rules-v6 'C:/DA005-private/session-001/network/rules-v6.json' `
+  --rules-v6 "$HOME/DA005-private/session-001/network/rules-v6.json" `
   --expected-rules-v6-sha256 '<RULES_V6_SHA256_LOWERCASE>' `
   --adapter '<ACTUAL_LINUX_HOST_ONLY_INTERFACE>' `
   --cidr '<ACTUAL_HOST_ONLY_CIDR>'
@@ -85,9 +85,9 @@ snapshots as possible:
 
 Add **both** optional pairs to the existing Windows command:
 
-    --routes-all-v4 'C:/DA005-private/session-001/network/routes-all-v4.json' `
+    --routes-all-v4 "$HOME/DA005-private/session-001/network/routes-all-v4.json" `
     --expected-routes-all-v4-sha256 '<ALL_V4_SHA256_LOWERCASE>' `
-    --routes-all-v6 'C:/DA005-private/session-001/network/routes-all-v6.json' `
+    --routes-all-v6 "$HOME/DA005-private/session-001/network/routes-all-v6.json" `
     --expected-routes-all-v6-sha256 '<ALL_V6_SHA256_LOWERCASE>'
 
 The extra gate requires seven distinct, absolute, non-symlink, independently

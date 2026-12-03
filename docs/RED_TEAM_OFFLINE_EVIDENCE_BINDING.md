@@ -18,12 +18,12 @@ From the repository root, with Python 3.12.9:
 
 ```powershell
 py -3.12 scripts/bind_red_team_offline_fixture.py `
-  --audit "C:/DA005-private/red-team-audit.json" `
+  --audit "$HOME/DA005-private/red-team-audit.json" `
   --expected-audit-sha256 "<INDEPENDENT_AUDIT_SHA256_LOWERCASE>" `
-  --report "C:/DA005-private/session-001/zeek-run-001/offline_import_report.json" `
+  --report "$HOME/DA005-private/session-001/zeek-run-001/offline_import_report.json" `
   --expected-report-sha256 "<INDEPENDENT_IMPORT_REPORT_SHA256_LOWERCASE>" `
-  --pcap "C:/DA005-private/session-001/original.pcap" `
-  --log "C:/DA005-private/session-001/zeek-run-001/conn.log" `
+  --pcap "$HOME/DA005-private/session-001/original.pcap" `
+  --log "$HOME/DA005-private/session-001/zeek-run-001/conn.log" `
   --cidr "<ACTUAL_APPROVED_HOST_ONLY_CIDR>" `
   --confirm-authorized --confirm-offline-only --confirm-fixture-reviewed
 ```

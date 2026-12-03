@@ -9,15 +9,15 @@ isolated, that the traffic was genuine, or that a model detects attacks.
 ## Windows Python 3.12.9
 
 First preserve the original `conn.log` and separately record its SHA-256
-using `(Get-FileHash -Algorithm SHA256 "C:\DA005-private\capture-001\conn.log").Hash.ToLowerInvariant()`.
+using `(Get-FileHash -Algorithm SHA256 "$HOME/DA005-private\capture-001\conn.log").Hash.ToLowerInvariant()`.
 Replace the example RFC1918 CIDR with the actual approved Host-only scope.
 
 ```powershell
 py -3.12 scripts/inspect_zeek_telemetry_quality.py `
-  --log "C:/DA005-private/capture-001/conn.log" `
+  --log "$HOME/DA005-private/capture-001/conn.log" `
   --expected-log-sha256 "<INDEPENDENT_LOG_SHA256>" `
   --cidr "192.168.56.0/24" `
-  --output "C:/DA005-private/capture-001/quality.json"
+  --output "$HOME/DA005-private/capture-001/quality.json"
 ```
 
 The report is created **only if the destination does not exist**, outside Git.
@@ -75,7 +75,7 @@ only aggregate schema counts. It does not infer values, labels, authenticity
 or Host-only isolation.
 
 ~~~powershell
-py -3.12 scripts/inspect_zeek_telemetry_quality.py --log "C:/DA005-private/capture-001/conn.log" --expected-log-sha256 "<PIN>" --cidr "192.168.56.0/24" --require-zeek-types --output "C:/DA005-private/capture-001/typed-quality.json"
+py -3.12 scripts/inspect_zeek_telemetry_quality.py --log "$HOME/DA005-private/capture-001/conn.log" --expected-log-sha256 "<PIN>" --cidr "192.168.56.0/24" --require-zeek-types --output "$HOME/DA005-private/capture-001/typed-quality.json"
 ~~~
 
 For an experiment manifest, add `--require-zeek-types` and the actual
@@ -100,13 +100,13 @@ before examining results; do not widen the window to make a failed capture pass.
 
 ~~~powershell
 py -3.12 scripts/inspect_zeek_telemetry_quality.py `
-  --log "C:/DA005-private/capture-001/conn.log" `
+  --log "$HOME/DA005-private/capture-001/conn.log" `
   --expected-log-sha256 "<INDEPENDENT_LOG_SHA256>" `
   --cidr "192.168.56.0/24" `
   --require-zeek-types `
   --event-start-utc "2026-10-29T01:00:00Z" `
   --event-end-utc "2026-10-29T01:15:00Z" `
-  --output "C:/DA005-private/capture-001/window-quality.json"
+  --output "$HOME/DA005-private/capture-001/window-quality.json"
 ~~~
 
 The timestamps above are **illustrative**, not observations. The JSON records

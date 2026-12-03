@@ -6,11 +6,11 @@ Before running, independently record three SHA-256 values in a separate private 
 
 ```powershell
 py -3.12 scripts/check_zeek_partition_exclusion.py `
-  --model "C:/DA005-private/zeek-experiment/zeek-research-model.json" `
+  --model "$HOME/DA005-private/zeek-experiment/zeek-research-model.json" `
   --expected-model-sha256 "<PINNED_MODEL_SHA256>" `
-  --manifest "C:/DA005-private/zeek-experiment/manifest.json" `
+  --manifest "$HOME/DA005-private/zeek-experiment/manifest.json" `
   --expected-manifest-sha256 "<PINNED_MANIFEST_SHA256>" `
-  --log "C:/DA005-private/new-capture/conn.log" `
+  --log "$HOME/DA005-private/new-capture/conn.log" `
   --expected-log-sha256 "<PINNED_NEW_LOG_SHA256>" `
   --cidr "192.168.56.0/24"
 ```

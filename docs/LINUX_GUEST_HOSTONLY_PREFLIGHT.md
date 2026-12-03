@@ -31,11 +31,11 @@ From the repository root on Windows Python 3.12.9 (or Linux Python 3.12):
 
 ~~~powershell
 py -3.12 scripts/check_linux_guest_network_preflight.py `
-  --addresses 'C:/DA005-private/session-001/network/linux-addresses.json' `
+  --addresses "$HOME/DA005-private/session-001/network/linux-addresses.json" `
   --expected-addresses-sha256 '<INDEPENDENT_LOWERCASE_SHA256>' `
-  --routes-v4 'C:/DA005-private/session-001/network/linux-routes-v4.json' `
+  --routes-v4 "$HOME/DA005-private/session-001/network/linux-routes-v4.json" `
   --expected-routes-v4-sha256 '<INDEPENDENT_LOWERCASE_SHA256>' `
-  --routes-v6 'C:/DA005-private/session-001/network/linux-routes-v6.json' `
+  --routes-v6 "$HOME/DA005-private/session-001/network/linux-routes-v6.json" `
   --expected-routes-v6-sha256 '<INDEPENDENT_LOWERCASE_SHA256>' `
   --adapter '<ACTUAL_LINUX_HOSTONLY_NIC>' `
   --cidr '<ACTUAL_APPROVED_RFC1918_CIDR>'

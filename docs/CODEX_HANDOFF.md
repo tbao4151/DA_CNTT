@@ -1,4 +1,18 @@
-# DA005 integration handoff · 2026-11-29
+# DA005 — Handoff
+
+## Current release checkpoint (03/12/2026)
+
+Mốc phát hành V12 trên `main` là `d97f2d34ae742cccd8032d2a6906a46fbf09803e` sau [PR #436](https://github.com/tbao4151/DA_CNTT/pull/436). Sáu workflow CI hoàn tất thành công tại [commit tích hợp](https://github.com/tbao4151/DA_CNTT/commit/d97f2d34ae742cccd8032d2a6906a46fbf09803e/checks).
+
+G0/G1/G2/G7 hoàn thành một phần. G3–G5 đạt về kỹ thuật. G6 còn thiếu phiên nghiệm thu và cặp nhãn độc lập (`PENDING_STUDENT_EVIDENCE`). [Ma trận G0–G7](DA005_ACCEPTANCE_MATRIX.md) · [Master Plan v1.4](DA005_MASTER_PLAN.md)
+
+Đợt rà soát tài liệu xuất phát từ SHA trên. README, vấn đáp, hồ sơ nộp và runbook đã đối chiếu với [JSON cuối kỳ](../reports/final_submission_verification.json) và trường `Source commit` trong ZIP RC. Cập nhật liên kết ảnh và ví dụ đường dẫn trên Windows.
+
+Kiểm tra cục bộ: cài `markdown-it-py==4.0.0` trong môi trường riêng, chạy `python scripts/check_documentation_paths.py` và `git diff --check`. Đã kiểm cấu trúc PNG của 16 ảnh và thử các trường hợp liên kết thiếu đích, sai chữ hoa/thường và đường dẫn máy cá nhân. Theo dõi CI và review chuyên môn của bản sửa trên PR. Cấu hình bảo vệ `main` chờ quản trị viên.
+
+Các mục lịch sử bên dưới ghi nhận trạng thái CI và chứng cứ tại từng thời điểm.
+
+## Integration handoff · 2026-11-29
 
 Branch `codex/da005-integrated-20261129` starts at `0c96722`. The existing FastAPI application, Next.js frontend and VMware snapshot runner are the integration points. The separate rolling-window experiment remains offline.
 
@@ -58,7 +72,7 @@ Previous checkpoint: `aa652ce`. Run `.\.venv\Scripts\python.exe scripts/start_vm
 ## Antigravity · Increment 3b (P3 Windows WSL bash stub test skip)
 
 - Base checkpoint: `d3f3047`.
-- Initial full `.\.venv\Scripts\python.exe -m pytest -q tests` run completed with `2259 passed, 15 skipped, 1 failed` in 320.24s; the single failure was `tests/test_export_and_fetch_zeek_hostonly.py::test_guest_helper_has_valid_bash_syntax_when_bash_available` because `C:\Windows\system32\bash.EXE` is an unconfigured WSL stub without `/bin/bash`.
+- Initial full `.\.venv\Scripts\python.exe -m pytest -q tests` run completed with `2259 passed, 15 skipped, 1 failed` in 320.24s; the single failure was `tests/test_export_and_fetch_zeek_hostonly.py::test_guest_helper_has_valid_bash_syntax_when_bash_available` because `%SystemRoot%\system32\bash.EXE` is an unconfigured WSL stub without `/bin/bash`.
 - Updated `tests/test_export_and_fetch_zeek_hostonly.py` to probe `bash -c true` before skipping when Windows lacks a working WSL distro.
 - Verification: `.\.venv\Scripts\python.exe -m pytest -q tests/test_export_and_fetch_zeek_hostonly.py` -> exit 0 (`22 passed, 1 skipped`).
 - Next steps: re-run full `.\.venv\Scripts\python.exe -m pytest -q tests`, then verify localhost FastAPI + Next.js + VMware Host-only end-to-end in the browser.
@@ -83,9 +97,9 @@ Previous checkpoint: `aa652ce`. Run `.\.venv\Scripts\python.exe scripts/start_vm
 - **Scientific & gate status (G1–G8)**:
   - Code & synthetic test pipeline for conditional Zeek scoring + failure preservation + SOC triage (`Unclassified`) is complete and verified (`2259 passed, 16 skipped` in full `.\.venv\Scripts\python.exe -m pytest -q tests`, exit 0; frontend `typecheck`/`lint`/`build` exit 0).
   - Private `<private_lab>\zeek-experiment` currently lacks 3 independent host-disjoint labeled splits (`TRAIN`/`VALIDATION`/`TEST` with both Normal and Attack classes), so live Zeek AI detection remains `PARTIAL` / `PENDING_STUDENT_EVIDENCE` (`model_status=unvalidated` on real v3 profile). Do not train or claim detection metrics until independent labeled multi-host captures are collected.
-- **Verified launch commands (run from `E:\DA_CNTT` in two terminals; replace `<...>` with private paths/hashes outside Git)**:
+- **Verified launch commands (run from `.` in two terminals; replace `<...>` with private paths/hashes outside Git)**:
   - Backend: `.\.venv\Scripts\python.exe scripts/start_vmware_demo.py --profile <private_profile_v3.json> --profile-sha256 <64-hex-sha256> --sessions <private_sessions_dir> --confirm-hostonly` (optionally add `--manifest <private_manifest.json> --manifest-sha256 <64-hex-sha256>` when a pinned Zeek model + 3-split manifest are ready).
-  - Frontend: `Set-Location E:\DA_CNTT\frontend; npm.cmd run start` then open `http://127.0.0.1:3000/vmware-session`.
+  - Frontend: `Set-Location .\frontend; npm.cmd run start` then open `http://127.0.0.1:3000/vmware-session`.
 
 ## V3 Final Validation · Increment V3-1 (P0 + P4a: private Zeek readiness audit & pending 2-annotator templates)
 
@@ -588,7 +602,7 @@ Master Plan v1.2. Base local = remote `394a28375d6d70f92732fe32ce286a6723e1340c`
 
 Master Plan v1.3, base `14eb5b11517eb8eb711e9d76f0ac7c0d3f88b725`. Fast-forward từ V10, WIP ngoài tracking và worktree chẩn đoán được bảo toàn. G0 chờ ký. G1 mục tiêu V11-1 PASS. Đã lấy 36.400.827 byte log CTU từ 12 capture. 261.804 flow hoàn chỉnh trước/sau làm sạch, TRAIN 189.036, VALIDATION 37.041, TEST 35.727. Phân hoạch theo capture, phiên và địa chỉ thiết bị nguồn. 0 UID / khóa UTC + 5-tuple trùng giữa split. Có địa chỉ originator phụ dùng lại. [Báo cáo và giới hạn](DA005_V11_RESEARCH.md) · [Manifest](../reports/v11_iot23_manifest.json)
 
-Lệnh `python scripts/prepare_iot23_v11.py --output E:/DA005_Private/v11-iot23`, chạy lại với `--verify reports/v11_iot23_manifest.json`. SHA-256 manifest LF `2d2a1fc18999757dd378fb7fad932a4979d609762489fdf906421c2eea898e6d`. Thư mục corpus là digest này dưới output. `python -m pytest -q tests/test_iot23_v11.py tests/test_iot23_zeek_preparation.py` đạt 7/7. Chỉ aggregate và code được đưa lên Git. G2 tiếp theo là fit, chọn trên VALIDATION, ghim artifact và đánh giá TEST theo protocol. G6 PENDING_STUDENT_EVIDENCE.
+Lệnh `python scripts/prepare_iot23_v11.py --output <private_lab>/v11-iot23`, chạy lại với `--verify reports/v11_iot23_manifest.json`. SHA-256 manifest LF `2d2a1fc18999757dd378fb7fad932a4979d609762489fdf906421c2eea898e6d`. Thư mục corpus là digest này dưới output. `python -m pytest -q tests/test_iot23_v11.py tests/test_iot23_zeek_preparation.py` đạt 7/7. Chỉ aggregate và code được đưa lên Git. G2 tiếp theo là fit, chọn trên VALIDATION, ghim artifact và đánh giá TEST theo protocol. G6 PENDING_STUDENT_EVIDENCE.
 
 ## V11-2 · Khóa lựa chọn trước TEST
 

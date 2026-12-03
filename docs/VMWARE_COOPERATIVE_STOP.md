@@ -6,23 +6,23 @@ Chức năng dừng này áp dụng cho CLI operator-assisted stepwise ở Pytho
 
 Trước một phiên thực sự, Windows PowerShell phải có thư mục bằng chứng riêng tư nằm NGOÀI Git:
 
-    New-Item -ItemType Directory -Force 'E:\DA005_Private\captures' | Out-Null
+    New-Item -ItemType Directory -Force "$HOME/DA005-private\captures" | Out-Null
 
 Dùng đường dẫn cố định của marker, chưa tạo trước lúc bắt đầu:
 
-    E:\DA005_Private\captures\DA005_STOP.flag
+    $HOME/DA005-private\captures\DA005_STOP.flag
 
 Trước khi cấp quyền thực thi, kiểm tra marker không tồn tại. Nếu tồn tại, phiên mới bị từ chối trước khi thực hiện thao tác mạng. Không tự xóa marker khi một phiên còn đang chạy.
 
 Ví dụ dry-run (không phát gói tin và không SCP):
 
-    py -3.12 scripts/run_vmware_progress_file.py --jsonl-file 'E:\DA005_Private\captures\phase-001.jsonl' --source-ip 192.168.77.1 --target-ip 192.168.77.20 --cidr 192.168.77.0/24 --scenario connection_shift --user YOUR_UBUNTU_USER --known-hosts "$HOME\.ssh\known_hosts" --output-dir 'E:\DA005_Private\captures' --stop-file 'E:\DA005_Private\captures\DA005_STOP.flag'
+    py -3.12 scripts/run_vmware_progress_file.py --jsonl-file "$HOME/DA005-private\captures\phase-001.jsonl" --source-ip 192.168.77.1 --target-ip 192.168.77.20 --cidr 192.168.77.0/24 --scenario connection_shift --user YOUR_UBUNTU_USER --known-hosts "$HOME\.ssh\known_hosts" --output-dir "$HOME/DA005-private\captures" --stop-file "$HOME/DA005-private\captures\DA005_STOP.flag"
 
 Địa chỉ IP là ví dụ lịch sử, cần xác minh thực tế. Nếu và chỉ nếu các xác minh độc lập về mạng Host-only, scope, SSH và bằng chứng hoàn tất, người vận hành có thể chạy cùng lệnh với --execute --operator-confirmed-hostonly.
 
 Để đề nghị DỪNG trong lúc CLI đang chạy, mở PowerShell khác và tạo marker:
 
-    New-Item -ItemType File -Path 'E:\DA005_Private\captures\DA005_STOP.flag' -Force
+    New-Item -ItemType File -Path "$HOME/DA005-private\captures\DA005_STOP.flag" -Force
 
 Hệ thống kiểm tra marker trước gói tin đầu tiên, trước từng lượt kết nối tiếp theo (tối đa bốn), sau Red, sau thời gian chờ Zeek flush và trước SCP, sau Zeek/Blue bridge, trước audit và trước khi phát kết quả hoàn tất.
 

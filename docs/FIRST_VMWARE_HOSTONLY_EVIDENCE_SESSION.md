@@ -24,26 +24,26 @@ Stop if an adapter/route is ambiguous, the declared CIDR differs from the actual
 From the project root on the Windows host, create a **private** directory outside Git. Use a new filename per attempt:
 
 ```powershell
-New-Item -ItemType Directory -Force 'C:/DA005-private/session-001/network'
+New-Item -ItemType Directory -Force "$HOME/DA005-private/session-001/network"
 py -3.12 --version
-powershell -File scripts/collect_windows_hostonly_snapshot.ps1 -AdapterName 'VMware Network Adapter VMnet1' -OutputPath 'C:/DA005-private/session-001/network/host.json'
+powershell -File scripts/collect_windows_hostonly_snapshot.ps1 -AdapterName 'VMware Network Adapter VMnet1' -OutputPath "$HOME/DA005-private/session-001/network/host.json"
 ```
 
 Inside the **owned Windows guest**, create its own private folder first, then run the same repository script (or copy the script to the guest and invoke its actual local path). Keep the output private and transfer the original bytes back without editing:
 
 ```powershell
-New-Item -ItemType Directory -Force 'C:/DA005-private/session-001/network'
-powershell -File scripts/collect_windows_guest_network_snapshot.ps1 -OutputPath 'C:/DA005-private/session-001/network/guest.json'
+New-Item -ItemType Directory -Force "$HOME/DA005-private/session-001/network"
+powershell -File scripts/collect_windows_guest_network_snapshot.ps1 -OutputPath "$HOME/DA005-private/session-001/network/guest.json"
 ```
 
 Record both SHA-256 values **independently in a dated private notebook** before invoking any verifier:
 
 ```powershell
-Get-FileHash 'C:/DA005-private/session-001/network/host.json' -Algorithm SHA256
-Get-FileHash 'C:/DA005-private/session-001/network/guest.json' -Algorithm SHA256
+Get-FileHash "$HOME/DA005-private/session-001/network/host.json" -Algorithm SHA256
+Get-FileHash "$HOME/DA005-private/session-001/network/guest.json" -Algorithm SHA256
 py -3.12 scripts/check_paired_network_preflight.py `
-  --host-snapshot 'C:/DA005-private/session-001/network/host.json' --expected-host-sha256 '<HOST_SHA256_LOWERCASE>' --host-adapter 'VMware Network Adapter VMnet1' `
-  --guest-snapshot 'C:/DA005-private/session-001/network/guest.json' --expected-guest-sha256 '<GUEST_SHA256_LOWERCASE>' --guest-adapter '<ACTUAL_GUEST_ADAPTER>' --cidr '<ACTUAL_HOST_ONLY_CIDR>'
+  --host-snapshot "$HOME/DA005-private/session-001/network/host.json" --expected-host-sha256 '<HOST_SHA256_LOWERCASE>' --host-adapter 'VMware Network Adapter VMnet1' `
+  --guest-snapshot "$HOME/DA005-private/session-001/network/guest.json" --expected-guest-sha256 '<GUEST_SHA256_LOWERCASE>' --guest-adapter '<ACTUAL_GUEST_ADAPTER>' --cidr '<ACTUAL_HOST_ONLY_CIDR>'
 ```
 
 The integrated evidence-chain command below requires a fresh host snapshot v2
@@ -83,12 +83,12 @@ After the three files above are privately copied to Windows, use the **same** pi
 
 ```powershell
 py -3.12 scripts/verify_lab_evidence_chain.py `
-  --host-snapshot 'C:/DA005-private/session-001/network/host.json' --expected-host-sha256 '<HOST_SHA256_LOWERCASE>' --host-adapter 'VMware Network Adapter VMnet1' `
-  --guest-snapshot 'C:/DA005-private/session-001/network/guest.json' --expected-guest-sha256 '<GUEST_SHA256_LOWERCASE>' --guest-adapter '<ACTUAL_GUEST_ADAPTER>' `
+  --host-snapshot "$HOME/DA005-private/session-001/network/host.json" --expected-host-sha256 '<HOST_SHA256_LOWERCASE>' --host-adapter 'VMware Network Adapter VMnet1' `
+  --guest-snapshot "$HOME/DA005-private/session-001/network/guest.json" --expected-guest-sha256 '<GUEST_SHA256_LOWERCASE>' --guest-adapter '<ACTUAL_GUEST_ADAPTER>' `
   --cidr '<ACTUAL_HOST_ONLY_CIDR>' `
-  --pcap 'C:/DA005-private/session-001/original.pcap' `
-  --log 'C:/DA005-private/session-001/zeek-run-001/conn.log' `
-  --import-report 'C:/DA005-private/session-001/zeek-run-001/offline_import_report.json' `
+  --pcap "$HOME/DA005-private/session-001/original.pcap" `
+  --log "$HOME/DA005-private/session-001/zeek-run-001/conn.log" `
+  --import-report "$HOME/DA005-private/session-001/zeek-run-001/offline_import_report.json" `
   --expected-import-report-sha256 '<IMPORT_REPORT_SHA256_LOWERCASE>' `
   --expected-pcap-sha256 '<PCAP_SHA256_LOWERCASE>' --expected-log-sha256 '<CONN_SHA256_LOWERCASE>' `
   --require-independent-original-pins --require-pcap-framing --require-host-ipv6-screened
@@ -114,7 +114,7 @@ This regression checks that the runbook still references existing scripts and ac
 ## 6. Optional private session evidence index (operator review, not attestation)
 
 After step 3 succeeds, save its **unmodified JSON stdout** as
-C:/DA005-private/session-001/chain.json (on Windows PowerShell 5.1,
+$HOME/DA005-private/session-001/chain.json (on Windows PowerShell 5.1,
 use a pipeline to Set-Content -Encoding UTF8 and immediately check
 that $LASTEXITCODE equals 0; a failed command is not a valid report).
 Record the chain file's SHA-256 independently in the private notebook.
@@ -164,9 +164,9 @@ Record the finished JSON's SHA-256 separately, before validation.
 From the project root:
 
 ~~~powershell
-Get-FileHash 'C:/DA005-private/session-001/chain.json' -Algorithm SHA256
-Get-FileHash 'C:/DA005-private/session-001/session-record.json' -Algorithm SHA256
-py -3.12 scripts/verify_vmware_session_record.py --record 'C:/DA005-private/session-001/session-record.json' --expected-record-sha256 '<RECORD_SHA256_LOWERCASE>' --chain-report 'C:/DA005-private/session-001/chain.json' --expected-chain-sha256 '<CHAIN_SHA256_LOWERCASE>'
+Get-FileHash "$HOME/DA005-private/session-001/chain.json" -Algorithm SHA256
+Get-FileHash "$HOME/DA005-private/session-001/session-record.json" -Algorithm SHA256
+py -3.12 scripts/verify_vmware_session_record.py --record "$HOME/DA005-private/session-001/session-record.json" --expected-record-sha256 '<RECORD_SHA256_LOWERCASE>' --chain-report "$HOME/DA005-private/session-001/chain.json" --expected-chain-sha256 '<CHAIN_SHA256_LOWERCASE>'
 ~~~
 
 Exit 0 means the supplied record is complete and hash-consistent

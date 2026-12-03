@@ -18,18 +18,18 @@ in a private notebook. Use two reviewers who worked without seeing each
 other's labels or AI predictions. Then, from the repository root:
 
 ```powershell
-Get-FileHash "C:/DA005-private/capture-001/conn.log" -Algorithm SHA256
-Get-FileHash "C:/DA005-private/capture-001/reviewer-a.json" -Algorithm SHA256
-Get-FileHash "C:/DA005-private/capture-001/reviewer-b.json" -Algorithm SHA256
+Get-FileHash "$HOME/DA005-private/capture-001/conn.log" -Algorithm SHA256
+Get-FileHash "$HOME/DA005-private/capture-001/reviewer-a.json" -Algorithm SHA256
+Get-FileHash "$HOME/DA005-private/capture-001/reviewer-b.json" -Algorithm SHA256
 
 py -3.12 scripts/prepare_zeek_disagreements.py `
-  --log "C:/DA005-private/capture-001/conn.log" `
-  --annotation-a "C:/DA005-private/capture-001/reviewer-a.json" `
-  --annotation-b "C:/DA005-private/capture-001/reviewer-b.json" `
+  --log "$HOME/DA005-private/capture-001/conn.log" `
+  --annotation-a "$HOME/DA005-private/capture-001/reviewer-a.json" `
+  --annotation-b "$HOME/DA005-private/capture-001/reviewer-b.json" `
   --expected-log-sha256 "<pinned lowercase log SHA256>" `
   --expected-a-sha256 "<pinned lowercase reviewer A SHA256>" `
   --expected-b-sha256 "<pinned lowercase reviewer B SHA256>" `
-  --output "C:/DA005-private/capture-001/disagreements.json" `
+  --output "$HOME/DA005-private/capture-001/disagreements.json" `
   --acknowledge-private-uids
 ```
 

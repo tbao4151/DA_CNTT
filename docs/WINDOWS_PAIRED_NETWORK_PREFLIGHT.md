@@ -16,10 +16,10 @@ Example (replace every placeholder with the actual private values):
 
 ```powershell
 py -3.12 scripts/check_paired_network_preflight.py `
-  --host-snapshot 'C:\DA005-private\host.json' `
+  --host-snapshot "$HOME/DA005-private\host.json" `
   --expected-host-sha256 '<INDEPENDENT_HOST_SHA256>' `
   --host-adapter 'VMware Network Adapter VMnet1' `
-  --guest-snapshot 'C:\DA005-private\guest.json' `
+  --guest-snapshot "$HOME/DA005-private\guest.json" `
   --expected-guest-sha256 '<INDEPENDENT_GUEST_SHA256>' `
   --guest-adapter 'Ethernet0' `
   --cidr '192.168.77.0/24'

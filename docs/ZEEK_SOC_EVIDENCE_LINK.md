@@ -61,15 +61,15 @@ The private manifest must include `labels_sha256` for every capture.
 
 ```powershell
 py -3.12 scripts/verify_zeek_soc_case_link.py `
-  --model "C:/DA005-private/model.json" `
+  --model "$HOME/DA005-private/model.json" `
   --expected-model-sha256 "<PINNED_MODEL_SHA256>" `
-  --log "C:/DA005-private/new/conn.log" `
+  --log "$HOME/DA005-private/new/conn.log" `
   --expected-log-sha256 "<PINNED_LOG_SHA256>" `
-  --report "C:/DA005-private/new/predictions.json" `
-  --manifest "C:/DA005-private/experiment/manifest.json" `
+  --report "$HOME/DA005-private/new/predictions.json" `
+  --manifest "$HOME/DA005-private/experiment/manifest.json" `
   --expected-manifest-sha256 "<PINNED_MANIFEST_SHA256>" `
   --cidr "<HOST_ONLY_CIDR>" `
-  --db "C:/DA005-private/soc/cases.sqlite3" `
+  --db "$HOME/DA005-private/soc/cases.sqlite3" `
   --case-id 1 --record-index 0
 ```
 

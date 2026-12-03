@@ -8,7 +8,9 @@
 
 ---
 
-## Phần A — Dàn ý 12 Slide bảo vệ (thời lượng dự kiến 12–15 phút)
+## Dàn ý ban đầu cho 12 slide (12–15 phút)
+
+Bản nộp cuối kỳ gồm 13 slide kèm ghi chú. Bảng dưới ghi cấu trúc ở giai đoạn thiết kế. [Danh mục hồ sơ bàn giao](DA005_FINAL_SUBMISSION.md)
 
 | STT | Tiêu đề Slide | Nội dung chính trên Slide | Số liệu / Hình minh họa | Gợi ý thuyết trình |
 |---|---|---|---|---|

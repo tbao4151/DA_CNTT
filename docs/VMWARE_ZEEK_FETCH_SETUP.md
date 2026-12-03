@@ -25,12 +25,12 @@ inference, alert, automatic SOC case or proof of physical isolation occur.
 4. Set up SSH key authentication for an unprivileged Zeek-reading account.
    BatchMode=yes intentionally refuses interactive password prompts.
 5. Create a PRIVATE folder outside your Git repository for capture evidence,
-   for example `E:\DA005_Private\captures`.
+   for example `$HOME/DA005-private\captures`.
 
 Run from the cloned Git repository (replace USER and private paths):
 
 ```powershell
-py -3.12 scripts/fetch_zeek_hostonly.py --host 192.168.77.20 --cidr 192.168.77.0/24 --user USER --known-hosts "$HOME\.ssh\known_hosts" --output-dir "E:\DA005_Private\captures"
+py -3.12 scripts/fetch_zeek_hostonly.py --host 192.168.77.20 --cidr 192.168.77.0/24 --user USER --known-hosts "$HOME\.ssh\known_hosts" --output-dir "$HOME/DA005-private\captures"
 ```
 
 To test the validator without VMware/network, run:

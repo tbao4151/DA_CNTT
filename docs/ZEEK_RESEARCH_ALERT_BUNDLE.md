@@ -12,16 +12,16 @@ pinned TRAIN/VALIDATION/TEST manifest gate. Record SHA-256 of all four inputs
 
 ```powershell
 py -3.12 scripts/export_zeek_research_alerts.py `
-  --model "C:/DA005-private/zeek-experiment/model.json" `
+  --model "$HOME/DA005-private/zeek-experiment/model.json" `
   --expected-model-sha256 "<64 lowercase hex>" `
-  --log "C:/DA005-private/new-capture/conn.log" `
+  --log "$HOME/DA005-private/new-capture/conn.log" `
   --expected-log-sha256 "<64 lowercase hex>" `
-  --report "C:/DA005-private/new-capture/new-predictions.json" `
+  --report "$HOME/DA005-private/new-capture/new-predictions.json" `
   --expected-report-sha256 "<64 lowercase hex>" `
-  --manifest "C:/DA005-private/zeek-experiment/manifest.json" `
+  --manifest "$HOME/DA005-private/zeek-experiment/manifest.json" `
   --expected-manifest-sha256 "<64 lowercase hex>" `
   --cidr "192.168.56.0/24" `
-  --output "C:/DA005-private/new-capture/research-alerts.json"
+  --output "$HOME/DA005-private/new-capture/research-alerts.json"
 ```
 
 Replace the CIDR with the approved RFC1918 VMware Host-only subnet. The
@@ -90,18 +90,18 @@ Inspect the private bundle and choose its **original** `record_index` and
 
 ```powershell
 py -3.12 scripts/triage_zeek_new_log.py `
-  --model "C:/DA005-private/zeek-experiment/model.json" `
+  --model "$HOME/DA005-private/zeek-experiment/model.json" `
   --expected-model-sha256 "<INDEPENDENT_MODEL_SHA256>" `
-  --log "C:/DA005-private/new-capture/conn.log" `
+  --log "$HOME/DA005-private/new-capture/conn.log" `
   --expected-log-sha256 "<INDEPENDENT_LOG_SHA256>" `
-  --report "C:/DA005-private/new-capture/new-predictions.json" `
-  --manifest "C:/DA005-private/zeek-experiment/manifest.json" `
+  --report "$HOME/DA005-private/new-capture/new-predictions.json" `
+  --manifest "$HOME/DA005-private/zeek-experiment/manifest.json" `
   --expected-manifest-sha256 "<INDEPENDENT_MANIFEST_SHA256>" `
   --cidr "192.168.56.0/24" `
   --record-index <ORIGINAL_ZERO_BASED_INDEX> `
-  --db "C:/DA005-private/soc/cyber_lab_cases.sqlite3" `
+  --db "$HOME/DA005-private/soc/cyber_lab_cases.sqlite3" `
   --confirm-reviewed --confirm-authorized --confirm-new-capture `
-  --research-alert-bundle "C:/DA005-private/new-capture/research-alerts.json" `
+  --research-alert-bundle "$HOME/DA005-private/new-capture/research-alerts.json" `
   --expected-research-alert-bundle-sha256 "<INDEPENDENT_BUNDLE_SHA256>" `
   --research-alert-ref "<SELECTED_64_CHARACTER_REF>"
 ```

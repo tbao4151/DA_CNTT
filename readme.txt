@@ -47,7 +47,16 @@ Master Plan v1.4 · Sản phẩm V12 · Hạn theo kế hoạch của Khoa 04/12
      (ucb1 hoặc random), bộ dữ liệu nguồn, xem SSE realtime, triage Unclassified và xuất JSON SHA-256.
    Dừng các terminal do mình mở bằng Ctrl+C khi kết thúc.
 
-   Nếu máy demo đã có dịch vụ DA005 trên 3000/8000, dùng hai URL trên trực tiếp.
+   Trước khi dùng hai cổng đã mở, chạy trong PowerShell:
+     Get-NetTCPConnection -State Listen -LocalPort 3000,8000 | Select-Object LocalPort,OwningProcess
+   Với mỗi PID, nhập số vừa thấy rồi đối chiếu executable, tiến trình cha và lệnh khởi động:
+     $listenerId = Read-Host 'PID dang lang nghe'
+     Get-CimInstance Win32_Process -Filter "ProcessId = $listenerId" | Select-Object ProcessId,ParentProcessId,ExecutablePath,CommandLine
+   Tại checkout đã dùng để khởi động, đối chiếu git rev-parse HEAD với SHA đã chọn để demo.
+   Với ZIP, kiểm VERSION.txt và SHA256SUMS.txt theo mục 5. Đối chiếu thư mục build frontend,
+   terminal đã khởi động backend, model, profile và SHA-256 với hồ sơ của phiên. Health chỉ xác nhận API có đáp ứng.
+   Nếu chưa xác định được phiên bản, dùng Ctrl+C trong đúng terminal do nhóm mở rồi chạy lại từ bản đã kiểm.
+   Nếu chưa rõ chủ tiến trình, giữ nguyên PID và liên hệ người vận hành trước khi sử dụng cổng.
 
 3. Trình diễn giám sát live trên laptop lab đã cấu hình (`/vmware-session`)
 
@@ -78,6 +87,10 @@ Master Plan v1.4 · Sản phẩm V12 · Hạn theo kế hoạch của Khoa 04/12
    cần người có thẩm quyền vận hành phiên acceptance, đồng hồ UTC độc lập và 2 người gán nhãn mù.
 
 5. Dữ liệu và kiểm tra toàn vẹn
+
+   Các ví dụ PowerShell dùng "$HOME/DA005-private" cho thư mục dữ liệu riêng ngoài Git.
+   Với lab đã cấu hình, dùng đường dẫn hiện có trong profile cho evidence, model, journal và STOP.
+   Trong JSON và trên giao diện, nhập đường dẫn tuyệt đối đã xác minh trên máy.
 
    Dataset Mode cần CSV chuẩn. Từ San-pham có thể dùng python scripts/download_unsw_nb15.py
    để tải file có kiểm tra SHA-256. Suy luận UNSW cần artifact cục bộ tin cậy.

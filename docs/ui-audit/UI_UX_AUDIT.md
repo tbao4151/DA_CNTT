@@ -1,7 +1,7 @@
 # Báo cáo Kiểm định UI/UX (Audit Trước Nâng Cấp) — DA005 Sentinel Lab
 
 **Ngày kiểm định:** 2026-11-18  
-**Phạm vi kiểm tra:** Toàn bộ giao diện Streamlit hiện có trong repository `E:\DA_CNTT\DA_CNTT`:
+**Phạm vi kiểm tra:** Toàn bộ giao diện Streamlit hiện có trong repository `.`:
 - Entrypoint chính: `app.py` (463 dòng, 5 tab)
 - Trang con 1: `pages/1_Cyber_Lab.py` (268 dòng)
 - Trang con 2: `pages/2_Red_Team_Lab.py` (197 dòng)
@@ -10,8 +10,8 @@
 - Bộ kiểm thử liên quan UI/Contract: `tests/test_ui_theme.py`, `tests/test_app_smoke.py`, `tests/test_app_model_integration.py`, `tests/test_official_model_app.py`, `tests/test_browser_soc_e2e.py`, `tests/test_cyber_lab_preview.py`, `tests/test_red_team_planning_audit.py`, `tests/test_red_team_scenario_policy.py`, `tests/test_zeek_new_log_workspace.py`, `tests/test_zeek_new_log_ui_partition.py`, `tests/test_zeek_new_log_ui_pcap.py`, `tests/test_zeek_new_log_ui_soc.py`.
 
 > **Ghi nhận điều kiện kiểm tra thực tế (trung thực kỹ thuật):**
-> - Đã khởi chạy `E:\DA_CNTT\.venv\Scripts\python.exe -m streamlit run app.py --server.headless=true --server.address=127.0.0.1 --server.port=8501` để kiểm tra bằng trình duyệt trước nâng cấp.
-> - Tuy nhiên, trình duyệt Chrome DevTools remote debugging (`DevToolsActivePort`) chưa được bật trên máy người dùng và `playwright` chưa được cài đặt trong `E:\DA_CNTT\.venv`, nên chưa chụp được ảnh screenshot before qua trình duyệt trực tiếp. Toàn bộ đánh giá dưới đây dựa trên kiểm tra chi tiết từng dòng mã giao diện, CSS tokens, luồng widget Streamlit, cấu trúc dữ liệu/báo cáo thật trong repo và bộ kiểm thử `pytest`/`AppTest`.
+> - Đã khởi chạy `.\.venv\Scripts\python.exe -m streamlit run app.py --server.headless=true --server.address=127.0.0.1 --server.port=8501` để kiểm tra bằng trình duyệt trước nâng cấp.
+> - Tuy nhiên, trình duyệt Chrome DevTools remote debugging (`DevToolsActivePort`) chưa được bật trên máy người dùng và `playwright` chưa được cài đặt trong `.\.venv`, nên chưa chụp được ảnh screenshot before qua trình duyệt trực tiếp. Toàn bộ đánh giá dưới đây dựa trên kiểm tra chi tiết từng dòng mã giao diện, CSS tokens, luồng widget Streamlit, cấu trúc dữ liệu/báo cáo thật trong repo và bộ kiểm thử `pytest`/`AppTest`.
 
 ---
 

@@ -33,9 +33,9 @@ to Windows and independently verify the hash again.
 On Windows 11, from the repository root:
 
 ```powershell
-Get-FileHash 'C:/DA005-private/session-001/network/forwarding.txt' -Algorithm SHA256
+Get-FileHash "$HOME/DA005-private/session-001/network/forwarding.txt" -Algorithm SHA256
 py -3.12 scripts/check_linux_guest_forwarding_preflight.py `
-  --snapshot 'C:/DA005-private/session-001/network/forwarding.txt' `
+  --snapshot "$HOME/DA005-private/session-001/network/forwarding.txt" `
   --expected-sha256 '<ACTUAL_LOWERCASE_SHA256>' `
   --adapter '<ACTUAL_LINUX_HOST_ONLY_INTERFACE>'
 ```

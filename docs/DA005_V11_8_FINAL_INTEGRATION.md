@@ -2,7 +2,7 @@
 
 ## 1. Tổng quan và ranh giới nghiệm thu
 
-V11-8 hoàn thiện vòng khép kín sản phẩm thử nghiệm opt-in từ chính sách Red Team (`EXECUTION OFF`) → chuẩn hóa log Zeek không rò rỉ nhãn → Blue Team AI đa lớp V11-7 (`direct` 9 đặc trưng và `two_stage` 15 đặc trưng) → cảnh báo tự động & SQLite Journal → SOC Dashboard & xuất JSON, đồng thời giữ nguyên cấu hình mặc định V10 (`v1` 0,40 / `v2` 0,15 opt-in) và cổng **G6 ở trạng thái `PENDING_STUDENT_EVIDENCE`**.
+V11-8 tích hợp hai mô hình V11-7 vào runtime và kiểm tra từ bước đọc log đến bước xuất kết quả SOC. Direct dùng 9 đặc trưng, Two-Stage dùng 15. Các phép thử gồm replay và phiên VMware lành tính. Cấu hình V10 vẫn dùng v1 ở ngưỡng 0,40, với v2 ở ngưỡng 0,15 khi bật thử nghiệm. G6 giữ `PENDING_STUDENT_EVIDENCE`. [Kiểm chứng runtime](../reports/v11_8_runtime_integration.json) · [Hai phiên VMware lành tính](../reports/v11_8_live_benign_vmware.json)
 
 - **Đại diện khóa trước TEST được giữ nguyên**: `v11_7_direct` (`43e2e867b5c624983dc204ca4d201e3e6d15d23b70974c3c3b3cbfbc4bd20373`, `flow_v1`, VAL Macro F1 `0.4313`). `v11_7_two_stage` (`1b7e7e7ddbf786abcfe3592c6cdd48a804f98cbeae5387dd76c13ebf5586f12d`, `flow_behavioral_v4`, VAL Macro F1 `0.4094`) được tích hợp song hành làm phương án nghiên cứu đối chứng, **không** tự chọn lại theo kết quả TEST.
 - **Khóa lựa chọn và provenance**: `V11_7_LOCK_SHA256 = 16dd9c3ba27cbda47d4e5f29b66cd110e3a15a6b767d1317c7ffab920391b462`, corpus công khai `90e931f6cd9936380ce79c4b078ca1dc51c995ff20ded45ca6333f26832bb2ea`.

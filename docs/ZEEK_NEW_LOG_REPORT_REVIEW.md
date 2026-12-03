@@ -17,11 +17,11 @@ SHA-256 digests. Run from the repository root on Windows:
 
 ```powershell
 py -3.12 scripts/verify_zeek_new_log_report.py `
-  --model "C:/DA005-private/zeek-experiment/zeek-research-model.json" `
+  --model "$HOME/DA005-private/zeek-experiment/zeek-research-model.json" `
   --expected-model-sha256 "<64 lowercase hex characters>" `
-  --log "C:/DA005-private/new-capture/conn.log" `
+  --log "$HOME/DA005-private/new-capture/conn.log" `
   --expected-log-sha256 "<64 lowercase hex characters>" `
-  --report "C:/DA005-private/new-capture/new-predictions.json" `
+  --report "$HOME/DA005-private/new-capture/new-predictions.json" `
   --cidr "192.168.56.0/24"
 ```
 
@@ -56,9 +56,9 @@ repeat the **same** three provenance arguments used by the scorer during this
 read-only review (in addition to all required arguments above):
 
 ```powershell
-  --offline-import-report "C:/DA005-private/capture-001/zeek-run-001/offline_import_report.json" `
+  --offline-import-report "$HOME/DA005-private/capture-001/zeek-run-001/offline_import_report.json" `
   --expected-offline-import-report-sha256 "<independently recorded 64-character lowercase SHA-256>" `
-  --offline-import-pcap "C:/DA005-private/capture-001/input.pcap"
+  --offline-import-pcap "$HOME/DA005-private/capture-001/input.pcap"
 ```
 
 The three options are all-or-none. The verifier first checks the exact

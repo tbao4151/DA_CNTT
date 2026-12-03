@@ -32,11 +32,11 @@ From the repository root in PowerShell:
 
 ```powershell
 py -3.12 scripts/triage_zeek_new_log.py `
-  --model "C:/DA005-private/zeek-experiment/zeek-research-model.json" `
+  --model "$HOME/DA005-private/zeek-experiment/zeek-research-model.json" `
   --expected-model-sha256 "<independently recorded 64 lowercase hex>" `
-  --log "C:/DA005-private/new-capture/conn.log" `
+  --log "$HOME/DA005-private/new-capture/conn.log" `
   --expected-log-sha256 "<independently recorded 64 lowercase hex>" `
-  --report "C:/DA005-private/new-capture/new-predictions.json" `
+  --report "$HOME/DA005-private/new-capture/new-predictions.json" `
   --cidr "192.168.56.0/24" `
   --list-candidates
 ```
@@ -54,7 +54,7 @@ read-only `--list-candidates` option with:
 
 ```powershell
   --record-index 1 `
-  --db "C:/DA005-private/soc/cyber_lab_cases.sqlite3" `
+  --db "$HOME/DA005-private/soc/cyber_lab_cases.sqlite3" `
   --confirm-reviewed `
   --confirm-authorized `
   --confirm-new-capture
@@ -107,7 +107,7 @@ For a stronger **software-enforced exact-byte non-reuse check**, append the
 following pair to **both** the listing and manual case commands above:
 
 ```powershell
-  --manifest "C:/DA005-private/zeek-experiment/manifest.json" `
+  --manifest "$HOME/DA005-private/zeek-experiment/manifest.json" `
   --expected-manifest-sha256 "<INDEPENDENTLY_RECORDED_MANIFEST_SHA256>"
 ```
 
@@ -142,9 +142,9 @@ by `scripts/import_offline_pcap.py`, append the following **three arguments**
 to both `--list-candidates` and the explicit `--record-index` command:
 
 ```powershell
-  --offline-import-report "C:/DA005-private/new-capture/offline_import_report.json" `
+  --offline-import-report "$HOME/DA005-private/new-capture/offline_import_report.json" `
   --expected-offline-import-report-sha256 "<INDEPENDENTLY_RECORDED_IMPORT_REPORT_SHA256>" `
-  --offline-import-pcap "C:/DA005-private/original.pcap"
+  --offline-import-pcap "$HOME/DA005-private/original.pcap"
 ```
 
 All three are required together. The private report must be in the same directory

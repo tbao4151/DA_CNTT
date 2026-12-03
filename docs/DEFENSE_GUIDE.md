@@ -1,10 +1,14 @@
 # DA005 — Tài liệu chuẩn bị bảo vệ hội đồng
 
-Phần dưới ghi lại giai đoạn benchmark UNSW-NB15 ngoại tuyến. Hồ sơ trình bày hiện hành bao gồm kết quả Zeek/IoT-23, hai phiên VMware kiểm tra kỹ thuật và phần nghiệm thu thực nghiệm còn chờ sinh viên. [Báo cáo nghiên cứu V8](DA005_RESEARCH_REPORT_V8.md) · [Runbook trình diễn](DA005_DEMO_RUNBOOK.md)
+## Vấn đáp sản phẩm hiện hành V12
 
-Tài liệu giải thích sản phẩm, không phải minh chứng mô hình đã đạt chỉ số nào đó.
+**Sentinel Lab giám sát gì trong phiên trực tiếp?** Reader đọc các dòng mới của Zeek `conn.log` trong lab VMware Host-only. Blue Team chấm flow bằng mô hình đã khóa khi có bản ghi, lưu kết quả vào SQLite và hiển thị ứng viên trên `/vmware-session`. Một flow có thể xuất hiện sau khi kết nối đóng. [Kiến trúc và phạm vi độ trễ](DA005_SYSTEM_ARCHITECTURE.md)
 
-## Trình tự demo dự kiến
+**Bằng chứng hiện có cho phép kết luận gì?** G3–G5 xác nhận đường thu thập, suy luận và quản lý chứng cứ. Phiên smoke cuối kỳ dùng v1, chấm một flow và sinh một ứng viên chưa phân xử. Chưa có phiên nghiệm thu với nhãn độc lập để tính Attack Recall live hoặc độ trễ từ sự kiện đến cảnh báo. G6 giữ `PENDING_STUDENT_EVIDENCE`. [Biên bản kiểm tra](../reports/final_submission_verification.json) · [Ma trận nghiệm thu](DA005_ACCEPTANCE_MATRIX.md)
+
+**Có thể trình diễn gì trên máy chấm?** Máy sạch chạy FastAPI và Next.js, sau đó mở V10 Synthetic Replay trong `/automated-lab`. Mixed AI trên cùng trang cần artifact và corpus đã khóa. Trên laptop có cảm biến, mở `/vmware-session` theo quy trình kiểm tra profile. [Hướng dẫn chạy](../readme.txt) · [Runbook](DA005_DEMO_RUNBOOK.md)
+
+## Trình tự demo Dataset Mode (lịch sử)
 
 1. Giới thiệu DA005, Network Flow Logs và lựa chọn dataset UNSW-NB15.
 2. Chứng minh train/test chính thức, checksum và phân bố Normal/Attack.
@@ -13,7 +17,7 @@ Tài liệu giải thích sản phẩm, không phải minh chứng mô hình đ�
 5. Mở alert queue từ xác suất AI, tạo case SOC, cập nhật trạng thái và ghi chú.
 6. Nêu giới hạn: offline prototype, không có IP/timestamp trong bộ train/test, chưa phải SIEM/SOC production.
 
-## Vấn đáp trọng điểm
+## Vấn đáp Dataset Mode lịch sử
 
 **SIEM vs SOC?** SIEM là hệ thống thu thập/phân tích/cảnh báo sự kiện; SOC là bộ phận và quy trình giám sát, phân tích và ứng phó. Hệ thống nhóm mô phỏng một phần chức năng hai bên.
 
@@ -21,7 +25,7 @@ Tài liệu giải thích sản phẩm, không phải minh chứng mô hình đ�
 
 **Model có học thuộc nhãn không?** `label` và `attack_cat` bị loại trước khi huấn luyện; bước tiền xử lý chỉ fit trên train.
 
-**Có giám sát thời gian thực?** Chưa. Dữ liệu UNSW-NB15 train/test thiếu timestamp/IP gốc; công cụ hiện đọc CSV lịch sử.
+**Dataset Mode lấy dữ liệu từ đâu?** Chế độ này đọc các tệp CSV UNSW-NB15 lịch sử. Bộ train/test thiếu timestamp và IP gốc để dựng dòng thời gian của sự kiện.
 
 **Có thể giải thích quyết định AI?** Random Forest tổng hợp các cây quyết định; các rule bổ trợ không được gọi là AI. Cần bổ sung explainability và kiểm tra false positive/false negative.
 
@@ -35,4 +39,4 @@ Tài liệu giải thích sản phẩm, không phải minh chứng mô hình đ�
 - Kiểm thử tạo và cập nhật case.
 - Sơ đồ kiến trúc, giới hạn nghiên cứu, phân công và báo cáo thảo luận với GVHD.
 
-Không được tuyên bố đã hoàn thành các mục trong danh sách này nếu chưa có bằng chứng.
+[Hồ sơ nộp](DA005_FINAL_SUBMISSION.md) ghi phiên bản mã nguồn, kết quả đã xác minh và các tài liệu cần sinh viên hoặc GVHD xác nhận.

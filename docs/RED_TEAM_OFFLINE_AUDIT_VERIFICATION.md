@@ -9,11 +9,11 @@ unknown fields, forged verified outcomes, invalid ordering and oversized files.
 
 On Windows Python 3.12.9, export the timeline in the Red Team UI and store it
 **outside the public Git repository**, for example
-`C:/DA005-private/red-team/offline-audit.json`. Record its exact SHA-256
+`$HOME/DA005-private/red-team/offline-audit.json`. Record its exact SHA-256
 **independently before later analysis**, e.g.:
 
 ```powershell
-$path = "C:/DA005-private/red-team/offline-audit.json"
+$path = "$HOME/DA005-private/red-team/offline-audit.json"
 $pin = (Get-FileHash -Algorithm SHA256 $path).Hash.ToLowerInvariant()
 $pin
 py -3.12 scripts/verify_red_team_planning_audit.py `

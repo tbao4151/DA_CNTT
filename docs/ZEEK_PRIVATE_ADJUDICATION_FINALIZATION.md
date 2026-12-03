@@ -30,23 +30,23 @@ worksheet itself. Original hashes of log and reviewer files must also be pinned.
 From the repository root, after reviewing and saving all four original files:
 
 ~~~powershell
-Get-FileHash "C:/DA005-private/capture-001/disagreements.json" -Algorithm SHA256
+Get-FileHash "$HOME/DA005-private/capture-001/disagreements.json" -Algorithm SHA256
 
 py -3.12 scripts/finalize_zeek_adjudication.py `
-  --log "C:/DA005-private/capture-001/conn.log" `
-  --annotation-a "C:/DA005-private/capture-001/reviewer-a.json" `
-  --annotation-b "C:/DA005-private/capture-001/reviewer-b.json" `
-  --worksheet "C:/DA005-private/capture-001/disagreements.json" `
+  --log "$HOME/DA005-private/capture-001/conn.log" `
+  --annotation-a "$HOME/DA005-private/capture-001/reviewer-a.json" `
+  --annotation-b "$HOME/DA005-private/capture-001/reviewer-b.json" `
+  --worksheet "$HOME/DA005-private/capture-001/disagreements.json" `
   --expected-log-sha256 "<pinned lowercase log sha256>" `
   --expected-a-sha256 "<pinned lowercase A sha256>" `
   --expected-b-sha256 "<pinned lowercase B sha256>" `
   --expected-worksheet-sha256 "<pinned lowercase completed worksheet sha256>" `
-  --output "C:/DA005-private/capture-001/adjudicated-v2.json" `
+  --output "$HOME/DA005-private/capture-001/adjudicated-v2.json" `
   --confirm-manual-evidence-review
 
 py -3.12 scripts/prepare_zeek_annotations.py `
-  --log "C:/DA005-private/capture-001/conn.log" `
-  --verify-labels "C:/DA005-private/capture-001/adjudicated-v2.json"
+  --log "$HOME/DA005-private/capture-001/conn.log" `
+  --verify-labels "$HOME/DA005-private/capture-001/adjudicated-v2.json"
 ~~~
 
 The output must be a **new file beside the original log**, outside the

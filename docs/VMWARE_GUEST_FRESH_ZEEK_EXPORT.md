@@ -46,13 +46,13 @@ a bounded command but cannot validate Bash contents by itself.
 
 ## First: install helper, once
 
-Windows PowerShell at E:\DA_CNTT (each line is a separate command):
+Windows PowerShell at . (each line is a separate command):
 
 ~~~powershell
-Set-Location "E:\DA_CNTT"
+Set-Location (git rev-parse --show-toplevel)
 $key = Join-Path $HOME ".ssh\id_ed25519_da005"
 $known = Join-Path $HOME ".ssh\known_hosts"
-$helper = "E:\DA_CNTT\scripts\guest\da005-export-zeek-snapshot.sh"
+$helper = ".\scripts\guest\da005-export-zeek-snapshot.sh"
 Get-FileHash $helper -Algorithm SHA256
 scp -F none -i $key -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes -o "UserKnownHostsFile=$known" $helper da005@192.168.77.20:/home/da005/da005-export-zeek-snapshot.stage
 ~~~
@@ -116,9 +116,9 @@ the same missing source returned 66 silently.
 Use the command below only after manual Host-only isolation review:
 
 ~~~powershell
-Set-Location "E:\DA_CNTT"
+Set-Location (git rev-parse --show-toplevel)
 $python = ".\.venv\Scripts\python.exe"
-& $python scripts/export_and_fetch_zeek_hostonly.py --host "192.168.77.20" --cidr "192.168.77.0/24" --user "da005" --known-hosts (Join-Path $HOME ".ssh\known_hosts") --identity-file (Join-Path $HOME ".ssh\id_ed25519_da005") --output-dir "E:\DA005_Private\captures" --execute --operator-confirmed-hostonly
+& $python scripts/export_and_fetch_zeek_hostonly.py --host "192.168.77.20" --cidr "192.168.77.0/24" --user "da005" --known-hosts (Join-Path $HOME ".ssh\known_hosts") --identity-file (Join-Path $HOME ".ssh\id_ed25519_da005") --output-dir "$HOME/DA005-private\captures" --execute --operator-confirmed-hostonly
 if ($LASTEXITCODE -ne 0) { throw "GUEST_EXPORT_OR_SCP_FAILED" }
 ~~~
 

@@ -6,9 +6,9 @@ This launcher reduces the previous long command to one invocation over a SHA-256
 
 Create a folder outside the Git repository:
 
-    New-Item -ItemType Directory -Force 'E:\DA005_Private\captures' | Out-Null
+    New-Item -ItemType Directory -Force "$HOME/DA005-private\captures" | Out-Null
 
-Create E:\DA005_Private\captures\operator-profile.json with this example, then replace all machine/user paths and addresses with the exact values confirmed on YOUR laptop and VMware. The IPs below are historical examples only and must NOT be assumed correct. Use forward slashes in JSON Windows paths or escape every backslash twice.
+Create $HOME/DA005-private\captures\operator-profile.json with this example, then replace all machine/user paths and addresses with the exact values confirmed on YOUR laptop and VMware. The IPs below are historical examples only and must NOT be assumed correct. Use forward slashes in JSON Windows paths or escape every backslash twice.
 
     {
       "version": 1,
@@ -17,9 +17,9 @@ Create E:\DA005_Private\captures\operator-profile.json with this example, then r
       "cidr": "192.168.77.0/24",
       "scenario_id": "connection_shift",
       "username": "ubuntu",
-      "known_hosts": "C:/Users/YOUR_WINDOWS_USER/.ssh/known_hosts",
-      "output_dir": "E:/DA005_Private/captures",
-      "stop_file": "E:/DA005_Private/captures/DA005_STOP.flag",
+      "known_hosts": "<absolute-user-profile>/.ssh/known_hosts",
+      "output_dir": "<absolute-private-root>/captures",
+      "stop_file": "<absolute-private-root>/captures/DA005_STOP.flag",
       "attempts": 2,
       "settle_s": 2,
       "model_path": null,
@@ -36,7 +36,7 @@ Blue research is optional: model_path and expected_model_sha256 must both be set
 
 After finalizing the JSON and before invoking the launcher, record the hash separately in your private notebook:
 
-    (Get-FileHash 'E:\DA005_Private\captures\operator-profile.json' -Algorithm SHA256).Hash.ToLowerInvariant()
+    (Get-FileHash "$HOME/DA005-private\captures\operator-profile.json" -Algorithm SHA256).Hash.ToLowerInvariant()
 
 Do not edit the profile after recording its SHA-256; any modification requires re-review and a newly recorded digest. A matching hash verifies file bytes against the operator-supplied pin, not permission to run or physical network isolation.
 
@@ -45,13 +45,13 @@ Do not edit the profile after recording its SHA-256; any modification requires r
 After recording the independently calculated SHA-256, a safe local-only gate verifies the profile structure and, if configured, the private Blue Zeek v1 model's hash and schema. It creates **no JSONL**, Red plan receipt or session lock; it makes **no network requests**, predictions or SOC records.
 
 ```powershell
-py -3.12 scripts/run_vmware_session_profile.py --config-file 'E:\DA005_Private\captures\operator-profile.json' --expected-config-sha256 $profileSha --validate-only
+py -3.12 scripts/run_vmware_session_profile.py --config-file "$HOME/DA005-private\captures\operator-profile.json" --expected-config-sha256 $profileSha --validate-only
 ```
 
 For a two-module research demo, **require** a privately stored, already available and independently SHA-256-pinned compatible Blue Zeek v1 model:
 
 ```powershell
-py -3.12 scripts/run_vmware_session_profile.py --config-file 'E:\DA005_Private\captures\operator-profile.json' --expected-config-sha256 $profileSha --validate-only --require-blue-research
+py -3.12 scripts/run_vmware_session_profile.py --config-file "$HOME/DA005-private\captures\operator-profile.json" --expected-config-sha256 $profileSha --validate-only --require-blue-research
 ```
 
 If `model_path` or `expected_model_sha256` is null, the second command **refuses** the profile. If a supplied Blue model is missing, tampered, unreadable or has an incompatible Zeek feature schema, it also refuses. The JSON output uses `blue_model_pinned_and_schema_verified` to distinguish model readiness from a model-free profile; it always records `network_activity_performed=false`, `vmware_isolation_verified=false` and `operational_ai_detection_verified=false`. Do **not** interpret readiness as real detection or physical isolation.
@@ -64,11 +64,11 @@ The profile source address must match the actual VMware Host-only adapter used o
 
 ~~~powershell
 $adapter = 'VMware Network Adapter VMnet2'  # Replace with the confirmed adapter
-$hostPath = 'E:\DA005_Private\captures\host-vmnet2-001.json'
+$hostPath = "$HOME/DA005-private\captures\host-vmnet2-001.json"
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\collect_windows_hostonly_snapshot.ps1 -AdapterName $adapter -OutputPath $hostPath
 $hostSha = (Get-FileHash $hostPath -Algorithm SHA256).Hash.ToLowerInvariant()
-$profileSha = (Get-FileHash 'E:\DA005_Private\captures\operator-profile.json' -Algorithm SHA256).Hash.ToLowerInvariant()
-py -3.12 scripts/run_vmware_session_profile.py --config-file 'E:\DA005_Private\captures\operator-profile.json' --expected-config-sha256 $profileSha --validate-only --host-snapshot $hostPath --expected-host-sha256 $hostSha --host-adapter $adapter
+$profileSha = (Get-FileHash "$HOME/DA005-private\captures\operator-profile.json" -Algorithm SHA256).Hash.ToLowerInvariant()
+py -3.12 scripts/run_vmware_session_profile.py --config-file "$HOME/DA005-private\captures\operator-profile.json" --expected-config-sha256 $profileSha --validate-only --host-snapshot $hostPath --expected-host-sha256 $hostSha --host-adapter $adapter
 ~~~
 
 **Windows legacy IPv6 DNS placeholders (VMnet2):** Windows may report exactly
@@ -91,7 +91,7 @@ After **separate** manual authorization and inspection of all VMware/guest NICs,
 
 From the project root on the Windows host, set $profileSha to the 64 lowercase characters you independently recorded, then run:
 
-    py -3.12 scripts/run_vmware_session_profile.py --config-file 'E:\DA005_Private\captures\operator-profile.json' --expected-config-sha256 $profileSha --jsonl-file 'E:\DA005_Private\captures\session-001.jsonl'
+    py -3.12 scripts/run_vmware_session_profile.py --config-file "$HOME/DA005-private\captures\operator-profile.json" --expected-config-sha256 $profileSha --jsonl-file "$HOME/DA005-private\captures\session-001.jsonl"
 
 This always creates a new UTF-8 JSONL evidence file, never overwriting an existing one. The dry-run output has a preflight/dry_run event and a dry_run terminal, with network_attempts=0 and Blue/SSH false. Open http://127.0.0.1:3000/vmware-progress in the locally running Next.js frontend to import or follow the JSONL. This is not a real Zeek or AI experiment.
 
@@ -103,7 +103,7 @@ Verify DA005_STOP.flag is absent while no prior session is active, choose a new 
 
 A second Windows PowerShell can request a cooperative STOP:
 
-    New-Item -ItemType File -Path 'E:\DA005_Private\captures\DA005_STOP.flag' -Force
+    New-Item -ItemType File -Path "$HOME/DA005-private\captures\DA005_STOP.flag" -Force
 
 The local /vmware-progress UI can also create this fixed marker after explicit directory selection and second confirmation. It is not an instantaneous OS-level kill switch: a socket/SSH transfer already in flight may finish or time out. Partial benign attempts are privately archived with BENIGN_LAB_ABORTED and are not treated as completed sessions or accepted as Zeek correlation proof.
 
@@ -115,7 +115,7 @@ If Windows is forcibly terminated or loses power, the lock may remain. Treat it 
 
 ## Step 5 — Independent post-run checks
 
-    (Get-FileHash 'E:\DA005_Private\captures\session-001.jsonl' -Algorithm SHA256).Hash.ToLowerInvariant()
+    (Get-FileHash "$HOME/DA005-private\captures\session-001.jsonl" -Algorithm SHA256).Hash.ToLowerInvariant()
 
 Run scripts/verify_vmware_progress_jsonl.py with its --expected-sha256 value. Preserve the original private file, exit code, exact software versions, Zeek log, model hash if used, PCAP when captured, and operator evidence notes. Follow docs/FIRST_VMWARE_HOSTONLY_EVIDENCE_SESSION.md and the other pinned snapshot checks. Do NOT include raw private paths, IP details or credentials in the published report or commit them to Git.
 
@@ -137,7 +137,7 @@ log directory to work around this. The v3 profile extends the **v1**
 operator profile with exactly two new required keys:
 
 - `"version": 3`
-- `"ssh_identity_file": "C:/Users/USER/.ssh/id_ed25519_da005"`
+- `"ssh_identity_file": "<absolute-user-profile>/.ssh/id_ed25519_da005"`
 - `"remote_zeek_path": "/home/da005/da005-private-logs/conn-20261119T161546.log"`
 
 The paths here are examples that must be replaced with the operator's real,
@@ -183,7 +183,7 @@ and exact downloaded hash; it does not verify guest snapshot authenticity.
 For an *offline-only* pinned v3 readiness check, use the existing launcher:
 
 ```powershell
-$profile = 'E:\DA005_Private\captures\operator-profile-v3.json'
+$profile = "$HOME/DA005-private\captures\operator-profile-v3.json"
 $profileSha = (Get-FileHash $profile -Algorithm SHA256).Hash.ToLowerInvariant()
 py -3.12 scripts/run_vmware_session_profile.py --config-file $profile --expected-config-sha256 $profileSha --validate-only
 ```

@@ -1,3 +1,11 @@
+## Current release checkpoint (03/12/2026)
+
+Mốc phát hành V12 trên `main` là `d97f2d34ae742cccd8032d2a6906a46fbf09803e` sau [PR #436](https://github.com/tbao4151/DA_CNTT/pull/436). Sáu workflow CI hoàn tất thành công tại [commit tích hợp](https://github.com/tbao4151/DA_CNTT/commit/d97f2d34ae742cccd8032d2a6906a46fbf09803e/checks).
+
+G0/G1/G2/G7 hoàn thành một phần. G3–G5 đạt về kỹ thuật. G6 còn thiếu phiên nghiệm thu và cặp nhãn độc lập (`PENDING_STUDENT_EVIDENCE`). [Ma trận G0–G7](docs/DA005_ACCEPTANCE_MATRIX.md) · [Master Plan v1.4](docs/DA005_MASTER_PLAN.md)
+
+Các mục lịch sử bên dưới ghi nhận trạng thái CI và chứng cứ tại từng thời điểm.
+
 ## 2026-11-18: Next.js synthetic session provenance guard (feature CI pending)
 
 - Based on PR #393 synthetic SSE foundation branch. Frontend now rejects snapshots with non-synthetic mode/source, network/VMware/AI flags, nonzero verified alerts or mismatched event source; SSE progress events with wrong provenance are not rendered. This is UI fail-closed labeling only; no local browser run, Windows test, VMware capture, AI inference, or benchmark claimed. Exact feature-head CI pending.

@@ -7,13 +7,13 @@ Công cụ `scripts/verify_vmware_snapshot_bundle.py` đối chiếu lại byte 
 Từ PowerShell, tại thư mục gốc dự án:
 
 ```powershell
-py -3.12 scripts/verify_vmware_snapshot_bundle.py --receipt "E:\DA005_Private\captures\zeek_conn_YYYYMMDDTHHMMSSZ_aaaaaaaaaaaa.receipt.json"
+py -3.12 scripts/verify_vmware_snapshot_bundle.py --receipt "$HOME/DA005-private\captures\zeek_conn_YYYYMMDDTHHMMSSZ_aaaaaaaaaaaa.receipt.json"
 ```
 
 Nếu đã chạy chấm điểm Blue Team với mô hình Zeek v1 được chốt SHA-256:
 
 ```powershell
-py -3.12 scripts/verify_vmware_snapshot_bundle.py --receipt "E:\DA005_Private\captures\zeek_conn_YYYYMMDDTHHMMSSZ_aaaaaaaaaaaa.receipt.json" --research-report "E:\DA005_Private\captures\zeek_conn_YYYYMMDDTHHMMSSZ_aaaaaaaaaaaa.research.json"
+py -3.12 scripts/verify_vmware_snapshot_bundle.py --receipt "$HOME/DA005-private\captures\zeek_conn_YYYYMMDDTHHMMSSZ_aaaaaaaaaaaa.receipt.json" --research-report "$HOME/DA005-private\captures\zeek_conn_YYYYMMDDTHHMMSSZ_aaaaaaaaaaaa.research.json"
 ```
 
 Có thể bổ sung `--expected-receipt-sha256` và `--expected-research-sha256` nếu đã ghi nhận các mã băm từ nguồn độc lập trước lúc kiểm tra. Thay tên file mẫu bằng tên thật do công cụ SCP tạo. Không đổi tên file để làm khớp.

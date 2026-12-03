@@ -6,14 +6,14 @@ After separately configuring VMware Virtual Network Editor to Host-only, disabli
 
 ```powershell
 powershell -NoProfile -ExecutionPolicy Bypass -File scripts/collect_windows_guest_network_snapshot.ps1 `
-  -OutputPath 'C:\DA005-private\guest-network\guest.json'
+  -OutputPath "$HOME/DA005-private\guest-network\guest.json"
 ```
 
 Copy the collector and checker code into the Windows guest if the repository is not installed there. Record the printed SHA-256 independently. On the guest or on the host, run:
 
 ```powershell
 py -3.12 scripts/check_guest_network_preflight.py `
-  --snapshot 'C:\DA005-private\guest-network\guest.json' `
+  --snapshot "$HOME/DA005-private\guest-network\guest.json" `
   --expected-snapshot-sha256 '<INDEPENDENT_64_CHAR_LOWERCASE_SHA256>' `
   --adapter '<ACTUAL_GUEST_NIC_NAME>' `
   --cidr '<ACTUAL_APPROVED_RFC1918_LAB_CIDR>'

@@ -8,7 +8,7 @@ validation-selected threshold is never changed.
 
 ## Required private evidence on Windows
 
-Keep outside Git (for example C:/DA005-private): the original Zeek model JSON,
+Keep outside Git (for example $HOME/DA005-private): the original Zeek model JSON,
 pre-registered experiment manifest and ALL original TRAIN/VALIDATION/TEST
 captures/annotations, an authorized NEW conn.log, its saved research prediction
 report, and a completed annotation JSON for the NEW log. Preserve separately
@@ -19,7 +19,7 @@ First generate a template with null labels, then independently annotate
 every UID using documented, authorized scenario/analyst evidence:
 
 ~~~powershell
-py -3.12 scripts/prepare_zeek_annotations.py --log "C:/DA005-private/new-capture/conn.log" --output "C:/DA005-private/new-capture/new-labels.json"
+py -3.12 scripts/prepare_zeek_annotations.py --log "$HOME/DA005-private/new-capture/conn.log" --output "$HOME/DA005-private/new-capture/new-labels.json"
 ~~~
 
 Do not invent labels. Record the annotator, capture session, scenario timing,
@@ -27,15 +27,15 @@ VMware Host-only network settings and Zeek version separately. Verify all
 annotations are 0/1 and that the source digest matches the original bytes:
 
 ~~~powershell
-py -3.12 scripts/prepare_zeek_annotations.py --log "C:/DA005-private/new-capture/conn.log" --verify-labels "C:/DA005-private/new-capture/new-labels.json"
-Get-FileHash "C:/DA005-private/new-capture/new-labels.json" -Algorithm SHA256
+py -3.12 scripts/prepare_zeek_annotations.py --log "$HOME/DA005-private/new-capture/conn.log" --verify-labels "$HOME/DA005-private/new-capture/new-labels.json"
+Get-FileHash "$HOME/DA005-private/new-capture/new-labels.json" -Algorithm SHA256
 ~~~
 
 Then run the read-only evaluation with independently recorded hashes and the
 actual owned Host-only CIDR (the subnet below is illustrative):
 
 ~~~powershell
-py -3.12 scripts/evaluate_zeek_new_log_labels.py --model "C:/DA005-private/zeek-experiment/model.json" --expected-model-sha256 "<MODEL_SHA256>" --manifest "C:/DA005-private/zeek-experiment/manifest.json" --expected-manifest-sha256 "<MANIFEST_SHA256>" --log "C:/DA005-private/new-capture/conn.log" --expected-log-sha256 "<NEW_LOG_SHA256>" --report "C:/DA005-private/new-capture/new-predictions.json" --annotations "C:/DA005-private/new-capture/new-labels.json" --expected-annotations-sha256 "<NEW_ANNOTATIONS_SHA256>" --cidr "192.168.56.0/24"
+py -3.12 scripts/evaluate_zeek_new_log_labels.py --model "$HOME/DA005-private/zeek-experiment/model.json" --expected-model-sha256 "<MODEL_SHA256>" --manifest "$HOME/DA005-private/zeek-experiment/manifest.json" --expected-manifest-sha256 "<MANIFEST_SHA256>" --log "$HOME/DA005-private/new-capture/conn.log" --expected-log-sha256 "<NEW_LOG_SHA256>" --report "$HOME/DA005-private/new-capture/new-predictions.json" --annotations "$HOME/DA005-private/new-capture/new-labels.json" --expected-annotations-sha256 "<NEW_ANNOTATIONS_SHA256>" --cidr "192.168.56.0/24"
 ~~~
 
 The command prints only aggregate counts and metrics to stdout: TP/FP/TN/FN,

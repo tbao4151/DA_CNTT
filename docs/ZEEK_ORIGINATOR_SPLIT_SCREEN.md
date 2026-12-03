@@ -30,7 +30,7 @@ boundaries. Keep PCAPs, logs, labels and evidence outside public Git.
 
 ```powershell
 py -3.12 scripts/evaluate_zeek_lab.py `
-  --manifest "C:/DA005-private/experiment/manifest.json" `
+  --manifest "$HOME/DA005-private/experiment/manifest.json" `
   --expected-manifest-sha256 "<INDEPENDENT_MANIFEST_SHA256>" `
   --cidr "<ACTUAL_HOST_ONLY_CIDR>" `
   --strict-input-gates `

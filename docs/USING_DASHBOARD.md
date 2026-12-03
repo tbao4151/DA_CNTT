@@ -31,7 +31,7 @@ Phía trên màn hình có nhắc **chế độ mô phỏng**, không có IP và
 
 ## 4. Kịch bản demo 5 phút
 
-1. Trong CMD tại `E:\DA_CNTT`, chạy `.venv\Scripts\python.exe -m streamlit run app.py`; mở `http://localhost:8501`.
+1. Trong CMD tại gốc repository, chạy `.venv\Scripts\python.exe -m streamlit run app.py`; mở `http://localhost:8501`.
 2. Nhìn sidebar: nguồn UNSW-NB15 test và trạng thái AI. Nếu chưa có mô hình, chạy `.venv\Scripts\python.exe scripts/train_siem.py` ở terminal khác rồi khởi động lại dashboard.
 3. Xem 4 chỉ số ở **Tổng quan**. Giải thích vì sao “AI dự đoán Attack” và nhãn gốc có thể khác nhau.
 4. Mở **Threat hunting**, chọn giao thức và quan sát bảng thay đổi. 

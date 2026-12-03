@@ -4,7 +4,7 @@ Status: **operator checklist only; NOT a completed experiment**. This document d
 
 ## Evidence ownership and provenance
 
-Use a unique, private session directory **outside the Git working tree** (for example `C:/DA005-private/session-001/`). Never commit PCAP, raw `conn.log`, screenshots with internal addresses, approval records, private keys, or SQLite cases. Maintain an independently dated notebook with operator, authorization/scope, VM inventory, exact VMnet and CIDR, NICs, routes, capture interface, tool versions, command lines, clock/timezone and original SHA-256 values. A checksum establishes byte integrity after recording, **not authenticity or permission**.
+Use a unique, private session directory **outside the Git working tree** (for example `$HOME/DA005-private/session-001/`). Never commit PCAP, raw `conn.log`, screenshots with internal addresses, approval records, private keys, or SQLite cases. Maintain an independently dated notebook with operator, authorization/scope, VM inventory, exact VMnet and CIDR, NICs, routes, capture interface, tool versions, command lines, clock/timezone and original SHA-256 values. A checksum establishes byte integrity after recording, **not authenticity or permission**.
 
 | Gate | Required original evidence (private) | Acceptance decision |
 | --- | --- | --- |

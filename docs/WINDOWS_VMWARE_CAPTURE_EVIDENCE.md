@@ -9,7 +9,7 @@ scenarios until the isolated environment has been independently checked.
 ## Collect original evidence manually
 
 Create a private folder **outside the Git repository**, for example
-`C:/DA005-private/capture-001/`. Preserve these original files without
+`$HOME/DA005-private/capture-001/`. Preserve these original files without
 editing them after capture:
 
 1. `conn.log`: the actual Zeek ASCII log from an authorized capture. Record
@@ -42,18 +42,18 @@ Run from the project root, after recording the original log hash:
 
 ```powershell
 py -3.12 --version
-Get-FileHash "C:/DA005-private/capture-001/conn.log" -Algorithm SHA256
+Get-FileHash "$HOME/DA005-private/capture-001/conn.log" -Algorithm SHA256
 
 py -3.12 scripts/record_zeek_lab_capture.py `
-  --log "C:/DA005-private/capture-001/conn.log" `
+  --log "$HOME/DA005-private/capture-001/conn.log" `
   --expected-log-sha256 "<64-character lowercase SHA-256 saved separately>" `
   --cidr "192.168.56.0/24" `
   --origin lab_capture `
-  --vmware-screenshot "C:/DA005-private/capture-001/vmware-network.png" `
-  --host-adapter-screenshot "C:/DA005-private/capture-001/host-adapter.png" `
-  --zeek-version-file "C:/DA005-private/capture-001/zeek-version.txt" `
-  --scenario-notes "C:/DA005-private/capture-001/scenario-notes.txt" `
-  --output "C:/DA005-private/capture-001/evidence-inventory.json"
+  --vmware-screenshot "$HOME/DA005-private/capture-001/vmware-network.png" `
+  --host-adapter-screenshot "$HOME/DA005-private/capture-001/host-adapter.png" `
+  --zeek-version-file "$HOME/DA005-private/capture-001/zeek-version.txt" `
+  --scenario-notes "$HOME/DA005-private/capture-001/scenario-notes.txt" `
+  --output "$HOME/DA005-private/capture-001/evidence-inventory.json"
 ```
 
 Replace the example CIDR with the actual canonical RFC1918 Host-only subnet.
@@ -101,17 +101,17 @@ event-time bounds. It fails closed if the operator changes CIDRs, any file
 changes, the JSON is malformed, or a safety flag is incorrectly asserted.
 
 ```powershell
-Get-FileHash "C:/DA005-private/capture-001/evidence-inventory.json" -Algorithm SHA256
+Get-FileHash "$HOME/DA005-private/capture-001/evidence-inventory.json" -Algorithm SHA256
 
 py -3.12 scripts/verify_zeek_capture_inventory.py `
-  --report "C:/DA005-private/capture-001/evidence-inventory.json" `
+  --report "$HOME/DA005-private/capture-001/evidence-inventory.json" `
   --expected-report-sha256 "<SHA256_FROM_PRIOR_PRIVATE_NOTEBOOK>" `
-  --log "C:/DA005-private/capture-001/conn.log" `
+  --log "$HOME/DA005-private/capture-001/conn.log" `
   --cidr "192.168.56.0/24" `
-  --vmware-screenshot "C:/DA005-private/capture-001/vmware-network.png" `
-  --host-adapter-screenshot "C:/DA005-private/capture-001/host-adapter.png" `
-  --zeek-version-file "C:/DA005-private/capture-001/zeek-version.txt" `
-  --scenario-notes "C:/DA005-private/capture-001/scenario-notes.txt"
+  --vmware-screenshot "$HOME/DA005-private/capture-001/vmware-network.png" `
+  --host-adapter-screenshot "$HOME/DA005-private/capture-001/host-adapter.png" `
+  --zeek-version-file "$HOME/DA005-private/capture-001/zeek-version.txt" `
+  --scenario-notes "$HOME/DA005-private/capture-001/scenario-notes.txt"
 ```
 
 Use the **actual** canonical lab CIDR, not the example. For multiple approved
