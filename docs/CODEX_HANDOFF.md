@@ -8,7 +8,7 @@ G0/G1/G2/G7 hoàn thành một phần. G3–G5 đạt về kỹ thuật. G6 còn
 
 Đợt rà soát tài liệu xuất phát từ SHA trên. README, vấn đáp, hồ sơ nộp và runbook đã đối chiếu với [JSON cuối kỳ](../reports/final_submission_verification.json) và trường `Source commit` trong ZIP RC. Cập nhật liên kết ảnh và ví dụ đường dẫn trên Windows.
 
-Kiểm tra cục bộ: cài `markdown-it-py==4.0.0` trong môi trường riêng, chạy `python scripts/check_documentation_paths.py` và `git diff --check`. Đã kiểm cấu trúc PNG của 16 ảnh và thử các trường hợp liên kết thiếu đích, sai chữ hoa/thường và đường dẫn máy cá nhân. Theo dõi CI và review chuyên môn của bản sửa trên PR. Cấu hình bảo vệ `main` chờ quản trị viên.
+Kiểm tra cục bộ: cài `markdown-it-py==4.0.0` trong môi trường riêng, chạy `python scripts/check_documentation_paths.py` và `git diff --check`. Đã kiểm cấu trúc PNG của 16 ảnh và thử các trường hợp liên kết thiếu đích, sai chữ hoa/thường và đường dẫn máy cá nhân. Hồ sơ V11-7 và dàn ý slide đã đối chiếu với `v11_7_selection_lock.json`. Bốn schema, 16 cấu hình và ba kiến trúc cho 48 ứng viên. Mô tả lưới trong nhật ký V11-7 cũ thuộc bản ghi lịch sử. Theo dõi CI và review chuyên môn trên [PR #437](https://github.com/tbao4151/DA_CNTT/pull/437). Cấu hình bảo vệ `main` chờ quản trị viên.
 
 Các mục lịch sử bên dưới ghi nhận trạng thái CI và chứng cứ tại từng thời điểm.
 

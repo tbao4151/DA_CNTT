@@ -1,4 +1,4 @@
-# DA005 · Kiến trúc Hệ thống SENTINEL LAB (Mini-SIEM & SOC)
+# DA005 · Kiến trúc Sentinel Lab V12
 
 Sentinel Lab V12 dùng FastAPI và Next.js trên loopback. Với VMware, dịch vụ đọc các bản ghi kết nối mới từ Zeek và lưu kết quả chấm từng flow vào SQLite. Với replay, API đọc corpus hoặc fixture theo chế độ đã chọn. [Kế hoạch tổng thể v1.4](DA005_MASTER_PLAN.md)
 

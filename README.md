@@ -100,7 +100,7 @@ PROGRESS.md / ROADMAP.md     Evidence-based progress and next steps
 - Nếu artifact quá hạn 7 ngày, chạy `python scripts/train_siem.py` trên máy để tạo lại model.
 - Dashboard có thể hiển thị benchmark từ file report GitHub ngay cả khi chưa có model; **chức năng dự đoán và cảnh báo chỉ hoạt động khi có model thực sự**.
 
-**Nhập CSV kiểm soát:** Chế độ tải CSV chỉ đọc tối đa 10.000 flow trong bản xem trước và giới hạn tệp 15 MiB. Parser kiểm tra header CSV gốc trước khi pandas tự đổi tên cột trùng (`proto,proto` thành `proto,proto.1`), từ chối cột rỗng, tệp rỗng và byte UTF-8 không hợp lệ ở bất kỳ vị trí nào trong tệp (có hỗ trợ BOM, kể cả khi lỗi nằm sau phần preview). Sau đó hệ thống tiếp tục kiểm tra các cột network flow bắt buộc. Đây là biện pháp giảm lỗi nhập liệu cho prototype, không phải sandbox bảo mật cho dữ liệu không tin cậy. Parser còn kiểm tra **số trường trên mọi dòng của toàn bộ tệp tải lên (tối đa 15 MiB)** (có xử lý dấu phẩy trong trường được đặt trong ngoặc kép), từ chối dòng thiếu/thừa trường hoặc dấu nháy CSV không đóng. Điều này tránh việc pandas âm thầm dịch cột hoặc suy diễn cột đầu thành index, dẫn đến suy luận AI sai. Tất cả dòng dữ liệu (kể cả ngoài preview) được kiểm tra số trường và dấu nháy CSV; **chỉ tối đa 10.000 dòng đầu được nạp vào DataFrame** để hiển thị và suy luận. Kiểm tra toàn tệp giới hạn 15 MiB có thể tăng thời gian nhập với tệp lớn. Các dòng trống vật lý được bỏ qua khi đếm số bản ghi preview để khớp với cách pandas đọc CSV; dòng có trường rỗng được trích dẫn (`""`) vẫn là bản ghi cần kiểm tra.
+**Nhập CSV.** Giới hạn tải lên là 15 MiB. Parser kiểm tra UTF-8, header, số trường, dấu nháy và byte NUL trên toàn bộ tệp trước khi nạp tối đa 10.000 dòng vào DataFrame. Parser chấp nhận BOM và bỏ qua dòng trống vật lý. Trường rỗng có dấu nháy (`""`) vẫn được tính là một bản ghi. Tệp có cột trùng, tên cột rỗng, thiếu trường bắt buộc hoặc lệch số trường bị từ chối.
 
 **Xuất CSV an toàn:** Kết quả threat hunting được xử lý để chuỗi bắt đầu bằng ký tự công thức không tự thực thi khi mở bằng ứng dụng bảng tính. Giá trị text nguy hiểm được thêm dấu nháy đơn, vì vậy CSV xuất phục vụ xem và không phải bản sao nguyên trạng của dữ liệu gốc.
 
@@ -171,7 +171,7 @@ Xem **[PROGRESS.md](PROGRESS.md)** (đã làm, đã kiểm chứng) và **[ROADM
 
 Lệnh chỉ **đọc** train/test, model và metrics cục bộ, xác minh SHA-256 của bộ UNSW-NB15, tính lại confusion matrix và các chỉ số AI trên official test, rồi lưu bằng chứng vào artifacts/local_verification.json (đã gitignore). Nếu kiểm tra thất bại, không ghi báo cáo thành công mới. Chỉ tải model joblib do bạn tạo hoặc tin cậy; không tải pickle không rõ nguồn. Báo cáo JSON **không** chứng minh người dùng đã thao tác thủ công hoặc thực hiện thí nghiệm độc lập. Chưa có kết quả thực nghiệm Windows cá nhân nào được xác nhận chỉ bằng việc bổ sung công cụ này.
 
-**Tệp CSV chứa byte NUL (`0x00`) bị từ chối toàn bộ**, kể cả khi byte đó nằm ngoài số dòng đang xem trước. Lý do: bộ đọc CSV của pandas có thể âm thầm cắt phần giá trị sau byte NUL, làm sai đặc trưng network flow trước khi AI suy luận. Kiểm tra này không thay thế việc kiểm tra chất lượng dữ liệu, bảo mật upload hoặc kiểm thử trên máy Windows của nhóm.
+Các kết quả kiểm tra cá nhân được lưu ngoài Git.
 
 ## Cyber Lab Mode — Blue Team offline preview (PR CI đã kiểm chứng)
 

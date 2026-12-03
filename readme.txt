@@ -30,6 +30,18 @@ Master Plan v1.4 · Sản phẩm V12 · Hạn theo kế hoạch của Khoa 04/12
    (Tùy chọn nếu chạy thêm chế độ V12 Mixed-Traffic AI với model .skops V11-7 khóa riêng:
      .\.venv\Scripts\python.exe -m pip install -r requirements-v11-research.txt)
 
+   Nếu cổng 3000 hoặc 8000 đã có listener, kiểm tra trong PowerShell trước khi mở demo:
+     Get-NetTCPConnection -State Listen -LocalPort 3000,8000 | Select-Object LocalPort,OwningProcess
+   Với mỗi PID, nhập số vừa thấy rồi đối chiếu executable, tiến trình cha và lệnh khởi động:
+     $listenerId = Read-Host 'PID dang lang nghe'
+     Get-CimInstance Win32_Process -Filter "ProcessId = $listenerId" | Select-Object ProcessId,ParentProcessId,CreationDate,ExecutablePath,CommandLine
+   Đối chiếu PID và giờ khởi động với terminal của nhóm, SHA đã ghi lúc build/start và SHA chọn để demo.
+   Kiểm tra git rev-parse HEAD tại checkout gốc. Nếu checkout đã đổi revision kể từ khi build/start, build và khởi động lại từ bản đã kiểm.
+   Với ZIP, kiểm VERSION.txt và SHA256SUMS.txt theo mục 5. Đối chiếu thư mục build frontend,
+   terminal đã khởi động backend, model, profile và SHA-256 với hồ sơ của phiên. Health chỉ xác nhận API có đáp ứng.
+   Nếu chưa xác định được phiên bản, dùng Ctrl+C trong đúng terminal do nhóm mở rồi chạy lại từ bản đã kiểm.
+   Nếu chưa rõ chủ tiến trình, giữ nguyên PID và liên hệ người vận hành trước khi sử dụng cổng.
+
    Terminal 1, tại San-pham:
      .\.venv\Scripts\python.exe -m uvicorn api.main:app --app-dir src --host 127.0.0.1 --port 8000
 
@@ -46,17 +58,6 @@ Master Plan v1.4 · Sản phẩm V12 · Hạn theo kế hoạch của Khoa 04/12
      Mixed-Traffic AI phía trên để chọn model (v11_7_direct hoặc v11_7_two_stage), chiến lược Red Team
      (ucb1 hoặc random), bộ dữ liệu nguồn, xem SSE realtime, triage Unclassified và xuất JSON SHA-256.
    Dừng các terminal do mình mở bằng Ctrl+C khi kết thúc.
-
-   Trước khi dùng hai cổng đã mở, chạy trong PowerShell:
-     Get-NetTCPConnection -State Listen -LocalPort 3000,8000 | Select-Object LocalPort,OwningProcess
-   Với mỗi PID, nhập số vừa thấy rồi đối chiếu executable, tiến trình cha và lệnh khởi động:
-     $listenerId = Read-Host 'PID dang lang nghe'
-     Get-CimInstance Win32_Process -Filter "ProcessId = $listenerId" | Select-Object ProcessId,ParentProcessId,ExecutablePath,CommandLine
-   Tại checkout đã dùng để khởi động, đối chiếu git rev-parse HEAD với SHA đã chọn để demo.
-   Với ZIP, kiểm VERSION.txt và SHA256SUMS.txt theo mục 5. Đối chiếu thư mục build frontend,
-   terminal đã khởi động backend, model, profile và SHA-256 với hồ sơ của phiên. Health chỉ xác nhận API có đáp ứng.
-   Nếu chưa xác định được phiên bản, dùng Ctrl+C trong đúng terminal do nhóm mở rồi chạy lại từ bản đã kiểm.
-   Nếu chưa rõ chủ tiến trình, giữ nguyên PID và liên hệ người vận hành trước khi sử dụng cổng.
 
 3. Trình diễn giám sát live trên laptop lab đã cấu hình (`/vmware-session`)
 
