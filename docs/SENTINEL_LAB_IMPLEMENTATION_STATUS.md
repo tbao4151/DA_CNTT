@@ -4,7 +4,7 @@
 
 **Mốc lịch sử (01/11/2026):** `main` tại `aafec3c233dc3dcd2dd9940ea23e070155f5e2a2` (01/11/2026), sau khi PR #330 được hợp nhất và main quality CI thành công. Đây là bản kiểm kê **mã nguồn**, không phải biên bản chạy trên laptop. Xem `PROGRESS.md` và `ROADMAP.md` để biết thay đổi sau mốc này. Tên đề tài khoa ấn định vẫn là **“Ứng dụng AI trong phân tích nhật ký hệ thống và phát hiện tấn công” (DA005)**.
 
-## Trạng thái kiểm chứng trên GitHub (02/11/2026)
+## Trạng thái kiểm chứng hiện tại trên GitHub (02/11/2026)
 
 Mốc mã nguồn đã đối chiếu: `main` tại `b664431d1a8bcc9bc67b525a925969de2c988204`, sau khi [PR #350](https://github.com/tbao4151/DA_CNTT/pull/350) được merge. Trên feature head `4294af73f57feb1715b499511aa75529bd5c79ec`, Ubuntu quality [#41413131352](https://github.com/tbao4151/DA_CNTT/actions/runs/41413131352) và Windows offline [#41413131364](https://github.com/tbao4151/DA_CNTT/actions/runs/41413131364) đều **SUCCESS**; post-merge main quality [#41415135255](https://github.com/tbao4151/DA_CNTT/actions/runs/41415135255) **SUCCESS**. Run Ubuntu [#41409210711](https://github.com/tbao4151/DA_CNTT/actions/runs/41409210711) trên head cũ bị **CANCELLED** vì timeout 12 phút và không được tính là PASS. Trạng thái này là snapshot GitHub tại 02/11/2026, không tự cập nhật theo các PR tương lai.
 
