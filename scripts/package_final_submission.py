@@ -6,6 +6,7 @@ import hashlib
 from io import BytesIO
 import os
 from pathlib import Path, PurePosixPath
+import re
 import subprocess
 from tempfile import TemporaryDirectory
 from zipfile import ZIP_DEFLATED, ZipFile
@@ -49,7 +50,9 @@ def digest(data: bytes) -> str:
 
 
 def source_files(revision: str):
-    archive = git("archive", "--format=zip", revision, "--", *PRODUCT_ROOTS)
+    # Keep archived source bytes independent of the packager's checkout settings.
+    archive = git("-c", "core.autocrlf=false", "-c", "core.eol=lf",
+                  "archive", "--format=zip", revision, "--", *PRODUCT_ROOTS)
     with ZipFile(BytesIO(archive)) as source:
         for entry in source.infolist():
             name = entry.filename
@@ -63,7 +66,10 @@ def source_files(revision: str):
             yield "San-pham/" + name, source.read(entry)
 
 
-def build(materials: Path, output: Path, revision: str, signed_plan: Path | None) -> tuple[int, str]:
+def build(materials: Path, output: Path, revision: str, signed_plan: Path | None,
+          dossier_version: str | None = None) -> tuple[int, str]:
+    if dossier_version is not None and not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9.-]{0,31}", dossier_version):
+        raise ValueError("Invalid dossier version")
     revision = git("rev-parse", "--verify", "--end-of-options", revision + "^{commit}").decode().strip()
     if output.exists():
         raise FileExistsError(output)
@@ -87,6 +93,8 @@ def build(materials: Path, output: Path, revision: str, signed_plan: Path | None
                f"Signed plan PDF included: {'yes' if signed_plan else 'no'}\n"
                "G6: PENDING_STUDENT_EVIDENCE\n")
     files["VERSION.txt"] = version.encode()
+    if dossier_version:
+        files["VERSION.txt"] += f"Dossier version: {dossier_version}\n".encode()
     hashes = {name: digest(data) for name, data in sorted(files.items())}
     files["SHA256SUMS.txt"] = "".join(f"{value}  {name}\n" for name, value in hashes.items()).encode()
     output.parent.mkdir(parents=True, exist_ok=True)
@@ -112,6 +120,7 @@ if __name__ == "__main__":
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--revision", default="HEAD")
     parser.add_argument("--signed-plan", type=Path, help="Actual signed PDF scan supplied by the team")
+    parser.add_argument("--dossier-version", help="Public document revision, for example V12-RC-H1")
     args = parser.parse_args()
-    count, checksum = build(args.materials, args.output, args.revision, args.signed_plan)
+    count, checksum = build(args.materials, args.output, args.revision, args.signed_plan, args.dossier_version)
     print(f"{count} files verified\nSHA-256 {checksum}")

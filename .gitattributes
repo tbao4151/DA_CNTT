@@ -2,3 +2,10 @@
 # Otherwise scp faithfully transports CRLF bytes and Bash reports unexpected end of file.
 scripts/guest/*.sh text eol=lf
 reports/v11_*.json text eol=lf
+BAO_CAO/**/*.md text eol=lf
+BAO_CAO/**/*.txt text eol=lf
+BAO_CAO/**/*.sha256 text eol=lf
+BAO_CAO/**/*.docx binary
+BAO_CAO/**/*.pptx binary
+BAO_CAO/**/*.pdf binary
+BAO_CAO/**/*.zip binary

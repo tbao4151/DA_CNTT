@@ -7,6 +7,8 @@
 
 ## Sentinel Lab V12
 
+**Hồ sơ bàn giao chính thức trên main** gồm báo cáo Word/PDF, 13 slide, poster, ZIP và SHA-256. [Mở thư mục BAO_CAO](BAO_CAO/README.md)
+
 FastAPI nhận bản ghi kết nối Zeek và cung cấp API cho giao diện SOC Next.js. Trên máy lab, sinh viên có thể theo dõi flow, xem ứng viên do mô hình tạo, ghi nhận xét và xuất báo cáo phiên. Để chạy từ Git hoặc ZIP trên Windows, xem [hướng dẫn cài đặt và khởi động](readme.txt). [Hồ sơ cuối kỳ và phiên bản đóng gói](docs/DA005_FINAL_SUBMISSION.md) · [Trình tự demo và điều kiện dừng](docs/DA005_DEMO_RUNBOOK.md)
 
 | Mục đích | Điểm vào | Dữ liệu và điều kiện |
