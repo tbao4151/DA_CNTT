@@ -50,7 +50,9 @@ def digest(data: bytes) -> str:
 
 
 def source_files(revision: str):
-    archive = git("archive", "--format=zip", revision, "--", *PRODUCT_ROOTS)
+    # Keep archived source bytes independent of the packager's checkout settings.
+    archive = git("-c", "core.autocrlf=false", "-c", "core.eol=lf",
+                  "archive", "--format=zip", revision, "--", *PRODUCT_ROOTS)
     with ZipFile(BytesIO(archive)) as source:
         for entry in source.infolist():
             name = entry.filename

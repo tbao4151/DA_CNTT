@@ -6,6 +6,8 @@ Master Plan v1.4, base `4229e3a67ea1fdbf411a68252c126f3ef306d3c3` trên main sau
 
 Checkpoint đóng gói bổ sung định danh lần biên tập và công cụ đối chiếu toàn bộ gói công khai với source đã ghim. Đã chạy thử `package_final_submission.py --dossier-version V12-RC-H1` ngoài Git rồi kiểm hai manifest, CRC, nội dung Office và source bằng `verify_public_dossier.py`. PASS trên bản đúng và từ chối bản sửa một tệp sau khi băm. Compileall PASS. Kiểm đường dẫn Markdown PASS, 105 tệp và 349 liên kết. Bước tiếp theo là đóng gói từ checkpoint này và phát hành hồ sơ đã render qua PR vào main.
 
+Kiểm tiếp trên base `a8e9654` phát hiện Git có thể chuyển mã nguồn trong ZIP sang CRLF trên Windows. Công cụ đóng gói hiện cố định LF khi gọi git archive. Phép so sánh SHA của cả 311 tệp source với hai giá trị core.autocrlf=true/false đạt PASS. Thuộc tính Git của hồ sơ công khai giữ nguyên byte của sáu tài liệu Office/PDF, ZIP và các manifest trên hai nền tảng.
+
 ## Current release checkpoint (03/12/2026)
 
 Mốc phát hành V12 trên `main` là `d97f2d34ae742cccd8032d2a6906a46fbf09803e` sau [PR #436](https://github.com/tbao4151/DA_CNTT/pull/436). Sáu workflow CI hoàn tất thành công tại [commit tích hợp](https://github.com/tbao4151/DA_CNTT/commit/d97f2d34ae742cccd8032d2a6906a46fbf09803e/checks).
