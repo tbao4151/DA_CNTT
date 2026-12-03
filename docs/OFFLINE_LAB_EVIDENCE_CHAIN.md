@@ -8,16 +8,16 @@ From the project root on Windows 11 (PowerShell; replace every placeholder with 
 
 ```powershell
 py -3.12 scripts/verify_lab_evidence_chain.py `
-  --host-snapshot 'C:\DA005-private\network\host.json' `
+  --host-snapshot "$HOME/DA005-private\network\host.json" `
   --expected-host-sha256 '<HOST_SHA256>' `
   --host-adapter 'VMware Network Adapter VMnet1' `
-  --guest-snapshot 'C:\DA005-private\network\guest.json' `
+  --guest-snapshot "$HOME/DA005-private\network\guest.json" `
   --expected-guest-sha256 '<GUEST_SHA256>' `
   --guest-adapter '<ACTUAL_GUEST_ADAPTER>' `
   --cidr '<APPROVED_RFC1918_LAB_CIDR>' `
-  --pcap 'C:\DA005-private\capture\original.pcap' `
-  --log 'C:\DA005-private\capture\zeek-output\conn.log' `
-  --import-report 'C:\DA005-private\capture\zeek-output\offline_import_report.json' `
+  --pcap "$HOME/DA005-private\capture\original.pcap" `
+  --log "$HOME/DA005-private\capture\zeek-output\conn.log" `
+  --import-report "$HOME/DA005-private\capture\zeek-output\offline_import_report.json" `
   --expected-import-report-sha256 '<IMPORT_REPORT_SHA256>' `
   --expected-pcap-sha256 '<INDEPENDENT_ORIGINAL_PCAP_SHA256>' `
   --expected-log-sha256 '<INDEPENDENT_ORIGINAL_CONN_LOG_SHA256>' `

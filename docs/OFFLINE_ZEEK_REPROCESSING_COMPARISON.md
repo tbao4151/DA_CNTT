@@ -33,9 +33,9 @@ hash placeholders:
 
 ```powershell
 py -3.12 scripts/compare_zeek_reprocessing.py `
-  --original-log "C:/DA005-private/capture/zeek-run-1/conn.log" `
+  --original-log "$HOME/DA005-private/capture/zeek-run-1/conn.log" `
   --expected-original-sha256 "<INDEPENDENT_LOWERCASE_SHA256_1>" `
-  --reprocessed-log "C:/DA005-private/capture/zeek-run-2/conn.log" `
+  --reprocessed-log "$HOME/DA005-private/capture/zeek-run-2/conn.log" `
   --expected-reprocessed-sha256 "<INDEPENDENT_LOWERCASE_SHA256_2>"
 ```
 
@@ -90,11 +90,11 @@ with independently recorded values):
 
 ```powershell
 py -3.12 scripts/compare_zeek_reprocessing.py `
-  --original-log "C:/DA005-private/capture/zeek-run-1/conn.log" `
+  --original-log "$HOME/DA005-private/capture/zeek-run-1/conn.log" `
   --expected-original-sha256 "<INDEPENDENT_LOWERCASE_SHA256_1>" `
-  --reprocessed-log "C:/DA005-private/capture/zeek-run-2/conn.log" `
+  --reprocessed-log "$HOME/DA005-private/capture/zeek-run-2/conn.log" `
   --expected-reprocessed-sha256 "<INDEPENDENT_LOWERCASE_SHA256_2>" `
-  --pcap "C:/DA005-private/capture/original.pcap" `
+  --pcap "$HOME/DA005-private/capture/original.pcap" `
   --expected-pcap-sha256 "<INDEPENDENT_LOWERCASE_SHA256_PCAP>" `
   --strict-all-fields
 ```

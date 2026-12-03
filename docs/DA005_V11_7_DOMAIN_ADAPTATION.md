@@ -2,10 +2,10 @@
 
 ## 1. Mục tiêu và quy trình khóa trước kiểm thử (Lock-before-TEST)
 
-V11-7 giải quyết ba vấn đề nổi lên từ V11-6:
+V11-7 đánh giá tác động của việc thêm flow VMware lành tính vào TRAIN. Ba hạng mục dưới đây mô tả cách chọn, khóa và kiểm tra mô hình.
 
-1. Khắc phục hiện tượng lệch miền (domain shift) giữa IoT-23 và lưu lượng vô hại thực tế trên VMware Host-only (V11-6 gây 11/16, 1/1 và 9/11 báo động nhầm trên các phiên vô hại VMware).
-2. Thực hiện ablation có kiểm soát trên khóa TRAIN/VALIDATION đối với 3 lược đồ đặc trưng (`flow_v1` 9 trường, `flow_behavioral_v4` 15 trường trong [behavioral_features.py](../src/blue_team_ai/behavioral_features.py), `portless_behavioral_v3` 13 trường không cổng), trọng số mẫu hiệu chuẩn `alpha in {0.0, 0.05, 0.15, 0.30}` và hai họ cây (`hgb_balanced`, `hgb_sqrt`).
+1. Đo mức giảm dương tính giả do lệch miền (domain shift) giữa IoT-23 và lưu lượng vô hại thực tế trên VMware Host-only (V11-6 gây 11/16, 1/1 và 9/11 báo động nhầm trên các phiên vô hại VMware).
+2. Trên TRAIN/VALIDATION, so sánh bốn schema (`flow_v1`, `flow_behavioral_v4`, `portless_behavioral_v3`, `portless_causal_v3`). Lưới thực nghiệm gồm 16 tổ hợp schema, họ HGB và trọng số hiệu chuẩn (`alpha` bằng 0, 0,05 hoặc 0,15). Mỗi tổ hợp được đánh giá cho ba kiến trúc `binary`, `direct`, `two_stage`, tổng cộng 48 ứng viên. [Lưới và quy trình lựa chọn](../scripts/benchmark_iot23_v11_7.py) · [Tệp khóa 48 ứng viên](../reports/v11_7_selection_lock.json)
 3. Hoàn thiện hỗ trợ suy luận opt-in cho cả `direct` và `two_stage` (bao gồm `FLOW_BEHAVIORAL_V4_COLUMNS`) và mô phỏng Red/Blue ngoại tuyến hỗn hợp trên `conn.log` sạch có xen kẽ hành vi tấn công đã khử danh tính.
 
 Toàn bộ bước chọn tham số và khóa artifact thực hiện bởi [benchmark_iot23_v11_7.py](../scripts/benchmark_iot23_v11_7.py) trong commit V11-7b (`edb1c6de75ef965ed5e9534cb9872d31eaa13c0f`, đã đẩy lên GitHub trước khi chạy lệnh `evaluate`):

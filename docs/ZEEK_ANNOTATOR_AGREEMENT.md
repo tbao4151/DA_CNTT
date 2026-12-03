@@ -18,18 +18,18 @@ turn unknown into Normal. Keep both completed files and the original log
 outside Git, and pin each SHA-256 separately before running this command:
 
 ```powershell
-Get-FileHash "C:/DA005-private/capture-001/conn.log" -Algorithm SHA256
-Get-FileHash "C:/DA005-private/capture-001/reviewer-a.json" -Algorithm SHA256
-Get-FileHash "C:/DA005-private/capture-001/reviewer-b.json" -Algorithm SHA256
+Get-FileHash "$HOME/DA005-private/capture-001/conn.log" -Algorithm SHA256
+Get-FileHash "$HOME/DA005-private/capture-001/reviewer-a.json" -Algorithm SHA256
+Get-FileHash "$HOME/DA005-private/capture-001/reviewer-b.json" -Algorithm SHA256
 
 py -3.12 scripts/review_zeek_annotation_agreement.py `
-  --log "C:/DA005-private/capture-001/conn.log" `
-  --annotation-a "C:/DA005-private/capture-001/reviewer-a.json" `
-  --annotation-b "C:/DA005-private/capture-001/reviewer-b.json" `
+  --log "$HOME/DA005-private/capture-001/conn.log" `
+  --annotation-a "$HOME/DA005-private/capture-001/reviewer-a.json" `
+  --annotation-b "$HOME/DA005-private/capture-001/reviewer-b.json" `
   --expected-log-sha256 "<independently pinned lowercase log SHA256>" `
   --expected-a-sha256 "<independently pinned lowercase reviewer A SHA256>" `
   --expected-b-sha256 "<independently pinned lowercase reviewer B SHA256>" `
-  --output "C:/DA005-private/capture-001/agreement.json"
+  --output "$HOME/DA005-private/capture-001/agreement.json"
 ```
 
 Output is a new, exclusively created private JSON **beside the original log**.

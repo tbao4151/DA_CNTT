@@ -57,7 +57,7 @@ before running; verify VMware network isolation and capture provenance by
 separate evidence. Replace all placeholders and the illustrative CIDR:
 
 ~~~powershell
-py -3.12 scripts/benchmark_zeek_new_log_runtime.py --model "C:/DA005-private/zeek-experiment/model.json" --expected-model-sha256 "<MODEL_SHA256>" --manifest "C:/DA005-private/zeek-experiment/manifest.json" --expected-manifest-sha256 "<MANIFEST_SHA256>" --log "C:/DA005-private/new-capture/conn.log" --expected-log-sha256 "<NEW_LOG_SHA256>" --cidr "192.168.56.0/24" --repetitions 5 --warmup 1
+py -3.12 scripts/benchmark_zeek_new_log_runtime.py --model "$HOME/DA005-private/zeek-experiment/model.json" --expected-model-sha256 "<MODEL_SHA256>" --manifest "$HOME/DA005-private/zeek-experiment/manifest.json" --expected-manifest-sha256 "<MANIFEST_SHA256>" --log "$HOME/DA005-private/new-capture/conn.log" --expected-log-sha256 "<NEW_LOG_SHA256>" --cidr "192.168.56.0/24" --repetitions 5 --warmup 1
 ~~~
 
 The CLI prints aggregate JSON to stdout only and refuses to write files.

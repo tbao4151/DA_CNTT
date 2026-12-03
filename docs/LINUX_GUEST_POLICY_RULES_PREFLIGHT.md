@@ -24,9 +24,9 @@ the Windows host. From the repository root:
 
 ```powershell
 py -3.12 scripts/check_linux_guest_policy_rules.py `
-  --rules-v4 'C:/DA005-private/session-001/network/linux-rules-v4.json' `
+  --rules-v4 "$HOME/DA005-private/session-001/network/linux-rules-v4.json" `
   --expected-rules-v4-sha256 '<INDEPENDENT_LOWERCASE_SHA256>' `
-  --rules-v6 'C:/DA005-private/session-001/network/linux-rules-v6.json' `
+  --rules-v6 "$HOME/DA005-private/session-001/network/linux-rules-v6.json" `
   --expected-rules-v6-sha256 '<INDEPENDENT_LOWERCASE_SHA256>'
 ```
 

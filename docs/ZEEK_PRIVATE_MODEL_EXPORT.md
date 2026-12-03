@@ -12,9 +12,9 @@ From the repository root on Windows with Python 3.12.9 and dependencies installe
 
 ```powershell
 py -3.12 scripts/export_zeek_model.py `
-  --manifest "C:/DA005-private/zeek-experiment/manifest.json" `
+  --manifest "$HOME/DA005-private/zeek-experiment/manifest.json" `
   --cidr "192.168.56.0/24" `
-  --output "C:/DA005-private/zeek-experiment/zeek-research-model.json"
+  --output "$HOME/DA005-private/zeek-experiment/zeek-research-model.json"
 ```
 
 Replace the example CIDR with the **independently verified actual VMware
@@ -63,7 +63,7 @@ as a self-asserted source of truth. Verify on Windows before any future scoring:
 
 ```powershell
 py -3.12 scripts/verify_zeek_model.py `
-  --model "C:/DA005-private/zeek-experiment/zeek-research-model.json" `
+  --model "$HOME/DA005-private/zeek-experiment/zeek-research-model.json" `
   --expected-sha256 "<64 lowercase hex digits recorded independently>"
 ```
 

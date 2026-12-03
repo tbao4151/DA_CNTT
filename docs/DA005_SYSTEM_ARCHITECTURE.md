@@ -1,6 +1,6 @@
-# DA005 · Kiến trúc Hệ thống SENTINEL LAB (Mini-SIEM & SOC)
+# DA005 · Kiến trúc Sentinel Lab V12
 
-Tài liệu mô tả luồng dữ liệu, nguồn gốc mô hình, chất lượng cảm biến và cách đo độ trễ của nguyên mẫu **SENTINEL LAB** từ baseline V9-3/V10 đến bản tích hợp web V12 theo [Kế hoạch tổng thể v1.4](DA005_MASTER_PLAN.md).
+Sentinel Lab V12 dùng FastAPI và Next.js trên loopback. Với VMware, dịch vụ đọc các bản ghi kết nối mới từ Zeek và lưu kết quả chấm từng flow vào SQLite. Với replay, API đọc corpus hoặc fixture theo chế độ đã chọn. [Kế hoạch tổng thể v1.4](DA005_MASTER_PLAN.md)
 
 ---
 
@@ -63,7 +63,7 @@ flowchart LR
 1. **UNSW-NB15 (Benchmark tham chiếu 42 đặc trưng)**: Dùng riêng để đối chiếu phương pháp ML tabular (`Attack Precision 84,11%`, `Recall 98,09%`, `F1 90,57%`). Hoàn toàn tách khỏi pipeline Zeek.
 2. **Zeek v1 Fallback (`feature_schema_version = 1`, `9` đặc trưng)**: Logistic Regression (`class_weight=balanced`), huấn luyện trên `4.663` flow CTU IoT-23 `TRAIN`, chọn ngưỡng `0,40` trên `3.661` flow `VALIDATION`. Trong thí nghiệm ngoại tuyến `TEST`, `F1 = 0,0756`; do phụ thuộc `src_port`/`dst_port` và chênh lệch phân phối kích thước gói, mô hình này báo sai cao trên lưu lượng bình thường VMware (`6/16` sau sửa checksum, `5/5` trên phiên kiểm chứng live V6). Được giữ làm **mặc định an toàn** cho tới khi có đủ bằng chứng G6.
 3. **Zeek v2 Experimental Causal Window Domain-Adapted (`feature_schema_version = 2`, `13` đặc trưng)**:
-   - Loại bỏ `src_port`, `dst_port` (còn 7 đặc trưng cơ bản không phụ thuộc port) và bổ sung 6 đặc trưng cửa sổ thời gian nhân quả 60 giây theo IP nguồn (`win_orig_flow_count_60s`, `win_orig_unique_dst_ip_60s`, `win_orig_unique_dst_port_60s`, `win_orig_zero_resp_ratio_60s`, `win_orig_tcp_zero_resp_ratio_60s`, `win_orig_mean_orig_bytes_60s`), chỉ lọc `[ts - 60s, ts]` nên miễn nhiễm rò rỉ tương lai ngay cả khi Zeek ghi dòng đóng kết nối trễ theo thứ tự đóng TCP.
+   - Loại bỏ `src_port`, `dst_port` (còn 7 đặc trưng cơ bản không phụ thuộc port) và bổ sung 6 đặc trưng cửa sổ thời gian nhân quả 60 giây theo IP nguồn (`win_orig_flow_count_60s`, `win_orig_unique_dst_ip_60s`, `win_orig_unique_dst_port_60s`, `win_orig_zero_resp_ratio_60s`, `win_orig_tcp_zero_resp_ratio_60s`, `win_orig_mean_orig_bytes_60s`), chỉ lọc `[ts - 60s, ts]` để loại bản ghi có timestamp lớn hơn thời điểm của flow đang chấm.
    - Bổ sung tái trọng số nền sạch mục tiêu (`benign-cal-01`, `benign-cal-02`) kèm khóa `target_calibration_source_sha256` độc lập với `VALIDATION` (`selected_threshold = 0,15`).
    - Kết quả đo thực tế trên artifact đóng băng (`sha256=05cde049...`, `reproducible_exact_sha256_match = true`, báo cáo [zeek_v2_frozen_artifact_eval_20261129.json](../reports/zeek_v2_frozen_artifact_eval_20261129.json)): giảm cảnh báo giả trên tập giữ kín `benign-heldout-03` từ `6/16 -> 0/16` và trên toàn bộ `14` flow bình thường live Host-only V6 từ `14/14 -> 0/14` (`0/5` trên phiên đối chứng chính), đạt `max_abs_diff = 0,0` giữa batch offline và continuous online. Trên capture ngoại lai bão hòa C&C `external_8_1` (`10.403` flow), ngưỡng `0,15` làm lan truyền cảnh báo theo cửa sổ IP nguồn (`FPR = 0,9477`, dù `PR-AUC = 0,9995`), do đó mô hình hiện giữ trạng thái `experimental` (`DA005_ALLOW_EXPERIMENTAL_V2_MODEL=1` hoặc cờ `-AllowExperimentalV2Model`) cho đến khi có dữ liệu tấn công lab G6 xác minh `Attack Recall`.
 
@@ -81,11 +81,9 @@ Mỗi lần đọc báo cáo, SQLite trả tổng số flow, ứng viên và tri
 
 G6 V8 đọc journal bằng SQLite `mode=ro`. Sau STOP, `seal-session` kiểm tra metadata phiên, khung thời gian, CIDR và khóa hash theo thứ tự của các bản ghi. Bộ đánh giá đối chiếu nguồn của nhãn, hai phiếu gốc, worksheet và điểm live trước khi chấm v1/v2 trên cùng dữ liệu. Các phương án V8 chỉ chạy trong phép so sánh ngoại tuyến. [Quy trình và giới hạn đo](DA005_G6_OPERATOR_WORKSHEET.md)
 
-## Định hướng V11 (thiết kế nghiên cứu, chưa triển khai)
+## Thiết kế V11 ban đầu (lịch sử)
 
-Giữ nguyên pipeline và artifact V10. Corpus Zeek mới dự kiến hơn 100.000 flow TRAIN hợp lệ; UNSW-NB15 không đi vào pipeline Zeek. Nghiên cứu classifier đa lớp trực tiếp hoặc hai tầng trên feature contract có phiên bản. Model mới chỉ tích hợp opt-in sau benchmark, kiểm chứng pin và parity. SOC dự kiến hiển thị score, nhóm hành vi dự đoán, confidence đã kiểm chứng/Unknown, correlation và evidence; dự đoán không phải verdict.
-
-Red Team dự kiến điều phối mô phỏng vô hại và lưu lượng ứng dụng bình thường trên dịch vụ giả lập chuyên dụng trong lab đã duyệt. Không triển khai thực thi tấn công tự động, khai thác hoặc lệnh tùy ý. Blue Team chỉ nhận log Zeek, không nhận nhãn/kịch bản. Offline fixture, live simulation và thực nghiệm an ninh do người có thẩm quyền kiểm soát là các nguồn chứng cứ khác nhau. Chưa có kết quả kiểm chứng V11; theo dõi [Master Plan](DA005_MASTER_PLAN.md) và [handoff](CODEX_HANDOFF.md).
+V11 đặt mục tiêu thu thập hơn 100.000 flow TRAIN và thử nghiệm hai kiến trúc phân loại Zeek, trực tiếp hoặc hai tầng. Thiết kế quy định Blue Team chỉ nhận đặc trưng từ log. Nhãn kịch bản được giữ riêng cho đánh giá. Các mục tiếp theo ghi lại corpus, kết quả tích hợp và điều kiện kích hoạt mô hình. [Báo cáo V11](DA005_V11_RESEARCH.md)
 
 ## Pipeline corpus V11-1
 

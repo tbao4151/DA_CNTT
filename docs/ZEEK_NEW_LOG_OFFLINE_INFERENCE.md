@@ -59,7 +59,7 @@ On Windows, verify the new log digest independently (record the exact digest
 and capture session in the private experiment notebook):
 
 ```powershell
-Get-FileHash "C:\DA005-private\new-capture\conn.log" -Algorithm SHA256
+Get-FileHash "$HOME/DA005-private\new-capture\conn.log" -Algorithm SHA256
 ```
 
 Run from the repository root, replacing both placeholder hashes and the
@@ -67,12 +67,12 @@ example CIDR with the actual independently recorded values:
 
 ```powershell
 py -3.12 scripts/score_zeek_new_log.py `
-  --model "C:/DA005-private/zeek-experiment/zeek-research-model.json" `
+  --model "$HOME/DA005-private/zeek-experiment/zeek-research-model.json" `
   --expected-model-sha256 "<64 lowercase hex digits from separate record>" `
-  --log "C:/DA005-private/new-capture/conn.log" `
+  --log "$HOME/DA005-private/new-capture/conn.log" `
   --expected-log-sha256 "<64 lowercase hex digits from separate record>" `
   --cidr "192.168.56.0/24" `
-  --output "C:/DA005-private/new-capture/new-predictions.json"
+  --output "$HOME/DA005-private/new-capture/new-predictions.json"
 ```
 
 The CLI refuses models and captures inside the repository, invalid or changed
@@ -131,9 +131,9 @@ After independently recording the SHA-256 of
 and output arguments above):
 
 ```powershell
-  --offline-import-report "C:/DA005-private/capture-001/zeek-run-001/offline_import_report.json" `
+  --offline-import-report "$HOME/DA005-private/capture-001/zeek-run-001/offline_import_report.json" `
   --expected-offline-import-report-sha256 "<64 lowercase hex digits from independent notebook>" `
-  --offline-import-pcap "C:/DA005-private/capture-001/input.pcap"
+  --offline-import-pcap "$HOME/DA005-private/capture-001/input.pcap"
 ```
 
 The `--log` must point to the original `conn.log` in the same directory
@@ -172,7 +172,7 @@ created. This avoids treating a separately executed preflight as sufficient
 evidence for a later scoring operation. Supply **both** additional flags:
 
 ```powershell
-  --manifest "C:/DA005-private/zeek-experiment/manifest.json" `
+  --manifest "$HOME/DA005-private/zeek-experiment/manifest.json" `
   --expected-manifest-sha256 "<independently recorded 64 lowercase hex SHA-256>"
 ```
 

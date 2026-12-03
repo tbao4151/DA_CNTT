@@ -5,7 +5,7 @@
 After a private, separately pinned NEW-log research queue has been exported and **an analyst explicitly created** an Unclassified SOC case, `scripts/verify_zeek_soc_case_link.py` can additionally verify that the selected `record_index` and `research_alert_ref` belong to the complete original queue. Supply the existing mandatory `--model`, `--expected-model-sha256`, `--log`, `--expected-log-sha256`, `--report`, `--manifest`, `--expected-manifest-sha256`, `--db`, `--case-id`, `--record-index` and `--cidr` flags, plus **all three** optional flags:
 
 ~~~powershell
---research-alert-bundle "C:/DA005-private/zeek-experiment/new/research-alerts.json" `
+--research-alert-bundle "$HOME/DA005-private/zeek-experiment/new/research-alerts.json" `
 --expected-research-alert-bundle-sha256 "<independently-recorded-64-character-lowercase-SHA256>" `
 --research-alert-ref "<selected-original-64-character-reference>"
 ~~~
@@ -32,7 +32,7 @@ Attack (1) labels. Assign labels from independent scenario/analyst evidence,
 private logs, IP addresses, annotation files or lab notebooks to GitHub.
 
 Create a **private folder outside the Git repository**, e.g.
-C:/DA005-private/zeek-experiment/, containing the following files. Use
+$HOME/DA005-private/zeek-experiment/, containing the following files. Use
 relative POSIX-style forward slashes in JSON paths, including on Windows.
 
 Manifest v1 (illustrative placeholders, not a runnable lab result):
@@ -81,7 +81,7 @@ Instead of manually transcribing Zeek UIDs, use the non-network helper on **each
 original, authorized `conn.log`. From the repository root on Windows:
 
 ~~~powershell
-py -3.12 scripts/prepare_zeek_annotations.py --log "C:/DA005-private/zeek-experiment/train/conn.log" --output "C:/DA005-private/zeek-experiment/train/labels.json"
+py -3.12 scripts/prepare_zeek_annotations.py --log "$HOME/DA005-private/zeek-experiment/train/conn.log" --output "$HOME/DA005-private/zeek-experiment/train/labels.json"
 ~~~
 
 The output is a **new** annotation-v1 JSON containing the exact source SHA-256
@@ -98,7 +98,7 @@ Before creating a manifest entry, validate the completed annotation against
 the **same unchanged** raw log:
 
 ~~~powershell
-py -3.12 scripts/prepare_zeek_annotations.py --log "C:/DA005-private/zeek-experiment/train/conn.log" --verify-labels "C:/DA005-private/zeek-experiment/train/labels.json"
+py -3.12 scripts/prepare_zeek_annotations.py --log "$HOME/DA005-private/zeek-experiment/train/conn.log" --verify-labels "$HOME/DA005-private/zeek-experiment/train/labels.json"
 ~~~
 
 Verification rejects missing/extra UIDs, `null`, booleans, strings,
@@ -133,7 +133,7 @@ After completing UID annotations and assigning host-disjoint splits in the
 private manifest, run this **read-only** preflight first:
 
 ~~~powershell
-py -3.12 scripts/evaluate_zeek_lab.py --manifest "C:/DA005-private/zeek-experiment/manifest.json" --preflight
+py -3.12 scripts/evaluate_zeek_lab.py --manifest "$HOME/DA005-private/zeek-experiment/manifest.json" --preflight
 ~~~
 
 This command reuses the experiment's bounded manifest, SHA-256, annotation,
@@ -164,8 +164,8 @@ source or destination in **any** train, validation or test capture refuses
 the entire operation before model fitting or report creation.
 
 ~~~powershell
-py -3.12 scripts/evaluate_zeek_lab.py --manifest "C:/DA005-private/zeek-experiment/manifest.json" --cidr "192.168.56.0/24" --preflight
-py -3.12 scripts/evaluate_zeek_lab.py --manifest "C:/DA005-private/zeek-experiment/manifest.json" --cidr "192.168.56.0/24" --output "C:/DA005-private/zeek-experiment/scoped-report.json"
+py -3.12 scripts/evaluate_zeek_lab.py --manifest "$HOME/DA005-private/zeek-experiment/manifest.json" --cidr "192.168.56.0/24" --preflight
+py -3.12 scripts/evaluate_zeek_lab.py --manifest "$HOME/DA005-private/zeek-experiment/manifest.json" --cidr "192.168.56.0/24" --output "$HOME/DA005-private/zeek-experiment/scoped-report.json"
 ~~~
 
 The CIDR above is illustrative; use the **actual independently verified**
@@ -184,7 +184,7 @@ safety gate, not a network connection or live traffic control.
 From the repository root after installing requirements.txt:
 
 ~~~powershell
-py -3.12 scripts/evaluate_zeek_lab.py --manifest "C:/DA005-private/zeek-experiment/manifest.json" --output "C:/DA005-private/zeek-experiment/first-report.json"
+py -3.12 scripts/evaluate_zeek_lab.py --manifest "$HOME/DA005-private/zeek-experiment/manifest.json" --output "$HOME/DA005-private/zeek-experiment/first-report.json"
 ~~~
 
 Output must be a **new** JSON file inside the private manifest directory;
@@ -294,7 +294,7 @@ Logistic Regression and validation-selected threshold; test labels do **not**
 influence fitting, threshold choice or predicted probabilities.
 
 ~~~powershell
-py -3.12 scripts/evaluate_zeek_lab.py --manifest "C:/DA005-private/zeek-experiment/manifest.json" --cidr "192.168.56.0/24" --trace-output "C:/DA005-private/zeek-experiment/private-heldout-trace.json"
+py -3.12 scripts/evaluate_zeek_lab.py --manifest "$HOME/DA005-private/zeek-experiment/manifest.json" --cidr "192.168.56.0/24" --trace-output "$HOME/DA005-private/zeek-experiment/private-heldout-trace.json"
 ~~~
 
 The output is a **new, exclusive JSON file** within the private manifest
@@ -435,7 +435,7 @@ canonicalized JSON object, or the source hash stored inside labels.json.
 On Windows, calculate each digest before running the experiment:
 
 ~~~powershell
-(Get-FileHash -Algorithm SHA256 "C:/DA005-private/zeek-experiment/train/labels.json").Hash.ToLowerInvariant()
+(Get-FileHash -Algorithm SHA256 "$HOME/DA005-private/zeek-experiment/train/labels.json").Hash.ToLowerInvariant()
 ~~~
 
 Repeat for validation and test; record these digests in a separate private
@@ -450,8 +450,8 @@ Run the same opt-in gate for both the read-only preflight and the final
 offline experiment:
 
 ~~~powershell
-py -3.12 scripts/evaluate_zeek_lab.py --manifest "C:/DA005-private/zeek-experiment/manifest.json" --require-label-sha256 --preflight
-py -3.12 scripts/evaluate_zeek_lab.py --manifest "C:/DA005-private/zeek-experiment/manifest.json" --require-label-sha256 --output "C:/DA005-private/zeek-experiment/pinned-report.json"
+py -3.12 scripts/evaluate_zeek_lab.py --manifest "$HOME/DA005-private/zeek-experiment/manifest.json" --require-label-sha256 --preflight
+py -3.12 scripts/evaluate_zeek_lab.py --manifest "$HOME/DA005-private/zeek-experiment/manifest.json" --require-label-sha256 --output "$HOME/DA005-private/zeek-experiment/pinned-report.json"
 ~~~
 
 With `--require-label-sha256`, **every** capture must have a valid
@@ -483,7 +483,7 @@ Run private preflight **before** training or selecting thresholds:
 
 ```powershell
 py -3.12 scripts/evaluate_zeek_lab.py `
-  --manifest "C:/DA005-private/zeek-experiment/manifest.json" `
+  --manifest "$HOME/DA005-private/zeek-experiment/manifest.json" `
   --require-label-sha256 `
   --require-telemetry-quality `
   --cidr "192.168.56.0/24" `
@@ -551,7 +551,7 @@ Run **preflight first** on Windows 11 PowerShell:
 
 ```powershell
 py -3.12 scripts/evaluate_zeek_lab.py `
-  --manifest "C:/DA005-private/zeek-experiment/manifest.json" `
+  --manifest "$HOME/DA005-private/zeek-experiment/manifest.json" `
   --cidr "192.168.56.0/24" `
   --strict-input-gates `
   --preflight
@@ -559,7 +559,7 @@ py -3.12 scripts/evaluate_zeek_lab.py `
 
 Use the actual independently checked Host-only CIDR, not the example unless it
 matches the lab. After reviewing the private preflight and freezing labels,
-replace `--preflight` with `--output "C:/DA005-private/zeek-experiment/strict-report.json"`
+replace `--preflight` with `--output "$HOME/DA005-private/zeek-experiment/strict-report.json"`
 (or a new private `--trace-output` path) without dropping the flags.
 Outputs retain the existing aggregate quality, label-pin and overlap fields;
 legacy commands and output schemas are unchanged when the flag is omitted.
@@ -593,7 +593,7 @@ and untouched TEST assignments, record the digest in an **independent private
 lab notebook** (not in the manifest itself):
 
 ```powershell
-$manifest = "C:/DA005-private/zeek-experiment/manifest.json"
+$manifest = "$HOME/DA005-private/zeek-experiment/manifest.json"
 $pin = (Get-FileHash -Algorithm SHA256 $manifest).Hash.ToLowerInvariant()
 $pin # Record this value outside the repository and preserve the original manifest.
 ```
@@ -602,7 +602,7 @@ Use that *previously recorded* value for both preflight and final evaluation:
 
 ```powershell
 py -3.12 scripts/evaluate_zeek_lab.py `
-  --manifest "C:/DA005-private/zeek-experiment/manifest.json" `
+  --manifest "$HOME/DA005-private/zeek-experiment/manifest.json" `
   --expected-manifest-sha256 "<PREVIOUSLY_RECORDED_LOWERCASE_SHA256>" `
   --cidr "<ACTUAL_HOST_ONLY_CIDR>" `
   --strict-input-gates `
@@ -655,7 +655,7 @@ experiment window covering all partitions:
 
 ```powershell
 py -3.12 scripts/evaluate_zeek_lab.py `
-  --manifest "C:/DA005-private/zeek-experiment/manifest.json" `
+  --manifest "$HOME/DA005-private/zeek-experiment/manifest.json" `
   --expected-manifest-sha256 "<PREVIOUSLY_RECORDED_SHA256>" `
   --cidr "<ACTUAL_HOST_ONLY_CIDR>" `
   --strict-input-gates `
@@ -734,7 +734,7 @@ Before fitting a model, run a read-only aggregate comparison of the fixed Zeek
 v1 feature schema on TRAIN versus VALIDATION:
 
 ~~~powershell
-py -3.12 scripts/evaluate_zeek_lab.py --manifest "C:/DA005-private/zeek-experiment/manifest.json" --preflight --feature-shift
+py -3.12 scripts/evaluate_zeek_lab.py --manifest "$HOME/DA005-private/zeek-experiment/manifest.json" --preflight --feature-shift
 ~~~
 
 The optional `feature_shift_diagnostics` JSON reports per-feature missing
@@ -768,7 +768,7 @@ Use the new **read-only**, opt-in label-group diagnostic after obtaining a
 private, independently pinned and annotated manifest:
 
 ```powershell
-py -3.12 scripts/evaluate_zeek_lab.py --manifest "C:/DA005-private/zeek-experiment/manifest.json" --preflight --label-group-screen
+py -3.12 scripts/evaluate_zeek_lab.py --manifest "$HOME/DA005-private/zeek-experiment/manifest.json" --preflight --label-group-screen
 ```
 
 `label_group_diagnostics` aggregates the number of operator-declared host
@@ -847,7 +847,7 @@ remain unverified in that view. For an offline, **stronger consistency check**
 with all original capture files available, run from the repository root:
 
 ~~~powershell
-py -3.12 scripts/verify_zeek_original_capture_chain.py --manifest "C:/DA005-private/zeek-experiment/manifest.json" --trace "C:/DA005-private/zeek-experiment/private-heldout-trace.json" --require-label-sha256
+py -3.12 scripts/verify_zeek_original_capture_chain.py --manifest "$HOME/DA005-private/zeek-experiment/manifest.json" --trace "$HOME/DA005-private/zeek-experiment/private-heldout-trace.json" --require-label-sha256
 ~~~
 
 The optional `--require-label-sha256` switch requires each manifest capture
@@ -881,8 +881,8 @@ an additional, slower scientific consistency check, enable model replay:
 
 ~~~powershell
 py -3.12 scripts/verify_zeek_original_capture_chain.py `
-  --manifest "C:/DA005-private/zeek-experiment/manifest.json" `
-  --trace "C:/DA005-private/zeek-experiment/trace.json" `
+  --manifest "$HOME/DA005-private/zeek-experiment/manifest.json" `
+  --trace "$HOME/DA005-private/zeek-experiment/trace.json" `
   --require-label-sha256 `
   --recompute-model-predictions
 ~~~

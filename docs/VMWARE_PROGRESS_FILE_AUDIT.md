@@ -11,11 +11,11 @@ Sau khi kiểm tra số thứ tự, công cụ còn yêu cầu dấu thời gian
 1. Dùng mã nguồn đã tích hợp PR #405–#408, tại thư mục gốc dự án. Tệp được tạo bằng scripts/run_vmware_progress_file.py trong thư mục riêng tư ngoài Git; mặc định dry-run, không mở socket.
 2. Sau khi chương trình kết thúc, lưu SHA-256 từ hệ điều hành và ghi vào sổ kiểm thử riêng trước khi chạy verifier:
 
-    Get-FileHash 'E:\DA005_Private\captures\phase-001.jsonl' -Algorithm SHA256
+    Get-FileHash "$HOME/DA005-private\captures\phase-001.jsonl" -Algorithm SHA256
 
 3. Truyền giá trị băm 64 ký tự chữ thường vừa ghi:
 
-    py -3.12 scripts/verify_vmware_progress_jsonl.py --jsonl-file 'E:\DA005_Private\captures\phase-001.jsonl' --expected-sha256 <SHA256_64_KY_TU_CHU_THUONG>
+    py -3.12 scripts/verify_vmware_progress_jsonl.py --jsonl-file "$HOME/DA005-private\captures\phase-001.jsonl" --expected-sha256 <SHA256_64_KY_TU_CHU_THUONG>
 
 Khi thành công, kết quả chỉ có các trường an toàn: hash đầu vào, số sự kiện, trạng thái dry_run/completed/refused và các cờ false. Không in IP, tên người dùng, đường dẫn, UID, mô hình hay nội dung conn.log. Lỗi trả exit code 1 và thông báo ngắn không tiết lộ bằng chứng cá nhân.
 

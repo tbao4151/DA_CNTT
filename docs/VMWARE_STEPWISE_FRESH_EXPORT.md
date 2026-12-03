@@ -26,14 +26,14 @@ UIDs. It is **not** causal packet evidence, ground truth or attack detection.
 ## Offline dry run (Windows PowerShell)
 
 ```powershell
-Set-Location "E:\DA_CNTT"
+Set-Location (git rev-parse --show-toplevel)
 $python = ".\.venv\Scripts\python.exe"
 & $python scripts/run_vmware_stepwise.py `
   --source-ip "192.168.77.1" --target-ip "192.168.77.20" `
   --cidr "192.168.77.0/24" --scenario connection_shift `
   --user da005 --known-hosts (Join-Path $HOME ".ssh\known_hosts") `
   --identity-file (Join-Path $HOME ".ssh\id_ed25519_da005") `
-  --output-dir "E:\DA005_Private\captures" `
+  --output-dir "$HOME/DA005-private\captures" `
   --attempts 2 --settle-s 2 --fresh-guest-snapshot
 if ($LASTEXITCODE -ne 0) { throw "STEPWISE_DRY_RUN_FAILED" }
 ```
@@ -44,14 +44,14 @@ remote helper, SCP or Blue model. No private capture is created.
 ## Real, operator-authorized Host-only run
 
 ```powershell
-Set-Location "E:\DA_CNTT"
+Set-Location (git rev-parse --show-toplevel)
 $python = ".\.venv\Scripts\python.exe"
 & $python scripts/run_vmware_stepwise.py `
   --source-ip "192.168.77.1" --target-ip "192.168.77.20" `
   --cidr "192.168.77.0/24" --scenario connection_shift `
   --user da005 --known-hosts (Join-Path $HOME ".ssh\known_hosts") `
   --identity-file (Join-Path $HOME ".ssh\id_ed25519_da005") `
-  --output-dir "E:\DA005_Private\captures" `
+  --output-dir "$HOME/DA005-private\captures" `
   --attempts 2 --settle-s 2 --fresh-guest-snapshot `
   --progress-jsonl --execute --operator-confirmed-hostonly
 if ($LASTEXITCODE -ne 0) { throw "STEPWISE_FRESH_GUEST_FAILED" }

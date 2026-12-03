@@ -33,7 +33,7 @@ Việc ghim SHA-256 phải được thực hiện lại độc lập sau MỌI s
 
 Lệnh giống hệt profile v1; không cần tăng quyền:
 
-    py -3.12 scripts/run_vmware_session_profile.py --config-file "E:\DA005_Private\captures\operator-profile-v2.json" --expected-config-sha256 YOUR_INDEPENDENT_SHA256 --jsonl-file "E:\DA005_Private\captures\ucb1-dryrun-001.jsonl"
+    py -3.12 scripts/run_vmware_session_profile.py --config-file "$HOME/DA005-private\captures\operator-profile-v2.json" --expected-config-sha256 YOUR_INDEPENDENT_SHA256 --jsonl-file "$HOME/DA005-private\captures\ucb1-dryrun-001.jsonl"
 
 Mặc định DRY-RUN: không phát gói tin, không SCP, không chạy Blue Team. Chỉ chạy kết nối lành tính trên VM của nhóm sau khi đã kiểm tra mạng vật lý Host-only và có đồng thời --execute --operator-confirmed-hostonly. Chỉ có ba kịch bản đã khóa trong bộ tạo lưu lượng, tối đa bốn lượt thử mỗi phiên.
 

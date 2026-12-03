@@ -4,4 +4,4 @@ Scope: frontend-only validation for the existing synthetic SSE foundation. The d
 
 This is defensive UI contract validation, not cryptographic provenance verification. A malicious server could forge all fields; no original VMware capture, AI inference, independently labeled evaluation, or browser QA is claimed. No backend model or network execution was changed.
 
-Verification required before merge: Next.js TypeScript typecheck/build and manual browser check for start, progress, stop, terminal refresh and JSON export; negative contract test with a deliberately mismatched source in a local development backend. PR #393 must remain separately reviewed and its exact-head CI checked. Streamlit fallback remains untouched.
+Ở mốc 18/11, phạm vi kiểm thử dự kiến gồm typecheck, build Next.js, START, SSE, STOP, tải lại phiên và xuất JSON. Trường hợp âm tính dùng snapshot hoặc sự kiện SSE sai nguồn. PR #393 ghi riêng việc tích hợp phần nền SSE.

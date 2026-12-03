@@ -19,14 +19,14 @@ Keep all five original files in the same private capture directory **outside
 Git**, and independently record their hashes in a lab notebook:
 
 ~~~powershell
-Get-FileHash "C:/DA005-private/capture-001/adjudicated-v2.json" -Algorithm SHA256
+Get-FileHash "$HOME/DA005-private/capture-001/adjudicated-v2.json" -Algorithm SHA256
 
 py -3.12 scripts/verify_zeek_final_labels.py `
-  --log "C:/DA005-private/capture-001/conn.log" `
-  --annotation-a "C:/DA005-private/capture-001/reviewer-a.json" `
-  --annotation-b "C:/DA005-private/capture-001/reviewer-b.json" `
-  --worksheet "C:/DA005-private/capture-001/disagreements.json" `
-  --final-annotation "C:/DA005-private/capture-001/adjudicated-v2.json" `
+  --log "$HOME/DA005-private/capture-001/conn.log" `
+  --annotation-a "$HOME/DA005-private/capture-001/reviewer-a.json" `
+  --annotation-b "$HOME/DA005-private/capture-001/reviewer-b.json" `
+  --worksheet "$HOME/DA005-private/capture-001/disagreements.json" `
+  --final-annotation "$HOME/DA005-private/capture-001/adjudicated-v2.json" `
   --expected-log-sha256 "<pinned lowercase log SHA-256>" `
   --expected-a-sha256 "<pinned lowercase reviewer A SHA-256>" `
   --expected-b-sha256 "<pinned lowercase reviewer B SHA-256>" `

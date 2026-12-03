@@ -52,9 +52,9 @@ not interchangeable with the timestamp when capture processing completed.
 Record the JSON's own SHA-256 independently and run:
 
 ```powershell
-Get-FileHash "C:/DA005-private/session-001/offline-timing.json" -Algorithm SHA256
+Get-FileHash "$HOME/DA005-private/session-001/offline-timing.json" -Algorithm SHA256
 py -3.12 scripts/review_offline_soc_stage_timing.py `
-  --record "C:/DA005-private/session-001/offline-timing.json" `
+  --record "$HOME/DA005-private/session-001/offline-timing.json" `
   --expected-record-sha256 "<REAL_TIMING_RECORD_SHA256>"
 ```
 
@@ -131,11 +131,11 @@ For example, the command form is:
 
 ```powershell
 py -3.12 scripts/capture_offline_blue_cli.py --stage score `
-  --evidence-dir "C:/DA005-private/session-001" --trial-id 001 -- `
+  --evidence-dir "$HOME/DA005-private/session-001" --trial-id 001 -- `
   --model "<PRIVATE_MODEL.json>" --expected-model-sha256 "<REAL_PIN>" `
   --log "<PRIVATE_NEW_CONN.log>" --expected-log-sha256 "<REAL_PIN>" `
   --cidr "<AUTHORIZED_HOSTONLY_CIDR>" `
-  --output "C:/DA005-private/session-001/score-001.json"
+  --output "$HOME/DA005-private/session-001/score-001.json"
 ```
 
 For `--stage queue`, pass the **queue CLI's** complete pinned arguments,
@@ -189,8 +189,8 @@ additional trial. **Do not fabricate or copy synthetic timing output into a
 scientific report.** Compute the SHA-256 of every retained stdout file:
 
 ```powershell
-Get-FileHash "C:/DA005-private/session-001/trial-001-score.txt" -Algorithm SHA256
-Get-FileHash "C:/DA005-private/session-001/trial-001-queue.txt" -Algorithm SHA256
+Get-FileHash "$HOME/DA005-private/session-001/trial-001-score.txt" -Algorithm SHA256
+Get-FileHash "$HOME/DA005-private/session-001/trial-001-queue.txt" -Algorithm SHA256
 ```
 
 Create `runtime-trials.json` in that same private directory. The following
@@ -223,9 +223,9 @@ non-monotonic clock declarations and inconsistent phase totals are refused.
 The manifest itself must be independently SHA-256 pinned:
 
 ```powershell
-Get-FileHash "C:/DA005-private/session-001/runtime-trials.json" -Algorithm SHA256
+Get-FileHash "$HOME/DA005-private/session-001/runtime-trials.json" -Algorithm SHA256
 py -3.12 scripts/summarize_offline_blue_runtime.py `
-  --manifest "C:/DA005-private/session-001/runtime-trials.json" `
+  --manifest "$HOME/DA005-private/session-001/runtime-trials.json" `
   --expected-manifest-sha256 "<REAL_MANIFEST_SHA256>"
 ```
 
@@ -289,7 +289,7 @@ using `Get-FileHash -Algorithm SHA256`. Run on the **same Windows
 checkout** where the recorded CLI script paths and retained output files exist:
 
 ```powershell
-py -3.12 scripts/verify_offline_blue_receipts.py --manifest "E:\PRIVATE\receipt-manifest.json" --expected-manifest-sha256 "<64 lowercase hex characters>"
+py -3.12 scripts/verify_offline_blue_receipts.py --manifest "$HOME/DA005-private\receipt-manifest.json" --expected-manifest-sha256 "<64 lowercase hex characters>"
 py -3.12 -m pytest -q tests/test_offline_blue_receipt_verify.py
 ```
 
@@ -336,7 +336,7 @@ folder described above. Independently compute the receipt-manifest SHA-256,
 then run the existing verifier with an **opt-in** summary flag:
 
 ```powershell
-py -3.12 scripts/verify_offline_blue_receipts.py --manifest "E:\\PRIVATE\\receipt-manifest.json" --expected-manifest-sha256 "<64 lowercase hex characters>" --include-runtime-summary
+py -3.12 scripts/verify_offline_blue_receipts.py --manifest "$HOME/DA005-private/receipt-manifest.json" --expected-manifest-sha256 "<64 lowercase hex characters>" --include-runtime-summary
 ```
 
 This option verifies each pinned receipt's recorded zero exit status, original
@@ -378,7 +378,7 @@ operator permissions or independent provenance of the supplied SHA-256 pin.
 
 ```powershell
 py -3.12 scripts/verify_offline_blue_receipts.py `
-  --manifest "C:/DA005-private/session-001/receipt-manifest.json" `
+  --manifest "$HOME/DA005-private/session-001/receipt-manifest.json" `
   --expected-manifest-sha256 "<REAL_LOWERCASE_SHA256>" `
   --require-paired-inputs --include-runtime-summary
 ```

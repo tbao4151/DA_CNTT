@@ -2,7 +2,7 @@
 
 ## 1. Định hướng Thị giác & Nguyên tắc Thiết kế
 
-Xây dựng **Sentinel Lab** thành một **Security Operations Console** hiện đại, nghiêm túc, giàu mật độ thông tin hữu ích nhưng có trật tự rõ ràng, giữ nền sáng chuẩn mực để đọc dữ liệu bảng biểu và nhật ký dài liên tục (đồng thời giữ vững hợp đồng kiểm thử `#F3F6FB` / `#FFFFFF` / `#14253F` trong `.streamlit/config.toml` và `tests/test_ui_theme.py`), kết hợp với Sidebar xanh navy đậm (`#111C30`) tạo neo thị giác chuyên nghiệp.
+Kế hoạch này áp dụng cho giao diện Streamlit lịch sử. Các bảng flow và nhật ký dùng nền sáng, còn thanh điều hướng dùng màu navy `#111C30`. Bảng màu `#F3F6FB`, `#FFFFFF`, `#14253F` được đối chiếu với `.streamlit/config.toml` và `tests/test_ui_theme.py`.
 
 - **Không dùng emoji làm icon trang trí:** Mọi badge và trạng thái sử dụng tiền tố văn bản kỹ thuật chuẩn (`[CRIT]`, `[HIGH]`, `[MED]`, `[LOW]`, `[EXECUTION OFF]`, `[OFFLINE]`) kết hợp typography và mã màu semantic.
 - **Không sao chép giao diện mẫu sinh viên:** Loại bỏ các khối JSON thô chắn tầm mắt, thay bằng thẻ tóm tắt thông số kỹ thuật monospace, ma trận nhầm lẫn 2x2 chuẩn mực, toolbar lọc đa chiều và bố cục Master-Detail 2 cột.

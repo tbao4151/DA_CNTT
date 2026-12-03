@@ -61,7 +61,7 @@
 
 ## 4. Kết Quả Kiểm Thử & Giới Hạn Kỹ Thuật (Trung Thực)
 
-1. **Biên dịch cú pháp (`compileall`):** `E:\DA_CNTT\.venv\Scripts\python.exe -m compileall -q app.py pages src scripts` → **PASS** (exit code 0).
+1. **Biên dịch cú pháp (`compileall`):** `.\.venv\Scripts\python.exe -m compileall -q app.py pages src scripts` → **PASS** (exit code 0).
 2. **Unit Tests không dùng socket `AppTest` (chạy trong sandbox):**
    `pytest -q tests/test_ui_theme.py tests/test_core.py tests/test_hunting.py tests/test_thresholds.py tests/test_architecture_inventory.py tests/test_sentinel_status_contract.py tests/test_zeek_case_workspace.py`
    - Kết quả: **72 passed, 1 failed** (`tests/test_zeek_case_workspace.py::test_refuse_missing_invalid_and_non_zeek` gặp `OSError: [WinError 1314]` khi gọi `symlink_to` do tài khoản Windows chưa bật Developer Mode — không liên quan UI).
@@ -75,6 +75,6 @@
    - Kết quả: **1,950 passed, 8 skipped**, **4 failed** (tất cả 4 case đều là `OSError: [WinError 1314]` khi gọi `symlink_to` do Windows không bật quyền tạo symlink trong `test_lab_evidence_chain.py`, `test_offline_pcap_verify.py`, `test_paired_network_preflight.py`, `test_zeek_case_workspace.py`), **8 errors** (lỗi setup `ValueError: the environment variable is longer than 32767 characters` trên biến môi trường `PYTEST_CURRENT_TEST` của Windows cho các chuỗi tham số >32 KB trong `test_guest_network_preflight.py`, `test_paired_network_preflight.py`, `test_red_team_audit_verify.py`, `test_zeek_new_log_review.py`). Không có bất kỳ lỗi nào phát sinh từ thay đổi UI/UX.
 6. **Giới hạn kiểm thử trình duyệt trực quan (chưa thực hiện được trọn vẹn):**
    - Subagent `browser` không kết nối được vì Chrome trên máy host chưa bật remote debugging (`DevToolsActivePort` không tồn tại).
-   - `playwright` chưa được cài đặt trong môi trường `E:\DA_CNTT\.venv`, nên `tests/test_browser_soc_e2e.py` tự động skip theo biến `DA005_BROWSER_SOC_E2E=1`.
+   - `playwright` chưa được cài đặt trong môi trường `.\.venv`, nên `tests/test_browser_soc_e2e.py` tự động skip theo biến `DA005_BROWSER_SOC_E2E=1`.
    - Thử nghiệm chụp nhanh bằng `msedge.exe --headless=new --virtual-time-budget=12000` chỉ thu được khung skeleton loading ban đầu của Streamlit (chưa kịp render xong WebSocket), nên đã xóa ảnh skeleton và **không tính là đã kiểm thử trực quan trên trình duyệt ở các viewport 1920/1440/1280/768/390**.
-   - **Khuyến nghị xác nhận thủ công trên máy người dùng:** Mở terminal tại `E:\DA_CNTT\DA_CNTT`, chạy `E:\DA_CNTT\.venv\Scripts\python.exe -m streamlit run app.py`, sau đó kiểm tra trực tiếp 4 trang trên trình duyệt ở kích thước desktop và mobile, hoặc chạy `tests/test_browser_soc_e2e.py` trong GitHub Actions (`official-model-smoke.yml`).
+   - **Khuyến nghị xác nhận thủ công trên máy người dùng:** Mở terminal tại `.`, chạy `.\.venv\Scripts\python.exe -m streamlit run app.py`, sau đó kiểm tra trực tiếp 4 trang trên trình duyệt ở kích thước desktop và mobile, hoặc chạy `tests/test_browser_soc_e2e.py` trong GitHub Actions (`official-model-smoke.yml`).

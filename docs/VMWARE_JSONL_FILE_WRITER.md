@@ -6,8 +6,8 @@ This optional wrapper writes the operator-assisted VMware stage sequence directl
 
 From PowerShell in the repository root:
 
-    New-Item -ItemType Directory -Force 'E:\DA005_Private\captures' | Out-Null
-    py -3.12 scripts/run_vmware_progress_file.py --jsonl-file 'E:\DA005_Private\captures\phase-001.jsonl' --source-ip 192.168.77.1 --target-ip 192.168.77.20 --cidr 192.168.77.0/24 --scenario connection_shift --user YOUR_UBUNTU_USER --known-hosts "$HOME\.ssh\known_hosts" --output-dir 'E:\DA005_Private\captures'
+    New-Item -ItemType Directory -Force "$HOME/DA005-private\captures" | Out-Null
+    py -3.12 scripts/run_vmware_progress_file.py --jsonl-file "$HOME/DA005-private\captures\phase-001.jsonl" --source-ip 192.168.77.1 --target-ip 192.168.77.20 --cidr 192.168.77.0/24 --scenario connection_shift --user YOUR_UBUNTU_USER --known-hosts "$HOME\.ssh\known_hosts" --output-dir "$HOME/DA005-private\captures"
 
 These IPs are historic examples and must be independently checked. Dry-run emits no packets, does not run Zeek SCP, and does not score a model. The saved file can be viewed at http://127.0.0.1:3000/vmware-progress.
 

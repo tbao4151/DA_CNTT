@@ -1,6 +1,6 @@
 # Kịch bản Trình diễn Hội đồng (5–10 phút) — DA005 Sentinel Lab (Next.js + FastAPI)
 
-> **Mục tiêu:** Chứng minh đầy đủ luồng nghiệp vụ từ nạp dữ liệu → phân tích đặc trưng → suy luận AI → điều tra cảnh báo → quản lý hồ sơ SOC (kèm Audit Trail), và phân tách rạch ròi giữa **Dataset Mode**, **Blue Team Offline Zeek**, và **Red Team Scenario Planner (`EXECUTION OFF`)**.
+Kịch bản này thuộc giai đoạn chuyển giao diện sang Next.js. Các bước minh họa Dataset Mode, phân tích Zeek ngoại tuyến và lập kế hoạch ở chế độ `EXECUTION OFF`. Quy trình bảo vệ V12 có thêm replay đa lớp và giám sát trực tiếp trong lab. [Runbook V12](../DA005_DEMO_RUNBOOK.md)
 
 ---
 

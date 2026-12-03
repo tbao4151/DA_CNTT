@@ -12,7 +12,7 @@
 
 ## 0. Mục đích tài liệu
 
-Tài liệu xác lập mục tiêu nghiên cứu, phạm vi, kiến trúc, phương pháp thực nghiệm, kế hoạch triển khai và tiêu chí đánh giá của DA005. Đây là cơ sở thống nhất để theo dõi tiến độ và đánh giá mức độ đáp ứng đề tài. Kết quả thực nghiệm được phân biệt với mục tiêu dự kiến; mọi thay đổi về phạm vi và tiêu chí đánh giá được quản lý theo phiên bản.
+Kế hoạch v1.4 quy định phạm vi nghiên cứu, cách phân hoạch dữ liệu, các phép đo và điều kiện nghiệm thu G0–G7. [Ma trận nghiệm thu](DA005_ACCEPTANCE_MATRIX.md) ghi bằng chứng hiện có và điều kiện còn thiếu ở mỗi cổng.
 
 ## 1. Cơ sở và lý do lựa chọn hướng nghiên cứu
 
@@ -132,7 +132,7 @@ Mục tiêu V11 là đề xuất của nhóm ngày 30/11/2026, chưa có phê du
 
 ### Tích hợp sản phẩm Web và đóng gói bàn giao V12
 
-Ở phiên bản **V12**, quy trình nghiên cứu đánh giá hỗn hợp AI đa lớp (Red Team policy `ucb1`/`random` -> Zeek `conn.log` -> Blue Team `.skops` khóa `V11-7 direct` hoặc `V11-7 two_stage` -> SQLite `Journal` -> SOC triage `Unclassified` -> xuất JSON xác minh SHA-256) được tích hợp trực tiếp vào giao diện web `/automated-lab` qua API `/api/v1/mixed-ai-sessions`, đặt song song cùng chế độ dự phòng `V10 Synthetic Replay` và giữ nguyên trang giám sát VMware live `/vmware-session`. Thiết kế giữ ranh giới fail-closed khi thiếu artifact riêng, tuyệt đối không rò rỉ nhãn Red sang Blue AI, và phân tách rõ chỉ số trên hỗn hợp lưu lượng có provenance với bằng chứng tấn công trực tiếp `G6`. Tất cả tiêu chí nghiệm thu `G0–G7` được giữ nguyên không thay đổi.
+V12 đưa quy trình đánh giá trên dữ liệu phát lại lên `/automated-lab` qua `/api/v1/mixed-ai-sessions`. Chính sách `ucb1` hoặc `random` chọn mẫu. Blue Team nhận bản ghi Zeek, chấm bằng artifact V11-7 đã khóa và ghi kết quả vào SQLite. Người vận hành có thể triage `Unclassified` và xuất báo cáo kèm SHA-256. Khi thiếu artifact riêng, Mixed AI từ chối tạo phiên. Trang này vẫn cung cấp V10 Synthetic Replay. Giám sát Zeek trực tiếp dùng `/vmware-session`. [Kiểm chứng V12](../reports/v12_web_mixed_demo_verification.json)
 
 ## 5. Nguồn nhật ký và chiến lược dataset
 
@@ -353,4 +353,4 @@ Khảo sát tài liệu tiếp theo tập trung vào hệ thống phát hiện x
 
 Mỗi lần đổi phạm vi, câu hỏi nghiên cứu hoặc tiêu chí nghiệm thu, ghi quyết định, lý do, người xác nhận và tác động. Trạng thái triển khai được cập nhật trong hồ sơ tiến độ; mục tiêu nghiên cứu chỉ thay đổi khi có quyết định được ghi nhận.
 
-**Kết luận:** DA005 hướng đến một nguyên mẫu Mini-SIEM có khả năng tự động thu thập nhật ký mạng thực tế, phân tích độc lập bằng AI, phát cảnh báo có chứng cứ và hỗ trợ điều tra. Hiệu quả của hệ thống được đánh giá thông qua dữ liệu chuẩn và thực nghiệm an ninh được cấp phép, với phương pháp và giới hạn được trình bày minh bạch.
+Kết quả ngoại tuyến, replay và lưu lượng lành tính đã quan sát được trình bày theo từng cổng. Việc tính Attack Recall live cần phiên nghiệm thu có kiểm soát, mốc sự kiện độc lập và nhãn do hai người đánh giá. [Trạng thái và chứng cứ](DA005_ACCEPTANCE_MATRIX.md)

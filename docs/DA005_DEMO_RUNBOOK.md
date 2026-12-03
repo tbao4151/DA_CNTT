@@ -1,6 +1,6 @@
 # DA005 · Hướng dẫn Vận hành Demo Hội đồng (One-Click Demo & G6 Runbook)
 
-Tài liệu chuẩn hóa quy trình kiểm tra môi trường, khởi chạy thống nhất, trình diễn 9 bước trực tiếp trên VMware Host-only, dự phòng snapshot/offline minh bạch và quy trình hậu kiểm độc lập G6 cho đề tài **DA005 — SENTINEL LAB**.
+Trên máy sạch, dùng hướng dẫn cài FastAPI và Next.js rồi chạy một vòng Synthetic Replay. Trên laptop có VMware, kiểm tra cảm biến và profile trước khi mở phiên trực tiếp theo mục 1–3. Mục 4 nêu các chứng cứ cần cho G6. [Cài đặt từ Git hoặc ZIP](../readme.txt)
 
 ---
 
@@ -89,7 +89,7 @@ Tài liệu chuẩn hóa quy trình kiểm tra môi trường, khởi chạy th�
 
 ## 3. Kịch bản trình diễn 9 bước trên `/vmware-session`
 
-**Diễn tập trên máy đang mở dịch vụ.** Đọc `/api/v1/health` của FastAPI và mở `/vmware-session` trên frontend. Với phiên V9-3 đã dừng, kiểm tra HEALTHY, ngưỡng 0,40, hai flow và hai ứng viên; tải lại JSON và đối chiếu SHA-256 với `browser_export_sha256` trong [số liệu V9-3](../reports/vmware_v93_verification.json). Có thể minh họa START/STOP từ lịch sử phiên. Để trình bày khi thiếu VM, dùng quy trình một vòng replay trong [readme.txt](../readme.txt), hoặc mở tóm tắt PDF khi máy chưa cài dependency.
+**Diễn tập trên máy đang mở dịch vụ.** Đối chiếu tiến trình, bản build và profile theo mục 2 của [hướng dẫn khởi động](../readme.txt). Đọc `/api/v1/health` của FastAPI và mở `/vmware-session` trên frontend. Với phiên V9-3 đã dừng, kiểm tra HEALTHY, ngưỡng 0,40, hai flow và hai ứng viên; tải lại JSON và đối chiếu SHA-256 với `browser_export_sha256` trong [số liệu V9-3](../reports/vmware_v93_verification.json). Có thể minh họa START/STOP từ lịch sử phiên. Để trình bày khi thiếu VM, dùng quy trình một vòng replay trong [readme.txt](../readme.txt), hoặc mở tóm tắt PDF khi máy chưa cài dependency.
 
 | Bước | Hành động của người trình bày | Quan sát xác minh trên giao diện |
 |---|---|---|
@@ -97,8 +97,8 @@ Tài liệu chuẩn hóa quy trình kiểm tra môi trường, khởi chạy th�
 | 2. Sensor Health Check | Nhấn **Kiểm tra cảm biến** trong khung Giám sát liên tục. | Hiển thị `HEALTHY`, phiên bản `Zeek 8.0.11`, `Reader OK`, `Skew < 2s`, `ignore_checksums T`. |
 | 3. Bắt đầu (START) | Nhấn **Bắt đầu giám sát**. | Trạng thái chuyển `Đang kiểm tra cấu hình` -> `Đang theo dõi conn.log`; bộ đếm bước 1–4 sáng xanh. |
 | 4. Phát lưu lượng thực tế | Mở kết nối SSH/DNS/TCP bình thường hoặc chạy phiên kiểm soát hợp lệ trong lab Host-only (không tự khai thác). | Zeek ghi `conn.log` tự động sau khi kết nối hoàn tất. |
-| 5. Blue AI suy luận | Đợi chu kỳ poll `~1–2 s` mà **không** tải file thủ công. | Hiển thị `Flow đã chấm > 0`, badge mô hình (`v1 Fallback` hoặc `v2 Experimental Causal Window`), điểm xác suất và thời gian suy luận (`< 0,2 ms`). |
-| 6. Kiểm tra tương quan & độ trễ | Chỉ rõ `Trung vị suy luận AI` vs `Cảm biến tới cảnh báo` vs `Zeek/luồng` và `Causal Window v2` state (`Hosts`, `Buffered`). | Minh bạch sự khác biệt giữa tốc độ xử lý phần mềm (~30 ms) và chu kỳ đóng flow của Zeek. |
+| 5. Blue AI suy luận | Đợi chu kỳ poll `~1–2 s` mà **không** tải file thủ công. | Hiển thị `Flow đã chấm > 0`, badge mô hình (`v1 Fallback` hoặc `v2 Experimental Causal Window`), điểm xác suất và thời gian suy luận đo được trong phiên. |
+| 6. Kiểm tra tương quan & độ trễ | Chỉ rõ `Trung vị suy luận AI` vs `Cảm biến tới cảnh báo` vs `Zeek/luồng` và `Causal Window v2` state (`Hosts`, `Buffered`). | Ghi riêng thời gian suy luận, thời gian từ lúc reader nhận log đến lúc phát cảnh báo và thời điểm Zeek ghi flow. |
 | 7. Lọc & SOC Triage | Lọc `Chỉ ứng viên` / tìm theo UID; nếu có ứng viên cần xem xét, nhấn **Ghi triage Unclassified**. | Xác nhận trạng thái chuyển `Đã ghi triage · Unclassified` (hệ thống không tự kết luận Attack thật). |
 | 8. Reload kiểm tra bền vững | Tải lại (F5) trang trình duyệt. | Phiên, số liệu đã chấm, triage và lịch sử bản ghi được khôi phục nguyên vẹn từ SQLite. |
 | 9. Dừng (STOP) & Xuất báo cáo | Nhấn **Dừng giám sát**, chờ `Đã dừng`, nhấn **Tải báo cáo giám sát**. | Tệp JSON chứa đầy đủ danh sách bản ghi đã xác minh SHA-256, sẵn sàng đưa vào hậu kiểm G6. |
@@ -146,10 +146,10 @@ Trong môi trường Python của dự án, chạy `python scripts/prepare_iot23
    Pop-Location
    ```
 
-2. Để chạy bản sạch, tại terminal hiện tại dùng `.\.venv\Scripts\python.exe -m uvicorn api.main:app --app-dir src --host 127.0.0.1 --port 8000`. Mở terminal thứ hai trong `San-pham/frontend` và chạy `npm.cmd run start`. Mở `http://127.0.0.1:3000/automated-lab`, chọn **Synthetic Replay (V10)**, một vòng, rồi **Bắt đầu replay tự động**. Khi phiên hoàn thành, xuất JSON và xem nguồn synthetic cùng số flow mạng thật bằng 0. Nếu catalog Mixed AI báo thiếu artifact thì bản sạch đang hoạt động đúng thiết kế.
+2. Để chạy bản sạch, tại terminal hiện tại dùng `.\.venv\Scripts\python.exe -m uvicorn api.main:app --app-dir src --host 127.0.0.1 --port 8000`. Mở terminal thứ hai trong `San-pham/frontend` và chạy `npm.cmd run start -- --hostname 127.0.0.1 --port 3000`. Mở `http://127.0.0.1:3000/automated-lab`, chọn **Synthetic Replay (V10)**, một vòng, rồi **Bắt đầu replay tự động**. Khi phiên hoàn thành, xuất JSON và xem nguồn synthetic cùng số flow mạng thật bằng 0. Nếu catalog Mixed AI báo thiếu artifact thì bản sạch đang hoạt động đúng thiết kế.
 
 3. Trên laptop lab, dùng môi trường V11 đã ghim theo `requirements-v11-research.txt`. Đặt `$env:DA005_PRIVATE_ROOT = Read-Host 'Thư mục riêng chứa corpus và mô hình'` trong terminal backend. Dùng mục 1 và 2 để tiền kiểm và khởi chạy đúng profile. Truy cập giao diện qua localhost cổng 3000. Với Mixed AI, chọn Direct/UCB1 hoặc Two-Stage/Random, chạy và ghi triage một ứng viên. Tải lại tab, kiểm tra triage, xuất JSON và đối chiếu tổng số dòng, SHA-256 và trường sai lệch batch/online. Với giám sát live, theo mục 3, chỉ START sau HEALTHY, dùng kiểm tra sensor lành tính, STOP rồi xuất báo cáo.
 
 4. Khi cổng bận, xác định dịch vụ hiện hữu trước khi chạy thêm. Nếu hash sai hoặc sensor chưa HEALTHY, lưu thông báo và chuyển sang V10. Nếu backend Mixed khởi động lại, phiên replay trong bộ nhớ có thể hết hạn. Xuất JSON trước khi tắt backend. Quy trình nghiệm thu G6 cần hai người đánh giá độc lập và hồ sơ riêng. [Phiếu vận hành G6](DA005_G6_OPERATOR_WORKSHEET.md)
 
-Giải nén, kiểm SHA-256 rồi chạy hai terminal theo `readme.txt`. Đối với Mixed AI, đặt `DA005_PRIVATE_ROOT` trên backend tới kho đã duyệt. Khi thiếu artifact, dùng V10 Synthetic Replay trong cùng trang. Đối với G6, dành hai phiên nghiệm thu riêng cho đối chứng và hoạt động an ninh do người được phép kiểm soát. [Chỉ dẫn bàn giao](DA005_FINAL_SUBMISSION.md)
+G6 cần hai phiên nghiệm thu riêng cho đối chứng và hoạt động an ninh do người được phép kiểm soát. [Chỉ dẫn bàn giao](DA005_FINAL_SUBMISSION.md)

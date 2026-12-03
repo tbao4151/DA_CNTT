@@ -8,14 +8,14 @@ It never runs a network probe or changes an adapter, firewall or route.
 ## On the student's Windows 10/11 laptop
 
 Create a private folder **outside** the repository, e.g.
-`C:/DA005-private/capture-001/host-preflight/`. Do not use a shared/public
+`$HOME/DA005-private/capture-001/host-preflight/`. Do not use a shared/public
 folder. Run PowerShell from the repository root:
 
 ```powershell
-New-Item -ItemType Directory -Force "C:/DA005-private/capture-001/host-preflight"
+New-Item -ItemType Directory -Force "$HOME/DA005-private/capture-001/host-preflight"
 py -3.12 --version
 py -3.12 scripts/record_windows_host_network.py `
-  --output-dir "C:/DA005-private/capture-001/host-preflight" `
+  --output-dir "$HOME/DA005-private/capture-001/host-preflight" `
   --confirm-private-evidence
 ```
 
@@ -64,9 +64,9 @@ This pin is not a signature and cannot authenticate the operator, but it
 prevents a later modified report from being silently accepted.
 
 ```powershell
-Get-FileHash "C:/DA005-private/capture-001/host-preflight/host-network-preflight.json" -Algorithm SHA256
+Get-FileHash "$HOME/DA005-private/capture-001/host-preflight/host-network-preflight.json" -Algorithm SHA256
 py -3.12 scripts/verify_windows_host_network.py `
-  --report "C:/DA005-private/capture-001/host-preflight/host-network-preflight.json" `
+  --report "$HOME/DA005-private/capture-001/host-preflight/host-network-preflight.json" `
   --expected-report-sha256 "<SHA256_FROM_PRIOR_PRIVATE_NOTEBOOK>"
 ```
 

@@ -13,7 +13,7 @@ py -3.12 -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements-app.txt
 ~~~
 
-Nếu đã clone vào `E:\DA_CNTT`, **không clone lại**. Mở CMD, chạy `cd /d E:\DA_CNTT` rồi các lệnh từ `py -3.12 -m venv .venv` trở đi. Kiểm tra thay đổi chưa commit trước khi chạy `git pull --ff-only`; **không ghi đè mã hoặc dữ liệu local**.
+Với checkout hiện có, mở CMD tại gốc repository rồi chạy các lệnh từ `py -3.12 -m venv .venv` trở đi. Kiểm tra thay đổi chưa commit trước khi chạy `git pull --ff-only`; **không ghi đè mã hoặc dữ liệu local**.
 
 Nếu `py -3.12 -m venv .venv` báo *No suitable Python runtime found*, máy chưa có Python 3.12 mà Python Launcher tìm được: kiểm tra `py -0p`, cài/khắc phục Python trước, **đừng chạy pip trong `.venv` khi bước tạo venv thất bại**.
 

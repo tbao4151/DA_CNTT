@@ -22,16 +22,16 @@ From the repository root, on Windows Python 3.12.9:
 
 ```powershell
 py -3.12 scripts/verify_red_blue_offline_handoff.py `
-  --audit "C:/DA005-private/red-team-audit.json" `
+  --audit "$HOME/DA005-private/red-team-audit.json" `
   --expected-audit-sha256 "<AUDIT_SHA256>" `
-  --offline-import-report "C:/DA005-private/session/zeek/offline_import_report.json" `
+  --offline-import-report "$HOME/DA005-private/session/zeek/offline_import_report.json" `
   --expected-offline-import-report-sha256 "<IMPORT_REPORT_SHA256>" `
-  --pcap "C:/DA005-private/session/original.pcap" `
-  --log "C:/DA005-private/session/zeek/conn.log" `
+  --pcap "$HOME/DA005-private/session/original.pcap" `
+  --log "$HOME/DA005-private/session/zeek/conn.log" `
   --expected-log-sha256 "<ZEEK_LOG_SHA256>" `
-  --model "C:/DA005-private/models/zeek-research-model.json" `
+  --model "$HOME/DA005-private/models/zeek-research-model.json" `
   --expected-model-sha256 "<MODEL_SHA256>" `
-  --blue-report "C:/DA005-private/session/zeek/new-predictions.json" `
+  --blue-report "$HOME/DA005-private/session/zeek/new-predictions.json" `
   --expected-blue-report-sha256 "<BLUE_REPORT_SHA256>" `
   --cidr "<APPROVED_HOST_ONLY_CIDR>" `
   --confirm-authorized --confirm-offline-only --confirm-fixture-reviewed

@@ -1,12 +1,12 @@
 # DA005 — Gửi yêu cầu STOP từ giao diện VMware localhost
 
-Giao diện /vmware-progress có thể gửi yêu cầu dừng hợp tác cho CLI operator-assisted **chỉ khi** PR #411 được tích hợp. Đây KHÔNG phải một nút kill-switch tức thời và KHÔNG chạy Red Team/Blue Team, SSH, mô hình AI hay bất kỳ API network nào.
+Trên `/vmware-progress`, trình duyệt ghi marker `DA005_STOP.flag` vào thư mục phiên sau khi người vận hành xác nhận. CLI kiểm tra marker giữa các thao tác. Yêu cầu STOP có thể còn chờ khi một thao tác đang chạy. [Mã xử lý marker](../frontend/src/app/vmware-progress/page.tsx)
 
 ## Luồng sử dụng trong Chrome/Edge localhost
 
 1. Trên Windows, mở phiên VMware stepwise bằng scripts/run_vmware_progress_file.py, có bổ sung tùy chọn --stop-file với đường dẫn cố định trong chính thư mục bằng chứng. Ví dụ:
    
-       --stop-file 'E:\DA005_Private\captures\DA005_STOP.flag'
+       --stop-file "$HOME/DA005-private\captures\DA005_STOP.flag"
 
 2. Mở http://127.0.0.1:3000/vmware-progress trên Chrome hoặc Edge. Chọn Theo dõi tệp đang ghi và chọn đúng tệp JSONL mà CLI đang xuất.
 3. Khi muốn dừng, nhấn Yêu cầu STOP qua tệp. Trình duyệt sẽ yêu cầu quyền ghi vào THƯ MỤC chứa tệp JSONL vừa chọn. Phải chọn đúng thư mục; hệ thống dùng File System Access API để so sánh file handle, không dựa riêng vào tên.
@@ -15,7 +15,7 @@ Giao diện /vmware-progress có thể gửi yêu cầu dừng hợp tác cho CL
 
 Nếu trình duyệt không hỗ trợ quyền ghi thư mục, tạo marker thủ công bằng PowerShell:
 
-    New-Item -ItemType File -Path 'E:\DA005_Private\captures\DA005_STOP.flag' -Force
+    New-Item -ItemType File -Path "$HOME/DA005-private\captures\DA005_STOP.flag" -Force
 
 Nếu marker đã tồn tại, không ghi đè. Giữ và kiểm toán bằng chứng phiên trước khi xóa marker cho một lần chạy mới. Việc hủy thao tác chọn thư mục không tạo marker. Trang sẽ không ghi tệp nếu chưa có một phiên được theo dõi hoặc phiên đã có terminal.
 

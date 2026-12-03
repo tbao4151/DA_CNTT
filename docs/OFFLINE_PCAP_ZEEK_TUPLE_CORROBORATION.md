@@ -39,9 +39,9 @@ Use the real path and digest values, not the example placeholders:
 
 ```powershell
 py -3.12 scripts/verify_pcap_zeek_tuple.py `
-  --pcap "C:/DA005-private/capture/capture.pcap" `
+  --pcap "$HOME/DA005-private/capture/capture.pcap" `
   --expected-pcap-sha256 "<INDEPENDENT_LOWERCASE_PCAP_SHA256>" `
-  --log "C:/DA005-private/capture/conn.log" `
+  --log "$HOME/DA005-private/capture/conn.log" `
   --expected-log-sha256 "<INDEPENDENT_LOWERCASE_ZEEK_SHA256>"
 ```
 

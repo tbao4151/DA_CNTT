@@ -10,8 +10,8 @@ The CLI --progress-jsonl option belongs to PR #405 and must be integrated first.
 
 Example DRY-RUN from the project root (IP addresses below are historic examples; first check actual adapter and guest addresses):
 
-    New-Item -ItemType Directory -Force E:\DA005_Private\captures | Out-Null
-    py -3.12 -u scripts/run_vmware_stepwise.py --source-ip 192.168.77.1 --target-ip 192.168.77.20 --cidr 192.168.77.0/24 --scenario connection_shift --user YOUR_UBUNTU_USER --known-hosts "$HOME\.ssh\known_hosts" --output-dir 'E:\DA005_Private\captures' --progress-jsonl | Tee-Object -FilePath 'E:\DA005_Private\captures\vmware-stage-progress.jsonl' -Encoding utf8
+    New-Item -ItemType Directory -Force $HOME/DA005-private\captures | Out-Null
+    py -3.12 -u scripts/run_vmware_stepwise.py --source-ip 192.168.77.1 --target-ip 192.168.77.20 --cidr 192.168.77.0/24 --scenario connection_shift --user YOUR_UBUNTU_USER --known-hosts "$HOME\.ssh\known_hosts" --output-dir "$HOME/DA005-private\captures" --progress-jsonl | Tee-Object -FilePath "$HOME/DA005-private\captures\vmware-stage-progress.jsonl" -Encoding utf8
 
 Dry-run sends NO packets and performs NO SSH. It should only show preflight/dry_run followed by a dry_run terminal status.
 

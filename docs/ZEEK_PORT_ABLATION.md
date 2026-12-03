@@ -31,7 +31,7 @@ Choose the split and variants before viewing TEST. Record the original
 manifest hash independently (for example, in a separate lab notebook):
 
 ```powershell
-$manifest = "C:/DA005-private/zeek-experiment/manifest.json"
+$manifest = "$HOME/DA005-private/zeek-experiment/manifest.json"
 $pin = (Get-FileHash -Algorithm SHA256 $manifest).Hash.ToLowerInvariant()
 $pin
 ```
@@ -40,7 +40,7 @@ Preflight first:
 
 ```powershell
 py -3.12 scripts/evaluate_zeek_lab.py `
-  --manifest "C:/DA005-private/zeek-experiment/manifest.json" `
+  --manifest "$HOME/DA005-private/zeek-experiment/manifest.json" `
   --expected-manifest-sha256 "<INDEPENDENT_MANIFEST_SHA256>" `
   --cidr "<ACTUAL_HOST_ONLY_CIDR>" `
   --strict-input-gates `
@@ -52,11 +52,11 @@ settings, writing a NEW private file alongside the manifest:
 
 ```powershell
 py -3.12 scripts/evaluate_zeek_lab.py `
-  --manifest "C:/DA005-private/zeek-experiment/manifest.json" `
+  --manifest "$HOME/DA005-private/zeek-experiment/manifest.json" `
   --expected-manifest-sha256 "<INDEPENDENT_MANIFEST_SHA256>" `
   --cidr "<ACTUAL_HOST_ONLY_CIDR>" `
   --strict-input-gates `
-  --port-ablation-output "C:/DA005-private/zeek-experiment/port-ablation.json"
+  --port-ablation-output "$HOME/DA005-private/zeek-experiment/port-ablation.json"
 ```
 
 The command refuses missing manifest pin, strict gates or CIDR, refuses an

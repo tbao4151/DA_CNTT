@@ -8,20 +8,20 @@
 2. Zeek đã tạo `conn.log` ASCII tại `/opt/zeek/logs/current/conn.log` hoặc `/usr/local/zeek/logs/current/conn.log` và tài khoản Ubuntu có quyền đọc.
 3. Windows có `ssh`, `scp`, Python 3.12.9, thông tin `known_hosts` đối chiếu fingerprint trên **console của Ubuntu** (không lấy thẳng từ lần kết nối chưa xác minh) và SSH key không cần nhập mật khẩu.
 4. Có mô hình **Zeek v1 research JSON của chính nhóm** nằm ngoài Git, SHA-256 đã ghi độc lập; không dùng `unsw_binary_rf.joblib` thay thế. Nếu chưa có model/manifest, chỉ kiểm thử lấy log bằng `scripts/fetch_zeek_hostonly.py` trước.
-5. Có thư mục riêng bên ngoài repository, ví dụ `E:\DA005_Private\captures`; không commit log và model.
+5. Có thư mục riêng bên ngoài repository, ví dụ `$HOME/DA005-private\captures`; không commit log và model.
 
 ## Cách chạy khi có private model đã được kiểm chứng
 
 Chạy PowerShell từ thư mục gốc repository đã checkout đúng nhánh:
 
 ```powershell
-py -3.12 scripts/run_vmware_zeek_research.py --host 192.168.77.20 --cidr 192.168.77.0/24 --user YOUR_UBUNTU_USER --known-hosts "$HOME\.ssh\known_hosts" --output-dir "E:\DA005_Private\captures" --model "E:\DA005_Private\models\zeek_research.json" --expected-model-sha256 YOUR_INDEPENDENT_SHA256
+py -3.12 scripts/run_vmware_zeek_research.py --host 192.168.77.20 --cidr 192.168.77.0/24 --user YOUR_UBUNTU_USER --known-hosts "$HOME\.ssh\known_hosts" --output-dir "$HOME/DA005-private\captures" --model "$HOME/DA005-private\models\zeek_research.json" --expected-model-sha256 YOUR_INDEPENDENT_SHA256
 ```
 
 Nếu có manifest phân vùng TRAIN/VALIDATION/TEST đã ghi hash độc lập, thêm:
 
 ```powershell
---manifest "E:\DA005_Private\experiment_manifest.json" --expected-manifest-sha256 YOUR_INDEPENDENT_MANIFEST_SHA256
+--manifest "$HOME/DA005-private\experiment_manifest.json" --expected-manifest-sha256 YOUR_INDEPENDENT_MANIFEST_SHA256
 ```
 
 **Không tự thêm các cờ này nếu chưa có model/manifest thật.** Không tự sinh hoặc điền đại SHA-256; một model chưa được huấn luyện bằng dữ liệu phù hợp không tạo ra kết quả khoa học có giá trị.
