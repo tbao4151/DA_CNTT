@@ -35,5 +35,7 @@ jobs:
         run: pip install -r requirements-app.txt
       - name: Syntax check
         run: python -m compileall -q app.py src scripts
+      - name: Prepare the checksum-verified dataset for the dashboard smoke test
+        run: python scripts/download_unsw_nb15.py
       - name: Unit tests
         run: pytest -q tests/

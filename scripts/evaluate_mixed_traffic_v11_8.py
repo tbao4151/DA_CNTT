@@ -5,6 +5,7 @@ from collections import Counter
 import csv
 import hashlib
 import json
+import os
 from pathlib import Path
 import sys
 from tempfile import TemporaryDirectory
@@ -152,7 +153,7 @@ def _replay_journal_and_parity(
 
 
 def run_all() -> tuple[dict, dict]:
-    priv = Path("E:/DA005_Private")
+    priv = Path(os.environ.get("DA005_PRIVATE_ROOT") or ROOT.parent / "DA005_Private")
     man_dir = priv / "v11-6-iot23" / PUBLIC_MANIFEST_SHA
     manifest_path = man_dir / "manifest.json"
     manifest = json.loads(manifest_path.read_text(encoding="utf-8"))

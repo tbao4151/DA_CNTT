@@ -1,6 +1,6 @@
 # DA005 — Sentinel Lab V12, hồ sơ cuối kỳ
 
-Hồ sơ công khai hiện hành nằm trong thư mục `BAO_CAO` trên nhánh phát hành. Trong mỗi ZIP, trường `Source commit` ở `VERSION.txt` xác định checkout đã cung cấp mã nguồn. Trường `Dossier version` định danh lần biên tập tài liệu. ZIP RC trước lần biên tập H1 dùng source `85ae897df128464a9a39a5588051c804f10b4100`. [Hồ sơ trên main](https://github.com/tbao4151/DA_CNTT/tree/main/BAO_CAO) · [Mốc phần mềm RC](https://github.com/tbao4151/DA_CNTT/commit/85ae897df128464a9a39a5588051c804f10b4100)
+Hồ sơ V12-RC-H4 ngày 04/12/2026 gồm báo cáo, slide, poster, checklist và biên bản kiểm chứng. Hai tài liệu trong thư mục Ho-so đi kèm bên ngoài ZIP. Trong mỗi ZIP, trường `Source commit` ở `VERSION.txt` xác định checkout đã cung cấp mã nguồn. Trường `Dossier version` định danh lần biên tập tài liệu. Trường `Documentation commit` xác định phiên bản của năm hướng dẫn Markdown đã hiệu chỉnh cho gói nộp. Bộ H4 dùng source `84a25182b6fc54fa060545433418cfbf0dc6c8f3`. [Hồ sơ trên main](https://github.com/tbao4151/DA_CNTT/tree/main/BAO_CAO) · [Mốc phần mềm RC](https://github.com/tbao4151/DA_CNTT/commit/85ae897df128464a9a39a5588051c804f10b4100)
 
 ## Mở hồ sơ và chạy demo
 
@@ -32,8 +32,9 @@ Khi có bản scan, chạy từ bản checkout Git trên Windows/NTFS. Điền c
 $materials = Read-Host 'Thư mục hồ sơ đã giải nén, chứa Bao-cao và Bao-ve'
 $scan = Read-Host 'Tệp PDF kế hoạch có chữ ký của GVHD'
 $sha = Read-Host 'Source commit trong VERSION.txt'
+$docSha = Read-Host 'Documentation commit trong VERSION.txt'
 $outputDir = Read-Host 'Thư mục mới lưu ZIP để nộp'
-py -3.12 scripts/package_final_submission.py --materials $materials --revision $sha --dossier-version V12-RC-H1 --signed-plan $scan --output (Join-Path $outputDir '52300179_52300274.zip')
+py -3.12 scripts/package_final_submission.py --materials $materials --revision $sha --documentation-revision $docSha --dossier-version V12-RC-H4 --signed-plan $scan --output (Join-Path $outputDir '52300179_52300274.zip')
 ```
 
 Sau khi giải nén gói mới, so khớp `Hanh-chinh/Ke_hoach_co_chu_ky_GVHD.pdf` với bản scan gốc và kiểm từng tệp theo `SHA256SUMS.txt`. Hướng dẫn theo hệ thống nằm trong `Hanh-chinh/HUONG_DAN_NOP.txt`.

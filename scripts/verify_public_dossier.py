@@ -34,6 +34,9 @@ def check_manifest(data: bytes, files: dict[str, bytes]) -> None:
 
 def verify(root: Path) -> None:
     expected = {*OFFICE, ARCHIVE, ARCHIVE + ".sha256", "README.md", "VERSION.txt", SUMS}
+    version = (root / "VERSION.txt").read_text(encoding="utf-8")
+    if "Dossier version: V12-RC-H4" in version.splitlines():
+        expected.update({"Ho-so/DA005_KIEM_CHUNG.pdf", "Ho-so/DA005_CHECKLIST_NOP.pdf"})
     paths = {p.relative_to(root).as_posix(): p for p in root.rglob("*") if p.is_file()}
     if paths.keys() != expected or any(p.is_symlink() for p in paths.values()):
         raise ValueError("Unexpected public handover inventory")
@@ -41,11 +44,14 @@ def verify(root: Path) -> None:
     check_manifest(paths[SUMS].read_bytes(), public)
     check_manifest(public[ARCHIVE + ".sha256"], {Path(ARCHIVE).name: public[ARCHIVE]})
 
-    version = public["VERSION.txt"].decode("utf-8")
     revision = re.search(r"^Source commit: ([0-9a-f]{40})$", version, re.MULTILINE)
     if not revision or "Signed plan PDF included: no" not in version.splitlines():
         raise ValueError("Public ZIP requires pinned source and unsigned materials")
-    source = dict(source_files(revision[1]))
+    doc_pins = [line.removeprefix("Documentation commit: ") for line in version.splitlines()
+                if line.startswith("Documentation commit:")]
+    if len(doc_pins) > 1 or any(not re.fullmatch(r"[0-9a-f]{40}", pin) for pin in doc_pins):
+        raise ValueError("Invalid documentation commit")
+    source = dict(source_files(revision[1], doc_pins[0] if doc_pins else None))
     source["San-pham/README.md"] = source["San-pham/docs/DA005_FINAL_SUBMISSION.md"]
     source["readme.txt"] = source["San-pham/readme.txt"]
     with ZipFile(paths[ARCHIVE]) as archive:

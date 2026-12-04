@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
   download:
@@ -20,12 +20,3 @@ jobs:
         run: python -c "import sys; print(sys.version); assert sys.version_info[:3] == (3, 12, 9)"
       - name: Download and validate UNSW-NB15
         run: python scripts/download_unsw_nb15.py
-      - name: Commit validated data
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/raw/unsw_nb15/
-          if ! git diff --cached --quiet; then
-            git commit -m "data: add verified UNSW-NB15 train and test sets"
-            git push origin HEAD:main
-          fi

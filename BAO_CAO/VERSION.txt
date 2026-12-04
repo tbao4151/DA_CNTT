@@ -3,4 +3,5 @@ Source commit: 84a25182b6fc54fa060545433418cfbf0dc6c8f3
 Previous release checkpoint: deefe0ebf7f4da99c422c549df814c68f6a5da54
 Signed plan PDF included: no
 G6: PENDING_STUDENT_EVIDENCE
-Dossier version: V12-RC-H1
+Dossier version: V12-RC-H4
+Documentation commit: 457730383052685cc03195b4469cc41fa02faabf

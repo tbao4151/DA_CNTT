@@ -1,12 +1,12 @@
 # Cyber Lab Mode — telemetry boundary (offline-first)
 
-> **Current-state source of truth:** [Sentinel Lab implementation status](SENTINEL_LAB_IMPLEMENTATION_STATUS.md), checked against `main` at `e31b99b1ad8632230b902f6bb7aec31f8f4f7f4a` (31/10/2026). This document also preserves chronological design notes from earlier PRs. Statements below such as "not yet a classifier" or "PR pending" describe the **dated increment in which they were written**, not necessarily the current repository. In particular, the current repo has a separate offline Zeek research baseline, NEW-log score/review and manual Unclassified SOC case, plus a non-executing Red Team UI. It does **not** have operational live detection, verified real VMware experiments or active Red Team execution.
+> **Historical design record · October 2026.** The stages below describe the original Streamlit telemetry preview and offline evaluation. For the current FastAPI and Next.js product, see the [V12 architecture](DA005_SYSTEM_ARCHITECTURE.md) and [acceptance evidence](DA005_ACCEPTANCE_MATRIX.md).
 
 ## Historical initial telemetry increment (28/10/2026; superseded by current-state inventory)
 
 Dataset Mode is the existing `app.py` + `src/siem_ai/` UNSW-NB15 prototype. It has an offline trained Random Forest, held-out benchmark reports, alert views and SQLite SOC cases. The official UNSW train/test CSVs do not contain original IPs or event timestamps.
 
-Cyber Lab Mode is **not yet a working end-to-end application**. This increment has an **offline** Zeek reader (`src/blue_team_ai/zeek.py`) and a separate Streamlit Blue Team preview (`pages/1_Cyber_Lab.py` with `src/blue_team_ai/preview.py`). The preview accepts a user-selected `conn.log` and displays validated telemetry summaries and provenance. It does not capture packets, replay traffic, execute Red Team scenarios, classify Zeek flows, create alerts or cases. The existing Dataset Mode entry point and model are unchanged. Preview PR CI is tracked separately in `PROGRESS.md`.
+Cyber Lab Mode is **not yet a working end-to-end application**. This increment has an **offline** Zeek reader (`src/blue_team_ai/zeek.py`) and a separate Streamlit Blue Team preview (`pages/1_Cyber_Lab.py` with `src/blue_team_ai/preview.py`). The preview accepts a user-selected `conn.log` and displays validated telemetry summaries and provenance. It does not capture packets, replay traffic, execute Red Team scenarios, classify Zeek flows, create alerts or cases. The existing Dataset Mode entry point and model are unchanged.
 
 Planned boundary: `Host-only VMware lab (student-owned, isolated) -> Zeek conn.log / offline PCAP -> validated telemetry -> separately trained lab-compatible AI -> alert -> SOC evidence/case -> Blue Team UI`. A separate Red Team UI may later select only pre-approved, non-destructive offline replays under explicit operator control, with an allowlist, rate limits and kill switch. None of those active controls is implemented in this increment; lab operation must remain off.
 
@@ -140,8 +140,7 @@ generalization or calibration. There is no interactive labeling UI, no saved tru
 requires a pre-registered holdout plan, sufficient independent host/scenario
 diversity and student-operated Windows/VMware capture evidence. The baseline
 selects a validation threshold but **does not calibrate probabilities**.
-Do not repeatedly inspect test results and retune. CI and merge evidence are
-tracked in PROGRESS.md.
+Do not repeatedly inspect test results and retune. See the [release acceptance matrix](DA005_ACCEPTANCE_MATRIX.md) for subsequent validation.
 
 ## Offline experiment CLI verified (#53, 28/10/2026)
 
@@ -153,5 +152,4 @@ and path escapes, runs the existing Zeek-only baseline and writes a new private
 JSON report without overwriting previous evidence. It does not persist a model,
 produce an alert or authenticate ground truth. See
 [docs/ZEEK_OFFLINE_EXPERIMENT.md](ZEEK_OFFLINE_EXPERIMENT.md) for Windows setup,
-manifest schema and evidence protocol. PR and post-merge CI are recorded in
-PROGRESS.md; only synthetic fixtures have been exercised in CI.
+manifest schema and evidence protocol. The CI checks at this stage exercised synthetic fixtures.
