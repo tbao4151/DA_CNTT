@@ -3,9 +3,10 @@
 import csv
 import hashlib
 import json
+import os
 from collections import Counter
-from datetime import datetime, timezone
 from pathlib import Path
+from tempfile import NamedTemporaryFile
 from urllib.request import Request, urlopen
 
 SOURCE = (
@@ -48,44 +49,39 @@ def validate(path: Path):
         raise ValueError(f"Unexpectedly few records ({rows}); download may be incomplete")
     return rows, counts
 
+def verify(path: Path, manifest: dict):
+    with path.open("rb") as source:
+        if hashlib.file_digest(source, "sha256").hexdigest() != manifest["sha256"]:
+            raise ValueError("CTU-13 SHA-256 differs from the published manifest")
+    rows, labels = validate(path)
+    if rows != manifest["record_count"] or labels != manifest["coarse_label_counts"]:
+        raise ValueError("CTU-13 row or label counts differ from the published manifest")
+
+
 def main():
     TARGET_DIR.mkdir(parents=True, exist_ok=True)
-    temp = TARGET.with_suffix(".binetflow.part")
+    manifest = json.loads(METADATA.read_text(encoding="utf-8"))
     if not TARGET.is_file():
         print(f"Downloading from official CTU source: {SOURCE}", flush=True)
         request = Request(SOURCE, headers={"User-Agent": "DA005-TDTU-academic-project/1.0"})
+        with NamedTemporaryFile(dir=TARGET_DIR, suffix=".part", delete=False) as staging:
+            temp = Path(staging.name)
         try:
             with urlopen(request, timeout=120) as response, temp.open("wb") as out:
                 if response.status != 200:
                     raise RuntimeError(f"Unexpected HTTP status: {response.status}")
                 while chunk := response.read(1024 * 1024):
                     out.write(chunk)
-            if temp.stat().st_size < 1_000_000:
-                raise ValueError("File is unexpectedly small")
-            temp.replace(TARGET)
+            verify(temp, manifest)
+            try:
+                os.link(temp, TARGET)
+            except FileExistsError:
+                verify(TARGET, manifest)
         finally:
             temp.unlink(missing_ok=True)
     else:
         print(f"Using existing file: {TARGET}", flush=True)
-
-    rows, labels = validate(TARGET)
-    sha256 = hashlib.file_digest(TARGET.open("rb"), "sha256").hexdigest()
-    manifest = {
-        "dataset": "CTU-13",
-        "scenario": 7,
-        "malware": "Sogou",
-        "filename": TARGET.name,
-        "source_url": SOURCE,
-        "download_verified_utc": datetime.now(timezone.utc).isoformat(),
-        "size_bytes": TARGET.stat().st_size,
-        "sha256": sha256,
-        "column_count": 15,
-        "record_count": rows,
-        "coarse_label_counts": dict(sorted(labels.items())),
-        "license": "CC BY (see source website)",
-        "citation_doi": "10.1016/j.cose.2014.05.011",
-    }
-    METADATA.write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        verify(TARGET, manifest)
     print(json.dumps(manifest, ensure_ascii=False, indent=2), flush=True)
 
 if __name__ == "__main__":

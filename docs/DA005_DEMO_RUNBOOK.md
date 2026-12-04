@@ -77,7 +77,7 @@ Trên máy sạch, dùng hướng dẫn cài FastAPI và Next.js rồi chạy m�
 ## 2B. Trình diễn Đánh giá Hỗn hợp AI Đa lớp V12 trên `/automated-lab`
 
 1. Mở `http://127.0.0.1:3000/automated-lab`.
-2. **Khi máy lab có sẵn artifact khóa `V11-7` (chế độ mặc định trên laptop demo)**:
+2. **Khi máy lab có sẵn artifact khóa `V11-7` và người vận hành chọn chế độ thử nghiệm**:
    - Chọn mô hình AI (`v11_7_direct` 9 đặc trưng hoặc `v11_7_two_stage` 15 đặc trưng), chiến lược Red Team (`ucb1` hoặc `random`), nguồn dữ liệu có provenance (`VMware Benign + Public Attack`, `Public IoT-23 Mixed`, hoặc `VMware Benign Only`) và số vòng (`1–12`).
    - Nhấn **Bắt đầu đánh giá hỗn hợp AI**, theo dõi bảng kết quả SSE theo thời gian thực (`Normal` / `C&C` / `Port Scan` / `Unknown/Unclassified`), thực hiện triage thủ công (`Ghi triage Unclassified`) và **Xuất báo cáo JSON** (xác minh `journal_integrity = PASS` và `max_batch_online_difference = 0,0`).
    - Kết quả đối chứng Chrome E2E lưu tại [v12_web_mixed_demo_verification.json](../reports/v12_web_mixed_demo_verification.json).

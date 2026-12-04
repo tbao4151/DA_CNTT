@@ -15,3 +15,15 @@ frontend/.next/
 frontend/out/
 frontend/.playwright-artifacts/
 *.tsbuildinfo
+
+# Local research material and development notes
+/AGENTS.md
+/GEMINI.md
+/PROGRESS.md
+/ROADMAP.md
+/docs/CODEX_HANDOFF.md
+/docs/ui-audit/UI_REDESIGN_PLAN.md
+/scripts/build_v12_delivery.py
+/data/raw/**/*.csv
+/data/raw/**/*.binetflow
+/data/raw/**/*.part

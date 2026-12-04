@@ -291,7 +291,7 @@ Mỗi tiêu chí nghiệm thu cần có minh chứng truy xuất được: phiê
 
 **Nhánh tích hợp:** `codex/da005-integrated-20261129`  
 **SHA được kiểm tra:** `caf1e41b2e2f7149836e9d38e1243610c322f66f`  
-**Nguồn:** GitHub `docs/CODEX_HANDOFF.md` và hai báo cáo trong `reports/` tại nhánh trên. Các kết quả dưới đây được tổng hợp từ hồ sơ kiểm thử và báo cáo tại phiên bản mã nguồn nêu trên; chưa phải kết quả tái kiểm chứng độc lập.
+**Nguồn:** Hồ sơ kiểm thử tại commit trên và hai báo cáo trong `reports/` được dẫn ở mục 13. Các kết quả dưới đây được tổng hợp từ hồ sơ kiểm thử và báo cáo tại phiên bản mã nguồn nêu trên; chưa phải kết quả tái kiểm chứng độc lập.
 
 - Giai đoạn tích hợp ban đầu: 2.259 Python test passed, 16 skipped; Next.js typecheck/lint/build pass; Chrome E2E START/STOP/reload/report với lưu lượng lành tính được ghi nhận. Đây là kết quả trước V3, không áp dụng mặc nhiên cho code mới.
 - Giai đoạn huấn luyện và tích hợp mô hình: đã chuẩn bị IoT-23, export Logistic Regression JSON-only và tích hợp model nghiên cứu vào đường VMware; test nhóm 92 passed và 47 passed; frontend build được ghi nhận pass. Kiểm thử hồi quy toàn bộ sau tích hợp, CI và kiểm thử end-to-end trên VMware với mô hình mới chưa được xác nhận.
@@ -319,7 +319,7 @@ Mã nguồn, tài liệu và báo cáo tổng hợp được quản lý phiên b
 
 Các bản tích hợp cần được rà soát trước khi hợp nhất. Hồ sơ tiến độ duy trì liên kết giữa phiên bản mã nguồn, hạng mục nghiên cứu, kết quả kiểm thử, giới hạn và công việc tiếp theo. Trạng thái nghiệm thu được xác định trên cơ sở minh chứng thay vì số lượng tính năng hoặc thay đổi mã nguồn.
 
-Nhánh tích hợp trên GitHub là nguồn checkpoint chính thức của nhóm. Mỗi milestone đã kiểm chứng được ghi trong handoff, rà soát diff và dữ liệu được phép công bố, rồi commit và push đúng nhánh tích hợp trong phạm vi đã được giao. Đối chiếu SHA local/remote và trạng thái CI giúp truy xuất phiên bản dùng để viết báo cáo.
+Các bản phát hành chính thức nằm trên nhánh `main` sau khi chủ repository duyệt. Mỗi gói ghi commit mã nguồn, phiên bản hồ sơ và SHA-256 để đối chiếu với kết quả thực nghiệm.
 
 ## 13. Tài liệu nghiên cứu và nguồn bằng chứng
 
@@ -335,7 +335,6 @@ Nguồn bằng chứng dự án (nhánh tích hợp):
 
 - [Hồ sơ kết quả thực nghiệm và hình giao diện V9](DA005_RESEARCH_REPORT_V8.md) và [ma trận nghiệm thu hiện hành](DA005_ACCEPTANCE_MATRIX.md).
 
-- Handoff: https://github.com/tbao4151/DA_CNTT/blob/caf1e41b2e2f7149836e9d38e1243610c322f66f/docs/CODEX_HANDOFF.md
 - Benchmark IoT-23: https://github.com/tbao4151/DA_CNTT/blob/caf1e41b2e2f7149836e9d38e1243610c322f66f/reports/zeek_iot23_offline_benchmark_20261129.json
 - Red/Blue offline handoff: https://github.com/tbao4151/DA_CNTT/blob/caf1e41b2e2f7149836e9d38e1243610c322f66f/reports/red_blue_offline_handoff_verification_20261129.json
 

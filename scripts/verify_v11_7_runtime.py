@@ -56,7 +56,7 @@ def _normalize_conn_lines(raw_bytes: bytes, *, max_records: int, start_ts: int, 
 
 
 def verify_runtime() -> dict:
-    private_root = Path("E:/DA005_Private")
+    private_root = Path(os.environ.get("DA005_PRIVATE_ROOT") or ROOT.parent / "DA005_Private")
     v11_7_dir = private_root / "v11-7-iot23" / "selection-01"
     man_dir = private_root / "v11-6-iot23" / "90e931f6cd9936380ce79c4b078ca1dc51c995ff20ded45ca6333f26832bb2ea"
     manifest_path = man_dir / "manifest.json"

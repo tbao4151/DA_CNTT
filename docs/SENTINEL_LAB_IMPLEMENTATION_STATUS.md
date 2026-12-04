@@ -2,7 +2,7 @@
 
 > **LƯU TRỮ LỊCH SỬ, KHÔNG PHẢI TRẠNG THÁI HIỆN TẠI.** Bảng G1–G8 dưới đây dùng cách đánh số tại mốc 02/11. Các cổng G0–G7 hiện hành được định nghĩa trong [Master Plan](DA005_MASTER_PLAN.md) và đối chiếu tại [ma trận nghiệm thu](DA005_ACCEPTANCE_MATRIX.md).
 
-**Mốc lịch sử (01/11/2026):** `main` tại `aafec3c233dc3dcd2dd9940ea23e070155f5e2a2` (01/11/2026), sau khi PR #330 được hợp nhất và main quality CI thành công. Đây là bản kiểm kê **mã nguồn**, không phải biên bản chạy trên laptop. Xem `PROGRESS.md` và `ROADMAP.md` để biết thay đổi sau mốc này. Tên đề tài khoa ấn định vẫn là **“Ứng dụng AI trong phân tích nhật ký hệ thống và phát hiện tấn công” (DA005)**.
+**Mốc lịch sử (01/11/2026):** `main` tại `aafec3c233dc3dcd2dd9940ea23e070155f5e2a2` (01/11/2026), sau khi PR #330 được hợp nhất và main quality CI thành công. Đây là bản kiểm kê **mã nguồn**, không phải biên bản chạy trên laptop. Xem [ma trận nghiệm thu](DA005_ACCEPTANCE_MATRIX.md) để đối chiếu với các mốc sau. Tên đề tài khoa ấn định vẫn là **“Ứng dụng AI trong phân tích nhật ký hệ thống và phát hiện tấn công” (DA005)**.
 
 ## Trạng thái kiểm chứng hiện tại trên GitHub (02/11/2026)
 

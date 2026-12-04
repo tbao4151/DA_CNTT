@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
   download:
@@ -13,8 +13,6 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
-        with:
-          persist-credentials: true
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12.9"
@@ -22,12 +20,3 @@ jobs:
         run: python -c "import sys; print(sys.version); assert sys.version_info[:3] == (3, 12, 9)"
       - name: Download and validate original dataset
         run: python scripts/download_ctu13.py
-      - name: Commit verified dataset
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/raw/ctu13_scenario_07/
-          if ! git diff --cached --quiet; then
-            git commit -m "data: add original CTU-13 scenario 7 labeled network flows"
-            git push origin HEAD:main
-          fi

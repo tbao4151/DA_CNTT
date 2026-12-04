@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
   benchmark:
@@ -41,20 +41,9 @@ jobs:
           out.parent.mkdir(parents=True, exist_ok=True)
           out.write_text(json.dumps(m, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
           PY
-      - name: Store trained model as short-lived Actions artifact
+      - name: Store measured metrics for review
         uses: actions/upload-artifact@v4
         with:
-          name: da005-unsw-random-forest
-          path: |
-            artifacts/unsw_binary_rf.joblib
-            artifacts/metrics.json
+          name: da005-unsw-benchmark-report
+          path: reports/official_baseline_metrics.json
           retention-days: 7
-      - name: Commit scores only, not pickle model
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add reports/official_baseline_metrics.json
-          if ! git diff --cached --quiet; then
-            git commit -m "research: publish measured UNSW-NB15 baseline metrics"
-            git push origin HEAD:main
-          fi
